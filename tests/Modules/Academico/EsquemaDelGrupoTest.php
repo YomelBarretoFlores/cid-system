@@ -18,7 +18,7 @@ use App\Modules\Academico\Models\Programa;
 
 beforeEach(function (): void {
     $this->ingles = Idioma::factory()->create();
-    $ciclo = Ciclo::factory()->for($this->ingles)->create(['nivel' => NivelCurricular::Intermedio]);
+    $ciclo = Ciclo::factory()->for($this->ingles)->create(['nivel' => NivelCurricular::Intermedio, 'numero' => 5]); // A fixed number below the last (12) leaves room for the next cycle of an accelerated group.
     $this->grupo = Grupo::factory()->create(['ciclo_id' => $ciclo->id, 'periodo_id' => Periodo::factory()->create(['fecha_inicio' => '2027-03-01', 'fecha_fin' => '2027-04-25'])->id]);
 });
 
