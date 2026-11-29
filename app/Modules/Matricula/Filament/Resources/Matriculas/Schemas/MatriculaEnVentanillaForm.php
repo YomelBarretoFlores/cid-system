@@ -71,7 +71,7 @@ final class MatriculaEnVentanillaForm
                     ? 'Registra su pago en «Pagos» y valídalo tú mismo con la boleta original en la mano; luego vuelve aquí para matricularlo con ese pago.'
                     : 'Registra primero su pago en «Pagos». Cuando otra persona del CILN lo valide, podrás matricularlo con ese pago.')
                 ->warning()
-                ->visible(fn (Get $get): bool => $get('modo_de_pago') === self::PAGO_VALIDADO && self::pagosDisponibles($get) === []),
+                ->visible(fn (Get $get): bool => $get('modo_de_pago') === self::PAGO_VALIDADO && self::conEstudiante($get) && self::pagosDisponibles($get) === []),
             Grid::make(2)
                 ->schema(fn (): array => app(FormularioDePagoAnterior::class)->campos())
                 ->visible(fn (Get $get): bool => $get('modo_de_pago') === self::PAGO_ANTERIOR && self::ofrecePagoAnterior()),

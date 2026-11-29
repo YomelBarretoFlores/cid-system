@@ -29,8 +29,8 @@ use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\Radio;
-use Filament\Schemas\Components\Callout;
 use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Callout;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
@@ -273,6 +273,7 @@ it('tells staff to register and validate the payment first when the student has 
 
     Livewire::test(ListMatriculas::class)
         ->mountAction('matricularEnVentanilla')
+        ->assertSchemaComponentHidden('sin-pagos-validados')
         ->fillForm(['persona' => ['tipo_documento' => $this->persona->tipo_documento, 'numero_documento' => $this->persona->numero_documento]])
         ->assertSchemaComponentVisible('sin-pagos-validados')
         ->assertSchemaComponentExists('sin-pagos-validados', checkComponentUsing: fn (Callout $aviso): bool => str_contains((string) $aviso->getDescription(), 'Cuando otra persona del CILN lo valide'))
