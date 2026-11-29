@@ -49,8 +49,11 @@ final class MatriculaEnVentanillaForm
         return [
             Select::make('grupo_id')
                 ->label('Grupo')
-                ->helperText('Grupos con matrícula abierta del ciclo para el que está habilitado.')
-                ->placeholder(fn (Get $get): string => self::conEstudiante($get) ? 'Seleccione un grupo' : 'Escribe primero el documento del estudiante')
+                // The select widget keeps its placeholder from the first render, so the hint that changes goes in the helper text.
+                ->placeholder('Seleccione un grupo')
+                ->helperText(fn (Get $get): string => self::conEstudiante($get)
+                    ? 'Grupos con matrícula abierta del ciclo para el que está habilitado.'
+                    : 'Escribe primero el documento del estudiante: la lista depende del ciclo para el que está habilitado.')
                 ->options(fn (Get $get): array => self::grupos($get))
                 ->required(),
             Radio::make('modo_de_pago')

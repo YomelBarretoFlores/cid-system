@@ -263,7 +263,7 @@ it('asks for the student first, then lists each group in one short line with its
 
     Livewire::test(ListMatriculas::class)
         ->mountAction('matricularEnVentanilla')
-        ->assertFormFieldExists('grupo_id', fn (Select $campo): bool => $campo->getOptions() === [] && $campo->getPlaceholder() === 'Escribe primero el documento del estudiante')
+        ->assertFormFieldExists('grupo_id', fn (Select $campo): bool => $campo->getOptions() === [] && $campo->getPlaceholder() === 'Seleccione un grupo')
         ->fillForm(['persona' => ['tipo_documento' => $this->persona->tipo_documento, 'numero_documento' => $this->persona->numero_documento]])
         ->assertFormFieldExists('grupo_id', fn (Select $campo): bool => $campo->getOptions() === [$this->grupo->id => "ING-I-V · {$idioma} Básico I · Lun-Mié-Vie 07:00 · 20 vac."]);
 });
