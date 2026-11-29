@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pagos\Actions;
 
 use App\Modules\Pagos\Enums\EstadoPago;
+use App\Modules\Pagos\Enums\PermisoPago;
 use App\Modules\Pagos\Events\PagoValidado;
 use App\Modules\Pagos\Models\Pago;
 use App\Modules\Pagos\Support\AlertasDePago;
@@ -51,9 +52,17 @@ final readonly class ValidarPago
 
     private function asegurarOtraPersona(Pago $pago, User $validador): void
     {
-        if (Config::boolean('ciln.pagos.validacion_por_otra_persona') && $pago->registrado_por === $validador->id) {
+        if (self::exigeOtraPersona($pago, $validador)) {
             throw new ReglaDeNegocioIncumplida('No puedes validar un pago que registraste tú; debe validarlo otra persona del CILN.');
         }
+    }
+
+    // Segregation of duties, unless the role may validate at the window what it registers with the original voucher in hand.
+    public static function exigeOtraPersona(Pago $pago, User $validador): bool
+    {
+        return Config::boolean('ciln.pagos.validacion_por_otra_persona')
+            && $pago->registrado_por === $validador->id
+            && ! $validador->can(PermisoPago::ValidarPropios->value);
     }
 
     private function justificacion(Pago $pago, string $justificacion): ?string

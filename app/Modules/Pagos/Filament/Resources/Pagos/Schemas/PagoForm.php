@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Pagos\Filament\Resources\Pagos\Schemas;
 
+use App\Modules\Pagos\Enums\PermisoPago;
 use App\Modules\Pagos\Filament\Schemas\CampoDeMonto;
 use App\Modules\Pagos\Filament\Schemas\CamposDePago;
 use App\Modules\Personas\Contracts\BusquedaDePersonas;
 use App\Modules\Personas\Contracts\EtiquetasDePersonas;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 
@@ -35,6 +37,11 @@ final class PagoForm
                 CamposDePago::fechaPago(),
                 CampoDeMonto::make(),
                 CamposDePago::recibo()->required(),
+                Checkbox::make('validar_ahora')
+                    ->label('Tengo la boleta original y coincide con el número, la fecha y el monto: validar el pago ahora')
+                    ->helperText('Sin marcar, el pago queda pendiente y lo valida otra persona del CILN.')
+                    ->visible(fn (): bool => auth()->user()?->can(PermisoPago::Validar->value) === true && auth()->user()->can(PermisoPago::ValidarPropios->value))
+                    ->columnSpanFull(),
             ]);
     }
 }

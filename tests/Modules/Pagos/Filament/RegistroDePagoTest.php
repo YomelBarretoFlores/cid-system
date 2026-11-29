@@ -61,6 +61,31 @@ it('registers a walk-in payment with its receipt as pending, recording the cashi
     Storage::disk('local')->assertExists($pago->recibo_path);
 });
 
+it('registers and validates in one step when the cashier has the original voucher and the window permission', function (): void {
+    $this->cajero->givePermissionTo([PermisoPago::Validar->value, PermisoPago::ValidarPropios->value]);
+    $this->actingAs($this->cajero);
+
+    Livewire::test(CreatePago::class)
+        ->assertFormFieldVisible('validar_ahora')
+        ->fillForm(datosDelRegistro(['validar_ahora' => true]))
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified('Pago registrado y validado');
+
+    expect(Pago::query()->sole())
+        ->estado->toBe(EstadoPago::Validado)
+        ->registrado_por->toBe($this->cajero->id)
+        ->validado_por->toBe($this->cajero->id)
+        ->boleta_original_verificada_por->toBe($this->cajero->id);
+});
+
+it('does not offer to validate on registration without the window permission', function (): void {
+    $this->cajero->givePermissionTo(PermisoPago::Validar->value);
+    $this->actingAs($this->cajero);
+
+    Livewire::test(CreatePago::class)->assertFormFieldHidden('validar_ahora');
+});
+
 it('shows a broken business rule and registers nothing', function (): void {
     $this->tarifa->update(['tipo_vinculo' => 'estudiante_unasam']);
     $this->actingAs($this->cajero);

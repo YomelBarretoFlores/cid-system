@@ -9,6 +9,8 @@ enum PermisoPago: string
     case Ver = 'pagos.ver';
     case Registrar = 'pagos.registrar';
     case Validar = 'pagos.validar';
+    // Validate at the window a payment one registered oneself, with the original voucher in hand (otherwise another person validates it).
+    case ValidarPropios = 'pagos.validar_propios';
     case Anular = 'pagos.anular';
     case Configurar = 'pagos.configurar';
     case Reportar = 'pagos.reportar';

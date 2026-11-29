@@ -32,6 +32,7 @@ return [
         'pagos.ver' => 'Ver pagos',
         'pagos.registrar' => 'Registrar pagos',
         'pagos.validar' => 'Validar pagos',
+        'pagos.validar_propios' => 'Validar los pagos que registra en ventanilla',
         'pagos.anular' => 'Anular pagos',
         'pagos.configurar' => 'Configurar conceptos y tarifas',
         'pagos.reportar' => 'Ver reportes de pagos',

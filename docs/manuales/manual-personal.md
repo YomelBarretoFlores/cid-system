@@ -21,7 +21,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.8 | 27/11/2026 | Tareas en una sola pantalla: ficha de la persona con sus matrículas, pagos, documentos y trámites; nuevo docente con su persona y su cuenta; matrícula en ventanilla con registro de la persona; grupo con horario y docente; búsqueda de docentes por nombre o documento | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.9 | 27/11/2026 | Pre-acta con el formato del registro de evaluación; reportes estadístico, mensual, administrativo y financiero por idioma, en hoja institucional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.10 | 29/11/2026 | Docentes como locadores de servicio: condición laboral «Locador de servicios» propuesta por defecto y correo institucional opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
-| 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros; disponibilidad horaria opcional; lista de grupos de la matrícula en ventanilla más clara | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros; disponibilidad horaria opcional; lista de grupos de la matrícula en ventanilla más clara; permiso para validar en ventanilla los pagos propios | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -572,9 +572,10 @@ Finalidad: registrar un pago que la persona presenta en ventanilla.
 3. Elija el **Concepto TUPA/TUSNE**. Si sus tarifas varían por nivel o programa, aparecen **Nivel pagado** (obligatorio) y **Programa** (solo si el pago es la tarifa de un programa, por ejemplo Posgrado).
 4. Elija el **Medio de pago**, escriba el **N.° de recibo u operación**, la **Fecha de pago** (no puede ser posterior a hoy) y el **Monto** que figura en la boleta, con dos decimales como máximo.
 5. Adjunte el **Recibo escaneado (JPG, PNG o PDF)**, del tamaño máximo fijado en **Parámetros del sistema** (5 MB por defecto).
-6. Pulse **Crear**.
+6. Si su rol tiene el permiso «Validar los pagos que registra en ventanilla» y tiene la boleta original en la mano, marque **Tengo la boleta original y coincide con el número, la fecha y el monto: validar el pago ahora**. Sin esa marca, o sin ese permiso, el pago queda **Pendiente** y lo valida otra persona del CILN.
+7. Pulse **Crear**.
 
-Resultado esperado: el pago queda en estado **Pendiente** hasta su validación. El sistema rechaza un número de operación repetido para el mismo medio de pago y un concepto sin tarifa vigente en la fecha de pago para el vínculo de la persona.
+Resultado esperado: el pago queda en estado **Pendiente** hasta su validación, o **Validado** si marcó la validación en el mismo paso («Pago registrado y validado»). Si al validarlo falta algo (por ejemplo, la justificación de un monto distinto de la tarifa), el pago queda pendiente con el aviso «El pago quedó pendiente» y se valida desde su ficha. El sistema rechaza un número de operación repetido para el mismo medio de pago y un concepto sin tarifa vigente en la fecha de pago para el vínculo de la persona.
 
 ![Figura 18. Registrar pago](figuras/p18-registrar-pago.png)
 
@@ -588,7 +589,7 @@ Finalidad: confirmar un pago contra la boleta original.
 
 1. En **Pagos > Pagos**, ubique el pago **Pendiente** y pulse **Ver**.
 2. Revise la **Persona**, el **Concepto TUPA/TUSNE**, el **Monto** frente a la **Tarifa vigente**, el **Medio de pago**, el **N.° de recibo u operación** y la **Fecha de pago**. Use **Descargar recibo** para ver el comprobante escaneado.
-3. Pulse **Validar**. El botón no aparece para quien registró el pago: debe validarlo otra persona del CILN.
+3. Pulse **Validar**. El botón no aparece para quien registró el pago, salvo que su rol tenga el permiso «Validar los pagos que registra en ventanilla».
 4. Marque la casilla **Tengo la boleta original y coincide con el número, la fecha y el monto registrados**. Valide solo con la boleta original en la mano.
 5. Si el monto pagado es distinto de la tarifa, el sistema lo advierte y pide la **Justificación del monto distinto de la tarifa**; escríbala. Para un pago de matrícula hecho en el plazo extemporáneo, el monto esperado es la tarifa más el recargo vigente al validar (sección 4.3).
 6. Pulse **Validar**.

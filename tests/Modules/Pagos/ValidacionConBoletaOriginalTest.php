@@ -122,6 +122,17 @@ it('does not let whoever registered a payment validate it, unless the CILN turns
     'rule off' => [false, true],
 ]);
 
+it('lets staff with the window permission validate a payment they registered, with the original voucher', function (): void {
+    $pago = Pago::factory()->create(['registrado_por' => $this->cajero->id]);
+    $this->cajero->givePermissionTo(PermisoPago::ValidarPropios->value);
+
+    app(ValidarPago::class)($pago->id, $this->cajero, boletaOriginalVerificada: true);
+
+    expect($pago->refresh())->estado->toBe(EstadoPago::Validado)->validado_por->toBe($this->cajero->id)->registrado_por->toBe($this->cajero->id)
+        ->and(fn () => app(ValidarPago::class)(Pago::factory()->create(['registrado_por' => $this->cajero->id])->id, $this->cajero, boletaOriginalVerificada: false))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'Confirma que tienes la boleta original y que coincide con el número, la fecha y el monto registrados.');
+});
+
 it('validates from the panel with the original voucher checkbox and the justification', function (): void {
     $pago = pagoConTarifa('120.00', '150.00');
     $this->actingAs($this->cajero);

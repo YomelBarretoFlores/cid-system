@@ -6,11 +6,14 @@ namespace App\Modules\Pagos\Filament\Resources\Pagos\Pages;
 
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Pagos\Actions\RegistrarPago;
+use App\Modules\Pagos\Actions\ValidarPago;
 use App\Modules\Pagos\Data\RegistroDePago;
 use App\Modules\Pagos\Filament\Resources\Pagos\PagoResource;
+use App\Modules\Pagos\Models\Pago;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\AccionDeNegocio;
 use Carbon\CarbonImmutable;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +30,8 @@ final class CreatePago extends CreateRecord
     #[\Override]
     protected static bool $canCreateAnother = false;
 
+    private bool $validado = false;
+
     // The person page opens this form with the payer already chosen.
     protected function afterFill(): void
     {
@@ -38,7 +43,7 @@ final class CreatePago extends CreateRecord
     }
 
     /**
-     * @param  array{persona_id: int|string, concepto_id: int|string, medio_pago_id: int|string, numero_operacion: string, fecha_pago: string, monto: int|float|string, recibo: UploadedFile, nivel?: string|null, programa_id?: int|string|null}  $data
+     * @param  array{persona_id: int|string, concepto_id: int|string, medio_pago_id: int|string, numero_operacion: string, fecha_pago: string, monto: int|float|string, recibo: UploadedFile, nivel?: string|null, programa_id?: int|string|null, validar_ahora?: bool}  $data
      */
     protected function handleRecordCreation(array $data): Model
     {
@@ -54,17 +59,34 @@ final class CreatePago extends CreateRecord
         );
 
         try {
-            return app(RegistrarPago::class)($registro, $data['recibo'], AccionDeNegocio::usuario());
+            $pago = app(RegistrarPago::class)($registro, $data['recibo'], AccionDeNegocio::usuario());
         } catch (ReglaDeNegocioIncumplida $error) {
             AccionDeNegocio::notificarError($error);
 
             throw new Halt($error->getMessage(), $error->getCode(), $error);
         }
+
+        return ($data['validar_ahora'] ?? false) === true ? $this->validarAhora($pago) : $pago;
+    }
+
+    // The payment is already saved; if validating it fails (for example, an amount that needs a justification) it stays pending and the reason is shown.
+    private function validarAhora(Pago $pago): Pago
+    {
+        try {
+            $validado = app(ValidarPago::class)($pago->id, AccionDeNegocio::usuario(), boletaOriginalVerificada: true);
+            $this->validado = true;
+
+            return $validado;
+        } catch (ReglaDeNegocioIncumplida $error) {
+            Notification::make()->warning()->title('El pago quedó pendiente')->body($error->getMessage().' Valídalo desde su ficha.')->persistent()->send();
+
+            return $pago;
+        }
     }
 
     protected function getCreatedNotificationTitle(): string
     {
-        return 'Pago registrado';
+        return $this->validado ? 'Pago registrado y validado' : 'Pago registrado';
     }
 
     protected function getRedirectUrl(): string
