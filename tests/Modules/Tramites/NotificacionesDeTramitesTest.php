@@ -97,8 +97,8 @@ it('tells the student the request was received in its first e-mail, and that it 
     app(ObservarTramite::class)($tramite->id, $this->personal, 'Indica desde qué fecha dejas de asistir.');
     [$solicitud, $observacion] = $tramite->refresh()->movimientos()->orderBy('id')->get()->all();
 
-    expect((new CorreoDeCambioDeTramite($tramite, $solicitud, 'Lucía'))->render())->toContain('Recibimos tu trámite')->not->toContain('cambió de estado')
-        ->and((new CorreoDeCambioDeTramite($tramite, $observacion, 'Lucía'))->render())->toContain('cambió de estado')->not->toContain('Recibimos tu trámite');
+    expect(new CorreoDeCambioDeTramite($tramite, $solicitud, 'Lucía')->render())->toContain('Recibimos tu trámite')->not->toContain('cambió de estado')
+        ->and(new CorreoDeCambioDeTramite($tramite, $observacion, 'Lucía')->render())->toContain('cambió de estado')->not->toContain('Recibimos tu trámite');
 });
 
 it('shows the e-mail log on the trámite page', function (): void {

@@ -48,7 +48,7 @@ final class AccionesDePago
         return self::transicion('validar', EstadoPago::Validado)
             // ValidarPago refuses the person who registered it, so the button is not offered to them.
             ->visible(fn (Pago $record): bool => $record->estado->puedeTransitarA(EstadoPago::Validado)
-                && ! (Config::boolean('ciln.pagos.validacion_por_otra_persona') && $record->registrado_por === auth()->id()))
+                && (! Config::boolean('ciln.pagos.validacion_por_otra_persona') || $record->registrado_por !== auth()->id()))
             ->label('Validar')
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('success')
