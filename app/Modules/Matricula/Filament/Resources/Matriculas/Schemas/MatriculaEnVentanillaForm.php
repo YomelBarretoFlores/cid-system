@@ -67,7 +67,9 @@ final class MatriculaEnVentanillaForm
                 ->required(),
             Callout::make('Sin pagos de matrícula validados')
                 ->key('sin-pagos-validados')
-                ->description('Registra primero su pago en «Pagos». Cuando otra persona lo valide, podrás matricularlo con ese pago.')
+                ->description(fn (): string => self::validaEnVentanilla()
+                    ? 'Registra su pago en «Pagos» y valídalo tú mismo con la boleta original en la mano; luego vuelve aquí para matricularlo con ese pago.'
+                    : 'Registra primero su pago en «Pagos». Cuando otra persona del CILN lo valide, podrás matricularlo con ese pago.')
                 ->warning()
                 ->visible(fn (Get $get): bool => $get('modo_de_pago') === self::PAGO_VALIDADO && self::pagosDisponibles($get) === []),
             Grid::make(2)
@@ -154,6 +156,13 @@ final class MatriculaEnVentanillaForm
             $pago->id,
             "{$pago->concepto} · N.° {$pago->numeroOperacion} · S/ {$pago->monto} · {$pago->fechaPago->format('d/m/Y')}",
         ], $pagos), 1, 0);
+    }
+
+    private static function validaEnVentanilla(): bool
+    {
+        $usuario = auth()->user();
+
+        return $usuario?->can(PermisoPago::Validar->value) === true && $usuario->can(PermisoPago::ValidarPropios->value);
     }
 
     // Recording a validated payment also needs the permission to register payments.

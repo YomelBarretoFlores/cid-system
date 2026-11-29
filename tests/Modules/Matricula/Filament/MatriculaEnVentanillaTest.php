@@ -29,6 +29,7 @@ use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\Radio;
+use Filament\Schemas\Components\Callout;
 use Filament\Forms\Components\Select;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
@@ -274,7 +275,18 @@ it('tells staff to register and validate the payment first when the student has 
         ->mountAction('matricularEnVentanilla')
         ->fillForm(['persona' => ['tipo_documento' => $this->persona->tipo_documento, 'numero_documento' => $this->persona->numero_documento]])
         ->assertSchemaComponentVisible('sin-pagos-validados')
+        ->assertSchemaComponentExists('sin-pagos-validados', checkComponentUsing: fn (Callout $aviso): bool => str_contains((string) $aviso->getDescription(), 'Cuando otra persona del CILN lo valide'))
         ->assertFormFieldHidden('pago_id');
+});
+
+it('tells staff who may validate at the window to register and validate the payment themselves', function (): void {
+    $this->gestor->givePermissionTo([PermisoPago::Validar->value, PermisoPago::ValidarPropios->value]);
+    $this->actingAs($this->gestor);
+
+    Livewire::test(ListMatriculas::class)
+        ->mountAction('matricularEnVentanilla')
+        ->fillForm(['persona' => ['tipo_documento' => $this->persona->tipo_documento, 'numero_documento' => $this->persona->numero_documento]])
+        ->assertSchemaComponentExists('sin-pagos-validados', checkComponentUsing: fn (Callout $aviso): bool => str_starts_with((string) $aviso->getDescription(), 'Registra su pago en «Pagos» y valídalo tú mismo con la boleta original'));
 });
 
 it('opens the office enrollment from the person page with the student already chosen', function (): void {
