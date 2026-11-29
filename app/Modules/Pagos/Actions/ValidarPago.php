@@ -12,7 +12,6 @@ use App\Modules\Pagos\Support\AlertasDePago;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
-use Illuminate\Support\Facades\Config;
 
 /** The cashier validates only with the original paper voucher in hand, so a forged or generated image cannot unlock services. */
 final readonly class ValidarPago
@@ -57,11 +56,10 @@ final readonly class ValidarPago
         }
     }
 
-    // Segregation of duties, unless the role may validate at the window what it registers with the original voucher in hand.
+    // Segregation of duties, always on: only a role with the window permission validates what it registers, with the original voucher in hand.
     public static function exigeOtraPersona(Pago $pago, User $validador): bool
     {
-        return Config::boolean('ciln.pagos.validacion_por_otra_persona')
-            && $pago->registrado_por === $validador->id
+        return $pago->registrado_por === $validador->id
             && ! $validador->can(PermisoPago::ValidarPropios->value);
     }
 

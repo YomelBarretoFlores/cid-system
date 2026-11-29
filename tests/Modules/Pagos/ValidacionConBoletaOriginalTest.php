@@ -102,25 +102,13 @@ it('validates an amount equal to the fee without a justification', function (): 
     expect($pago->refresh())->estado->toBe(EstadoPago::Validado)->justificacion_monto->toBeNull();
 });
 
-it('does not let whoever registered a payment validate it, unless the CILN turns the rule off', function (bool $regla, bool $valida): void {
-    config(['ciln.pagos.validacion_por_otra_persona' => $regla]);
+it('does not let whoever registered a payment validate it without the window permission', function (): void {
     $pago = Pago::factory()->create(['registrado_por' => $this->cajero->id]);
 
-    $validar = fn () => app(ValidarPago::class)($pago->id, $this->cajero, boletaOriginalVerificada: true);
-
-    if ($valida) {
-        $validar();
-        expect($pago->refresh()->estado)->toBe(EstadoPago::Validado);
-
-        return;
-    }
-
-    expect($validar)->toThrow(ReglaDeNegocioIncumplida::class, 'No puedes validar un pago que registraste tú; debe validarlo otra persona del CILN.')
+    expect(fn () => app(ValidarPago::class)($pago->id, $this->cajero, boletaOriginalVerificada: true))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'No puedes validar un pago que registraste tú; debe validarlo otra persona del CILN.')
         ->and($pago->refresh()->estado)->toBe(EstadoPago::Pendiente);
-})->with([
-    'rule on' => [true, false],
-    'rule off' => [false, true],
-]);
+});
 
 it('lets staff with the window permission validate a payment they registered, with the original voucher', function (): void {
     $pago = Pago::factory()->create(['registrado_por' => $this->cajero->id]);

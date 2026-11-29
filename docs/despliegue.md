@@ -172,7 +172,6 @@ LOG_DAILY_DAYS=14
 
 TRUSTED_PROXIES=<IP o rango del proxy>
 
-CILN_VALIDACION_POR_OTRA_PERSONA=true
 CILN_RESPALDOS_PROGRAMADOS=false
 BACKUP_ARCHIVE_PASSWORD=...
 ```
@@ -189,7 +188,7 @@ Variables que, si faltan, toman un valor por defecto que no sirve en producción
 | `TRUSTED_PROXIES` | vacío | La auditoría registra la IP del proxy y los enlaces salen con `http` |
 | `BACKUP_ARCHIVE_PASSWORD` | vacío | El respaldo se guarda sin cifrar; con valor, se cifra (AES-256) y esa contraseña hace falta para restaurarlo |
 
-`CILN_VALIDACION_POR_OTRA_PERSONA` (por defecto `true`) impide que quien registró un pago lo valide ([decisión #117](decisiones-pendientes.md)). No se usan Redis, S3, Cloudflare ni Gotenberg: sus variables pueden omitirse. Los PDF usan `dompdf`, que no requiere configuración. Después de cambiar cualquier variable, regenerar la caché con `php artisan config:cache`.
+La separación de funciones en pagos (quien registró un pago no lo valida) no depende de ninguna variable: está siempre activa y la excepción se concede por rol con el permiso «Validar los pagos que registra en ventanilla» ([decisión #117](decisiones-pendientes.md)). Si un `.env` antiguo trae `CILN_VALIDACION_POR_OTRA_PERSONA`, puede borrarse: el sistema ya no la lee. No se usan Redis, S3, Cloudflare ni Gotenberg: sus variables pueden omitirse. Los PDF usan `dompdf`, que no requiere configuración. Después de cambiar cualquier variable, regenerar la caché con `php artisan config:cache`.
 
 `SESSION_ENCRYPT=true` cifra con `APP_KEY` el contenido de cada sesión guardada en la base de datos (TdR II.2). Es el valor por defecto de `config/session.php`, pero `.env.example` todavía trae `SESSION_ENCRYPT=false`: un `.env` copiado de él lo desactiva, así que en producción debe quedar en `true`. Al activarlo, las sesiones abiertas se cierran una vez (no se pueden descifrar) y cada persona vuelve a ingresar: conviene hacerlo fuera del horario de atención. Las cabeceras de seguridad (CSP, HSTS y demás) no necesitan variables: ver [`seguridad.md`](seguridad.md#cabeceras-de-seguridad).
 
