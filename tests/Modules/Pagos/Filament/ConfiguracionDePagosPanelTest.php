@@ -183,6 +183,20 @@ it('refuses a fee amount with more than two decimals and accepts one with two', 
     expect(Tarifa::query()->where('tipo_vinculo', 'estudiante_unasam')->sole()->monto)->toBe('150.55');
 });
 
+it('registers a fee for every level and program when «Todos» is chosen explicitly', function (): void {
+    $this->actingAs($this->administrador);
+
+    tarifasDe($this->concepto)
+        ->callAction(TestAction::make('registrarTarifa')->table(), data: [
+            'tipo_vinculo' => 'publico_general', 'nivel' => 'todos', 'programa_id' => 'todos', 'monto' => '12.00', 'vigente_desde' => '2027-07-01',
+        ])
+        ->assertHasNoFormErrors()
+        ->assertNotified('Tarifa registrada');
+
+    expect(Tarifa::query()->latest('id')->first())->nivel->toBeNull()->programa_id->toBeNull()->monto->toBe('12.00')
+        ->and($this->vigente->refresh()->vigente_hasta->toDateString())->toBe('2027-06-30');
+});
+
 it('registers a fee for one level and program without closing the general fee', function (): void {
     $this->actingAs($this->administrador);
     $posgrado = (int) DB::table('aca_programas')->where('codigo', 'POSGRADO')->value('id');

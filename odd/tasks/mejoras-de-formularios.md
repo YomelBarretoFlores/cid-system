@@ -13,7 +13,7 @@ Objective: fix the four defects the user found while following the setup guide, 
 ## Tasks
 
 - [x] T1 · S1 · New-account email wording · inline · RED observed (2 tests)
-- [ ] T2 · S2 · Explicit "all" option in the fee modal · inline
+- [x] T2 · S2 · Explicit "all" option in the fee modal · inline · RED observed
 - [ ] T3 · S3 · Locked fields on an evaluation system in force · inline
 - [ ] T4 · S4 · Delete an evaluation system never used · inline
 - [ ] T5 · S5 · Same defects in other sections (audit by a read-only explorer, then fixes) · inline

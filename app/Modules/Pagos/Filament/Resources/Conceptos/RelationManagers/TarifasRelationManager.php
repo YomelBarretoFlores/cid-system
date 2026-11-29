@@ -27,6 +27,9 @@ use Filament\Tables\Table;
 
 final class TarifasRelationManager extends RelationManager
 {
+    // An explicit choice reads better than an empty select meaning «all»; it is stored as null.
+    private const string TODOS = 'todos';
+
     #[\Override]
     protected static string $relationship = 'tarifas';
 
@@ -72,7 +75,7 @@ final class TarifasRelationManager extends RelationManager
             ->label('Nueva tarifa')
             ->icon(Heroicon::OutlinedPlus)
             ->authorize('create')
-            ->modalDescription('Si hay una tarifa abierta para el mismo vínculo, nivel y programa, se cierra el día anterior al inicio de la nueva. Deja nivel y programa vacíos para una tarifa que vale para todos.')
+            ->modalDescription('Si hay una tarifa abierta para el mismo vínculo, nivel y programa, se cierra el día anterior al inicio de la nueva. Elige «Todos los niveles» o «Todos los programas» para una tarifa que vale para todos; un nivel o programa concreto solo cuando su precio es distinto.')
             ->schema([
                 Select::make('tipo_vinculo')
                     ->label('Vínculo con la UNASAM')
@@ -80,12 +83,16 @@ final class TarifasRelationManager extends RelationManager
                     ->required(),
                 Select::make('nivel')
                     ->label('Nivel')
-                    ->placeholder('Todos los niveles')
-                    ->options(array_column(array_map(fn (NivelCurricular $nivel): array => [$nivel->value, $nivel->etiqueta()], NivelCurricular::cases()), 1, 0)),
+                    ->options([self::TODOS => 'Todos los niveles'] + array_column(array_map(fn (NivelCurricular $nivel): array => [$nivel->value, $nivel->etiqueta()], NivelCurricular::cases()), 1, 0))
+                    ->default(self::TODOS)
+                    ->selectablePlaceholder(false)
+                    ->required(),
                 Select::make('programa_id')
                     ->label('Programa')
-                    ->placeholder('Todos los programas')
-                    ->options(fn (): array => $this->programas(soloActivos: true)),
+                    ->options(fn (): array => [self::TODOS => 'Todos los programas'] + $this->programas(soloActivos: true))
+                    ->default(self::TODOS)
+                    ->selectablePlaceholder(false)
+                    ->required(),
                 CampoDeMonto::make(),
                 DatePicker::make('vigente_desde')->label('Vigente desde')->required(),
                 DatePicker::make('vigente_hasta')->label('Vigente hasta')->afterOrEqual('vigente_desde'),
@@ -99,7 +106,7 @@ final class TarifasRelationManager extends RelationManager
                     CarbonImmutable::parse($data['vigente_desde']),
                     filled($data['vigente_hasta'] ?? null) ? CarbonImmutable::parse($data['vigente_hasta']) : null,
                     NivelCurricular::tryFrom((string) ($data['nivel'] ?? '')),
-                    filled($data['programa_id'] ?? null) ? (int) $data['programa_id'] : null,
+                    is_numeric($data['programa_id'] ?? null) ? (int) $data['programa_id'] : null,
                 ),
                 'Tarifa registrada',
             ));
