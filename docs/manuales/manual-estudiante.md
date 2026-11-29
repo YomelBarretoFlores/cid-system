@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Estudiante
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.4
+version: 1.5
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -17,6 +17,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.2 | 26/11/2026 | Actualización para la versión v1.2.0 del sistema: programas y grupos acelerados, constancia de notas por nivel, tarifas por nivel y programa, FUT digital, nuevos trámites y matrícula extemporánea | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.3 | 26/11/2026 | Actualización para la versión v1.3.0 del sistema: registro sin verificación del correo, cuenta habilitada al validarse el primer pago y cuentas creadas en la oficina para quienes ya figuran en el CILN | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.4 | 27/11/2026 | Las notas siguen el sistema de evaluación configurado por el CILN; en un grupo acelerado, cada ciclo puede tener su propia nota | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.5 | 29/11/2026 | Mensaje «Crea tu contraseña del CILN» para cuentas creadas en la oficina, aviso «Recibimos tu trámite» y nuevo texto al guardar la contraseña | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -119,7 +120,7 @@ Para habilitar su cuenta:
 3. Si usa su propio equipo, puede marcar **Mantener la sesión iniciada en este equipo**. No lo marque en computadoras compartidas o de cabinas públicas.
 4. Presione **Ingresar**.
 
-**Resultado:** el sistema abre la página de inicio del portal del estudiante (ver numeral 3.1). Si su cuenta se creó en la oficina del CILN, primero cree su contraseña con el enlace que recibió en su correo (o pida uno nuevo con **¿Olvidaste tu contraseña?**, numeral 2.5). Escriba su correo en el campo **Usuario o correo**. Si el correo o la contraseña no coinciden, se muestra «El usuario o la contraseña no son correctos.». Por seguridad, después de cinco intentos fallidos en un minuto se muestra «Demasiados intentos. Vuelve a intentarlo en … segundos.»; espere ese tiempo e inténtelo de nuevo. La pantalla de ingreso también enlaza la **Política de privacidad y tratamiento de datos personales**.
+**Resultado:** el sistema abre la página de inicio del portal del estudiante (ver numeral 3.1). Si su cuenta se creó en la oficina del CILN, primero cree su contraseña con el enlace del mensaje **Crea tu contraseña del CILN** que recibió en su correo (o pida uno nuevo con **¿Olvidaste tu contraseña?**, numeral 2.5). Escriba su correo en el campo **Usuario o correo**. Si el correo o la contraseña no coinciden, se muestra «El usuario o la contraseña no son correctos.». Por seguridad, después de cinco intentos fallidos en un minuto se muestra «Demasiados intentos. Vuelve a intentarlo en … segundos.»; espere ese tiempo e inténtelo de nuevo. La pantalla de ingreso también enlaza la **Política de privacidad y tratamiento de datos personales**.
 
 ![Figura 7. Pantalla «Ingresar al portal del CILN»](figuras/ingresar.png)
 
@@ -133,7 +134,7 @@ Si olvidó su contraseña, puede crear una nueva desde su correo.
 4. En la pantalla **Crea una nueva contraseña**, verifique su **Correo**, escriba la **Nueva contraseña** (al menos 8 caracteres, con letras y números) y repítala en **Repite la nueva contraseña**.
 5. Presione **Guardar contraseña**.
 
-**Resultado:** el sistema abre la pantalla de ingreso con el mensaje «Tu contraseña fue restablecida. Ya puedes ingresar.». Si el enlace venció, se muestra «El enlace no es válido o ya venció. Solicita uno nuevo.» y debe repetir el procedimiento.
+**Resultado:** el sistema abre la pantalla de ingreso con el mensaje «Tu contraseña quedó guardada. Ya puedes ingresar.». Si el enlace venció, se muestra «El enlace no es válido o ya venció. Solicita uno nuevo.» y debe repetir el procedimiento.
 
 ![Figura 8. Pantalla «Recuperar contraseña»](figuras/recuperar-clave.png)
 
@@ -496,7 +497,7 @@ Los documentos que el CILN emite por trámite (constancia de matrícula, constan
 | ¿Cómo se calcula mi nota final? | Según el sistema de evaluación que configura el CILN; con el actual, es el promedio del promedio de las cuatro habilidades y del promedio del examen parcial y final, redondeado al entero (0.5 hacia arriba). Se aprueba con el mínimo configurado por el CILN, 11 de 20 por defecto. |
 | Soy estudiante o trabajador de la UNASAM y el sistema me propone la tarifa de público general. | Toda cuenta creada desde la web queda como **Público general**. Pida al CILN que actualice su vínculo con la UNASAM antes de registrar el pago. |
 | ¿Dónde descargo mi constancia de matrícula? | En **Mis matrículas**, con **Constancia (PDF)**. Para un documento con firma de Dirección, inicie el trámite **Constancia de matrícula**. |
-| ¿Cómo sé en qué etapa está mi trámite? | En **Trámites**, presione **Ver etapas**. Además, recibirá un correo en cada cambio de estado. |
+| ¿Cómo sé en qué etapa está mi trámite? | En **Trámites**, presione **Ver etapas**. Además, recibirá un correo al registrar su solicitud («Recibimos tu trámite») y en cada cambio de estado. |
 | No veo la opción para confirmar clases. | La opción solo aparece a los delegados de grupo. El docente designa al delegado desde su panel. |
 | ¿Cómo salgo del portal? | Presione su nombre en la parte inferior del menú lateral y elija **Cerrar sesión** (numeral 3.6). |
 | ¿Cómo compruebo que un certificado es auténtico? | En **Verificar un documento**, escriba el código CILN-XXXXXXXXXX o escanee el código QR del documento. |

@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.10
+version: 1.11
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -21,6 +21,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.8 | 27/11/2026 | Tareas en una sola pantalla: ficha de la persona con sus matrículas, pagos, documentos y trámites; nuevo docente con su persona y su cuenta; matrícula en ventanilla con registro de la persona; grupo con horario y docente; búsqueda de docentes por nombre o documento | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.9 | 27/11/2026 | Pre-acta con el formato del registro de evaluación; reportes estadístico, mensual, administrativo y financiero por idioma, en hoja institucional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.10 | 29/11/2026 | Docentes como locadores de servicio: condición laboral «Locador de servicios» propuesta por defecto y correo institucional opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -177,7 +178,7 @@ Finalidad: registrar los conceptos que se cobran y su tarifa vigente.
 2. Pulse **Nuevo concepto** y complete **Código TUPA/TUSNE** (no cambia después de crear el concepto), **Nombre**, **Fuente** y **Servicio que habilita**. Deje marcado **Disponible para nuevos pagos**.
 3. Guarde y, en la sección **Tarifas** del concepto, pulse **Nueva tarifa**.
 4. Elija el **Vínculo con la UNASAM**, el **Monto** y la fecha **Vigente desde**; indique **Vigente hasta** solo si la tarifa tiene fecha de cierre.
-5. Si el monto depende del nivel o del programa (por ejemplo, el certificado de estudios cuesta distinto en Básico, Intermedio y Avanzado, o en Posgrado), elija el **Nivel** y/o el **Programa**. Déjelos vacíos para una tarifa que vale para todos.
+5. **Nivel** y **Programa** vienen en **Todos los niveles** y **Todos los programas**, que es lo habitual. Elija un nivel o un programa concreto solo si el monto depende de él (por ejemplo, el certificado de estudios cuesta distinto en Básico, Intermedio y Avanzado, o en Posgrado).
 
 Resultado esperado: el concepto aparece en el listado y su tarifa se aplica a los pagos con fecha dentro de la vigencia. Si ya había una tarifa abierta para el mismo vínculo, nivel y programa, el sistema la cierra el día anterior al inicio de la nueva, de modo que los pagos anteriores conservan el monto que aplicaron.
 
@@ -243,14 +244,16 @@ Ejemplo, el sistema actual del CILN:
 Ejemplo de un acelerado con una nota por ciclo: «Habilidades 1», «Examen 1», «Habilidades 2» y «Examen 2» las ingresa el docente; «Nota del primer ciclo» es el promedio de las dos primeras y «Nota del segundo ciclo» el de las dos últimas, cada una al entero.
 
 1. Ingrese a **Configuración > Académico > Sistemas de evaluación** y pulse **Nuevo sistema de evaluación**.
-2. Escriba el **Nombre**. Elija a qué se aplica: **Idioma**, **Nivel**, **Programa** y **Régimen** (Regular o Acelerado). Deje la opción «Todos» o «Regular y acelerado» para que se aplique a todos.
+2. Escriba el **Nombre**. Elija a qué se aplica: **Idioma**, **Nivel**, **Programa** y **Régimen** (Regular o Acelerado). Vienen en **Todos los idiomas**, **Todos los niveles**, **Todos los programas** y **Regular y acelerado**; cambie solo los que deban restringirse.
 3. Indique la **Nota máxima** (por defecto 20) y la **Nota mínima aprobatoria** (por defecto 11).
 4. Indique **Vigente desde** y, solo si corresponde, **Vigente hasta**.
 5. En **Columnas**, pulse **Agregar columna** por cada una y escriba su **Código** y **Nombre**; elija el **Tipo**. Para una columna calculada, elija el **Cálculo**, el **Redondeo** y, con **Agregar columna que usa**, las columnas anteriores que combina (con su **Peso** si el cálculo es ponderado).
-6. En **¿Es la nota del ciclo?**, marque **Sí** en una columna (y, en un sistema acelerado, **Sí, del segundo ciclo** en otra).
+6. En **¿Es la nota del ciclo?** (por defecto **No**), elija **Sí** en una columna (y, en un sistema acelerado, **Sí, del segundo ciclo** en otra).
 7. Guarde.
 
-Resultado esperado: el sistema se aplica a los grupos que inician dentro de su vigencia. Si varios sistemas se aplican a un grupo, gana el más específico: primero el del régimen del grupo, luego el de su programa, su idioma y su nivel. La pre-acta del docente muestra las columnas que él ingresa; el acta y los reportes del estudiante muestran también las calculadas. Una vez vigente, solo pueden cambiarse el nombre y la fecha de fin: para cambiar columnas, cálculos o notas, cierre su vigencia y cree un sistema nuevo. Las actas ya cerradas conservan sus notas.
+Resultado esperado: el sistema se aplica a los grupos que inician dentro de su vigencia. Si varios sistemas se aplican a un grupo, gana el más específico: primero el del régimen del grupo, luego el de su programa, su idioma y su nivel. La pre-acta del docente muestra las columnas que él ingresa; el acta y los reportes del estudiante muestran también las calculadas. Una vez vigente, solo pueden cambiarse el nombre y la fecha de fin: al editarlo, el formulario lo avisa y muestra los demás campos bloqueados. Para cambiar columnas, cálculos o notas, ponga una fecha de fin y cree un sistema nuevo que empiece al día siguiente. Las actas ya cerradas conservan sus notas.
+
+Un sistema que ningún grupo usa (ningún grupo que empiece dentro de su vigencia y de su alcance) puede eliminarse con **Eliminar** en el listado; uno que ya se aplica a grupos no se elimina: se cierra con su fecha de fin.
 
 Mensajes posibles: «Marca una sola columna como nota del ciclo (y, en el acelerado, una sola como nota del segundo ciclo).», «La nota del segundo ciclo solo existe en un sistema para el régimen acelerado.», «La columna «nota» solo puede usar columnas que estén antes de ella, cada una una vez.», «Cada peso de la columna «nota» debe ser un número entero de 1 a 100.», «El programa Posgrado no tiene grupos de régimen Regular.».
 
@@ -259,7 +262,7 @@ Mensajes posibles: «Marca una sola columna como nota del ciclo (y, en el aceler
 ## 3.5. Condiciones laborales, grados académicos, firmantes y denominación del año
 
 1. **Condiciones laborales** y **Grados académicos** (**Configuración > Docencia**): pulse **Nueva condición laboral** o **Nuevo grado académico**, escriba el **Nombre** y el **Orden en las listas** y guarde. El grado académico del docente determina su costo por hora (sección 5.4). De inicio vienen las condiciones de los TdR: **Nombrado**, **Contratado** y **Locador de servicios** (antes «Tercero»); desactive las que el CILN no use para que no se ofrezcan al registrar un docente.
-2. **Firmantes** (**Configuración > Institución**): pulse **Nuevo firmante** y registre el **Nombre con grado** (por ejemplo, «Dr. …»), el **Cargo** tal como se imprime bajo la firma; en **Firma**, marque los documentos que firma (**Certificados**, **Constancias**, **Actas**; al menos uno, y **Actas** solo con el permiso «Gestionar actas»); el **Orden en el documento** (de izquierda a derecha: en el certificado de nivel, el Vicerrector Académico con orden 1 y el Director del Centro de Idiomas con orden 2) y las fechas **Firma desde** y **Firma hasta** (vacía mientras siga en el cargo). Si no hay firmantes registrados, el certificado deja las líneas «Vicerrector Académico» y «Director del Centro de Idiomas» sin nombre. Los documentos no imprimen un espacio para el sello: se imprimen, se firman y se sellan a mano.
+2. **Firmantes** (**Configuración > Institución**): pulse **Nuevo firmante** y registre el **Nombre con grado** (por ejemplo, «Dr. …»), el **Cargo** tal como se imprime bajo la firma; en **Firma**, marque los documentos que firma (**Certificados**, **Constancias**, **Actas**; al menos uno, y **Actas** solo con el permiso «Gestionar actas»); el **Orden en el documento** (de izquierda a derecha: en el certificado de nivel, el Vicerrector Académico con orden 1 y el Director del Centro de Idiomas con orden 2) y las fechas **Firma desde** y **Firma hasta** (vacía mientras siga en el cargo). Si no hay firmantes registrados, el certificado deja las líneas «Vicerrector Académico» y «Director del Centro de Idiomas» sin nombre. Los documentos no imprimen un espacio para el sello: se imprimen, se firman y se sellan a mano. Un firmante que aún no entra en el cargo (su **Firma desde** es posterior a hoy) puede eliminarse con **Eliminar** en el listado; uno que ya firmó se retira con su fecha **Firma hasta**.
 3. **Denominación del año** (**Configuración > Institución**): pulse **Nueva denominación**, indique el **Año** y la **Denominación** sin comillas; los documentos la imprimen entre « » sobre el título.
 
 Resultado esperado: los documentos emitidos usan automáticamente los firmantes y la denominación vigentes en su fecha de emisión.
@@ -453,7 +456,7 @@ El sistema se instala con tres programas, todos editables:
 
 1. Ingrese a **Oferta académica > Programas** y pulse **Nuevo programa**, o **Editar** sobre uno existente.
 2. Complete **Código** (no cambia después de crearlo), **Nombre** y **Régimen de ciclo** (Solo regular, Solo acelerado, o Regular y acelerado). Deje marcado **Disponible para nuevos grupos**.
-3. Marque **Programa por defecto** en el programa que debe proponerse para los grupos nuevos (al instalar, Jóvenes y Adultos). Ese programa también se imprime en los documentos de los grupos anteriores a los programas. Solo un programa es el programa por defecto y debe estar disponible: al marcar otro, el anterior deja de serlo, y para quitar la marca a uno hay que marcar antes otro.
+3. Marque **Programa por defecto** en el programa que debe proponerse para los grupos nuevos (al instalar, Jóvenes y Adultos). Ese programa también se imprime en los documentos de los grupos anteriores a los programas. Solo un programa es el programa por defecto y debe estar disponible: al marcar otro, el anterior deja de serlo. En el programa por defecto, los interruptores **Programa por defecto** y **Disponible para nuevos grupos** se muestran bloqueados con el aviso «Es el elemento por defecto: para cambiarlo, marca otro como por defecto.»; lo mismo ocurre con el tipo de documento y el tipo de vínculo por defecto (sección 3.6).
 4. Guarde.
 
 Resultado esperado: el programa puede elegirse al crear un grupo. Un programa desactivado no recibe grupos nuevos, pero conserva los que ya tiene.
@@ -501,7 +504,7 @@ Resultado esperado: el grupo aparece en la carga con su periodo, semanas, días 
 ## 5.4. Costos por hora
 
 1. Ingrese a **Docencia > Costos por hora** y pulse **Nuevo costo por hora**.
-2. Elija el **Grado académico**, el **Costo por hora**, la fecha **Vigente desde** y, solo si corresponde, **Vigente hasta**.
+2. Elija el **Grado académico**, el **Costo por hora**, la fecha **Vigente desde** y, solo si corresponde, **Vigente hasta**. Si el grado ya tiene un costo vigente, el formulario lo avisa: el nuevo costo empieza desde mañana o después y no lleva fecha de fin, así que **Vigente hasta** no se muestra.
 3. Guarde.
 
 Resultado esperado: el nuevo costo se aplica desde su vigencia; si el grado tenía un costo abierto, se cierra el día anterior. Solo se elimina un costo que aún no entra en vigencia.
@@ -585,7 +588,7 @@ Finalidad: confirmar un pago contra la boleta original.
 
 1. En **Pagos > Pagos**, ubique el pago **Pendiente** y pulse **Ver**.
 2. Revise la **Persona**, el **Concepto TUPA/TUSNE**, el **Monto** frente a la **Tarifa vigente**, el **Medio de pago**, el **N.° de recibo u operación** y la **Fecha de pago**. Use **Descargar recibo** para ver el comprobante escaneado.
-3. Pulse **Validar**.
+3. Pulse **Validar**. El botón no aparece para quien registró el pago: debe validarlo otra persona del CILN.
 4. Marque la casilla **Tengo la boleta original y coincide con el número, la fecha y el monto registrados**. Valide solo con la boleta original en la mano.
 5. Si el monto pagado es distinto de la tarifa, el sistema lo advierte y pide la **Justificación del monto distinto de la tarifa**; escríbala. Para un pago de matrícula hecho en el plazo extemporáneo, el monto esperado es la tarifa más el recargo vigente al validar (sección 4.3).
 6. Pulse **Validar**.
@@ -900,15 +903,15 @@ Finalidad: crear y administrar las cuentas del personal.
 3. Elija uno o más **Roles** y, si hace falta, marque **Permisos adicionales** (cada módulo tiene **Seleccionar todos**).
 4. Pulse **Crear**.
 
-Resultado esperado: la cuenta se crea y el sistema envía al correo un enlace para que la persona cree su contraseña. El administrador nunca conoce ni escribe la contraseña de otra persona. El listado de usuarios muestra el **Estado** de cada cuenta y si tiene el **Doble factor configurado**.
+Resultado esperado: la cuenta se crea y el sistema envía al correo el mensaje «Crea tu contraseña del CILN», con un enlace para que la persona cree su contraseña. El administrador nunca conoce ni escribe la contraseña de otra persona. El listado de usuarios muestra el **Estado** de cada cuenta y si tiene el **Doble factor configurado**.
 
 ![Figura 36. Crear usuario del personal](figuras/p35-crear-usuario.png)
 
 Sobre una cuenta existente están disponibles:
 
-- **Reenviar enlace para crear contraseña**: envía al correo de la cuenta un enlace para crear una nueva contraseña.
+- **Reenviar enlace para crear contraseña**: envía al correo de la cuenta el mensaje «Crea tu contraseña del CILN» con un enlace para crear una nueva contraseña.
 - **Reiniciar doble factor**: la persona deberá configurar de nuevo su aplicación autenticadora; también se cierran sus sesiones.
-- **Desactivar**: con un **Motivo**, impide que la persona ingrese al panel, al portal y a la API, y cierra sus sesiones. **Reactivar** devuelve el acceso.
+- **Desactivar**: con un **Motivo**, impide que la persona ingrese al panel, al portal y a la API, y cierra sus sesiones. **Reactivar** devuelve el acceso. No aparece en la propia cuenta.
 
 ## 11.2. Cuentas de docentes
 
@@ -938,7 +941,7 @@ Resultado esperado: entregue al docente por escrito su usuario (DNI) y su contra
 2. Escriba el **Nombre** del rol y marque sus **Permisos**.
 3. Guarde.
 
-Resultado esperado: todas las cuentas con el rol reciben sus permisos. Solo se puede eliminar un rol que ninguna cuenta tiene.
+Resultado esperado: todas las cuentas con el rol reciben sus permisos. **Eliminar** solo aparece en un rol que ninguna cuenta tiene.
 
 ## 11.4. Auditoría
 
