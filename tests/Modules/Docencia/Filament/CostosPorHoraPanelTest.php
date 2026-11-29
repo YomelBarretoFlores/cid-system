@@ -46,13 +46,29 @@ it('registers a cost from a date, closing the open one the day before', function
 });
 
 it('shows a rejected cost as a notification', function (): void {
+    CostoPorHora::query()->create(['grado_academico_id' => GradoAcademico::idDe('bachiller'), 'costo_hora' => '30.00', 'vigente_desde' => '2027-01-01', 'vigente_hasta' => '2027-03-31', 'registrado_por' => $this->gestor->id]);
     $this->actingAs($this->gestor);
 
     Livewire::test(ListCostosPorHora::class)
-        ->callAction('registrarCosto', data: ['grado_academico_id' => GradoAcademico::idDe('titulado'), 'costo_hora' => '47.50', 'vigente_desde' => '2026-12-01', 'vigente_hasta' => '2027-01-15'])
+        ->callAction('registrarCosto', data: ['grado_academico_id' => GradoAcademico::idDe('bachiller'), 'costo_hora' => '47.50', 'vigente_desde' => '2027-02-01', 'vigente_hasta' => '2027-02-15'])
         ->assertNotified('La vigencia se superpone con otro costo por hora de este grado académico.');
 
-    expect(CostoPorHora::query()->count())->toBe(1);
+    expect(CostoPorHora::query()->count())->toBe(2);
+});
+
+it('asks in the form for a start after today and no end date when the cost replaces the open one', function (): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(ListCostosPorHora::class)
+        ->callAction('registrarCosto', data: ['grado_academico_id' => GradoAcademico::idDe('titulado'), 'costo_hora' => '47.50', 'vigente_desde' => '2027-05-10'])
+        ->assertHasFormErrors(['vigente_desde']);
+
+    Livewire::test(ListCostosPorHora::class)
+        ->callAction('registrarCosto', data: ['grado_academico_id' => GradoAcademico::idDe('titulado'), 'costo_hora' => '47.50', 'vigente_desde' => '2027-06-01', 'vigente_hasta' => '2027-12-31'])
+        ->assertHasNoFormErrors()
+        ->assertNotified('Costo por hora registrado');
+
+    expect(CostoPorHora::query()->latest('id')->first())->vigente_desde->toDateString()->toBe('2027-06-01')->vigente_hasta->toBeNull();
 });
 
 it('offers to delete only a cost not yet in effect', function (): void {
