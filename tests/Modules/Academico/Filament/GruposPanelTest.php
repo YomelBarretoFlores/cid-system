@@ -190,9 +190,10 @@ it('edits a group through the action and refuses a quota below the enrolled stud
 
     Livewire::test(EditGrupo::class, ['record' => $this->grupo->getRouteKey()])
         ->assertActionDoesNotExist('delete')
+        ->assertSeeText('No puede ser menor que los 5 estudiantes matriculados.')
         ->fillForm(['cupo_maximo' => 4, 'cupo_minimo' => 2])
         ->call('save')
-        ->assertNotified('El cupo máximo no puede ser menor que los 5 estudiantes matriculados.');
+        ->assertHasFormErrors(['cupo_maximo']);
     expect($this->grupo->refresh()->cupo_maximo)->toBe(25);
 
     Livewire::test(EditGrupo::class, ['record' => $this->grupo->getRouteKey()])
@@ -463,4 +464,15 @@ it('refuses to assign a teacher through the contract to staff who cannot manage 
 
     expect(fn () => app(AsignacionDeDocente::class)($this->grupo->id, $docente->id, $this->gestor))->toThrow(AuthorizationException::class)
         ->and(app(DocenteDelGrupo::class)($this->grupo->id))->toBeNull();
+});
+
+it('marks a minimum capacity above the maximum in the form instead of after saving', function (): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateGrupo::class)
+        ->fillForm(formularioDeGrupo(['cupo_maximo' => 20, 'cupo_minimo' => 25]))
+        ->call('create')
+        ->assertHasFormErrors(['cupo_minimo' => 'El cupo mínimo no puede superar el cupo máximo.']);
+
+    expect(Grupo::query()->where('codigo', 'ING-03-B')->exists())->toBeFalse();
 });

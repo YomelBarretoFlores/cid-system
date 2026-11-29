@@ -106,8 +106,13 @@ final class GrupoForm
                 ->maxLength(255)
                 ->required(fn (Get $get): bool => self::esVirtual($get))
                 ->visible(fn (Get $get): bool => self::modalidad($get)->usa_enlace ?? false),
-            TextInput::make('cupo_maximo')->label('Cupo máximo')->integer()->minValue(1)->maxValue(999)->required(),
-            TextInput::make('cupo_minimo')->label('Cupo mínimo de apertura')->integer()->minValue(0)->maxValue(999)->required(),
+            // Same limits as GuardarGrupo, so they show on the field instead of after saving.
+            TextInput::make('cupo_maximo')->label('Cupo máximo')->integer()->maxValue(999)->required()
+                ->minValue(fn (?Grupo $record): int => max(1, $record->matriculados ?? 0))
+                ->helperText(fn (?Grupo $record): ?string => ($record->matriculados ?? 0) > 0 ? "No puede ser menor que los {$record?->matriculados} estudiantes matriculados." : null),
+            TextInput::make('cupo_minimo')->label('Cupo mínimo de apertura')->integer()->minValue(0)->maxValue(999)->required()
+                ->lte('cupo_maximo')
+                ->validationMessages(['lte' => 'El cupo mínimo no puede superar el cupo máximo.']),
         ];
     }
 

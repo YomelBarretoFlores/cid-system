@@ -50,7 +50,7 @@ final class TipoTramiteForm
                         Select::make('concepto_id')
                             ->label('Concepto de pago')
                             ->placeholder('Cualquier concepto de la tasa')
-                            ->helperText('Si eliges uno, solo se acepta un pago de ese concepto (y del nivel del trámite cuando su tarifa es por nivel). La tasa toma su tipo.')
+                            ->helperText('Vacío: se acepta un pago de cualquier concepto de la tasa. Si eliges uno, solo se acepta un pago de ese concepto (y del nivel del trámite cuando su tarifa es por nivel), y la tasa toma su tipo.')
                             ->options(fn (): array => self::conceptos()),
                         Select::make('accion_final')
                             ->label('Al finalizar')
@@ -79,6 +79,7 @@ final class TipoTramiteForm
                         Select::make('programas')
                             ->label('Programas que pueden solicitarlo')
                             ->placeholder('Todos los programas')
+                            ->helperText('Déjalo vacío para que lo soliciten estudiantes de todos los programas; elige uno o más solo para restringirlo.')
                             ->multiple()
                             ->options(fn (): array => self::programas()),
                         Repeater::make('adjuntos')
