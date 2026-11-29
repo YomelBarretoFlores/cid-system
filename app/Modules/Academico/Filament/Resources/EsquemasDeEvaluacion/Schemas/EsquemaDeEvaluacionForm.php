@@ -19,34 +19,72 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 final class EsquemaDeEvaluacionForm
 {
+    // Explicit choices read better than an empty select meaning «all» or «no»; both are stored as null.
+    private const string TODOS = 'todos';
+
+    private const string NO = 'no';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
             ->columns(2)
             ->components([
+                Callout::make('Este sistema ya está vigente')
+                    ->description(fn (?EsquemaEvaluacion $record): string => 'Este sistema está vigente desde el '.$record?->vigente_desde->format('d/m/Y').': solo puedes cambiar su nombre y su fecha de fin. Para cambiar columnas o notas, ponle una fecha de fin y crea uno nuevo que empiece al día siguiente.')
+                    ->warning()
+                    ->visible(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record))
+                    ->columnSpanFull(),
                 TextInput::make('nombre')->label('Nombre')->required()->maxLength(100)->columnSpanFull(),
-                Select::make('idioma_id')->label('Idioma')->options(fn (): array => Idioma::query()->orderBy('nombre')->pluck('nombre', 'id')->all())->placeholder('Todos los idiomas'),
-                Select::make('nivel')->label('Nivel')->options(self::opciones(NivelCurricular::cases()))->placeholder('Todos los niveles'),
-                Select::make('programa_id')->label('Programa')->options(fn (): array => Programa::query()->orderBy('nombre')->pluck('nombre', 'id')->all())->placeholder('Todos los programas'),
-                Select::make('regimen')->label('Régimen')->options(self::opciones(RegimenDeEsquema::cases()))->placeholder('Regular y acelerado')->live()
-                    ->helperText('En el acelerado, el grupo dura dos ciclos: marca la columna de la nota de cada uno.'),
-                TextInput::make('nota_maxima')->label('Nota máxima')->numeric()->required()->default('20'),
-                TextInput::make('nota_minima_aprobatoria')->label('Nota mínima aprobatoria')->numeric()->required()->default('11'),
-                DatePicker::make('vigente_desde')->label('Vigente desde')->required(),
+                self::alcance(Select::make('idioma_id')->label('Idioma')->options(fn (): array => [self::TODOS => 'Todos los idiomas'] + Idioma::query()->orderBy('nombre')->pluck('nombre', 'id')->all())),
+                self::alcance(Select::make('nivel')->label('Nivel')->options([self::TODOS => 'Todos los niveles'] + self::opciones(NivelCurricular::cases()))),
+                self::alcance(Select::make('programa_id')->label('Programa')->options(fn (): array => [self::TODOS => 'Todos los programas'] + Programa::query()->orderBy('nombre')->pluck('nombre', 'id')->all())),
+                self::alcance(Select::make('regimen')->label('Régimen')->options([self::TODOS => 'Regular y acelerado'] + self::opciones(RegimenDeEsquema::cases()))->live()
+                    ->helperText('En el acelerado, el grupo dura dos ciclos: marca la columna de la nota de cada uno.')),
+                TextInput::make('nota_maxima')->label('Nota máxima')->numeric()->required()->default('20')->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),
+                TextInput::make('nota_minima_aprobatoria')->label('Nota mínima aprobatoria')->numeric()->required()->default('11')->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),
+                DatePicker::make('vigente_desde')->label('Vigente desde')->required()->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),
                 DatePicker::make('vigente_hasta')->label('Vigente hasta')->helperText('Déjalo vacío mientras siga vigente.'),
                 Section::make('Columnas')
                     ->description('Las columnas que ingresa el docente y las que se calculan con ellas, en el orden en que se muestran. Una columna calculada solo usa columnas anteriores; una de ellas es la nota del ciclo. Una vez vigente, solo cambian el nombre y la fecha de fin.')
                     ->columnSpanFull()
                     ->schema([
-                        self::columnas(),
+                        self::columnas()->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),
                     ]),
             ]);
+    }
+
+    /**
+     * @return array{codigo: string, nombre: string, tipo: string, calculo: string, redondeo: string, fuentes: list<array{codigo: string, peso: string}>, ciclo: string}
+     */
+    private static function columna(mixed $fila): array
+    {
+        return [
+            'codigo' => self::texto($fila, 'codigo'),
+            'nombre' => self::texto($fila, 'nombre'),
+            'tipo' => self::texto($fila, 'tipo'),
+            'calculo' => self::texto($fila, 'calculo'),
+            'redondeo' => self::texto($fila, 'redondeo'),
+            'fuentes' => array_values(array_map(fn (mixed $fuente): array => ['codigo' => self::texto($fuente, 'codigo'), 'peso' => self::texto($fuente, 'peso')], is_array($fila) && is_array($fila['fuentes'] ?? null) ? $fila['fuentes'] : [])),
+            'ciclo' => self::texto($fila, 'ciclo') === self::NO ? '' : self::texto($fila, 'ciclo'),
+        ];
+    }
+
+    // From its first day a scheme may already grade a group, so only its name and end date stay editable (GuardarEsquemaDeEvaluacion).
+    public static function bloqueado(?EsquemaEvaluacion $esquema): bool
+    {
+        return $esquema instanceof EsquemaEvaluacion && $esquema->exists && $esquema->vigente_desde->lte(CarbonImmutable::today('America/Lima'));
+    }
+
+    private static function alcance(Select $campo): Select
+    {
+        return $campo->default(self::TODOS)->selectablePlaceholder(false)->required()->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record));
     }
 
     private static function columnas(): Repeater
@@ -61,10 +99,10 @@ final class EsquemaDeEvaluacionForm
                 TextInput::make('codigo')->label('Código')->required()->maxLength(30)->live(onBlur: true),
                 TextInput::make('nombre')->label('Nombre')->required()->maxLength(80)->live(onBlur: true),
                 Select::make('tipo')->label('Tipo')->options(self::opciones(TipoDeComponente::cases()))->default(TipoDeComponente::Ingresada->value)->required()->live(),
-                Select::make('ciclo')->label('¿Es la nota del ciclo?')->placeholder('No')
-                    ->options(fn (Get $get): array => $get('../../regimen') === RegimenDeEsquema::Acelerado->value
+                Select::make('ciclo')->label('¿Es la nota del ciclo?')->default(self::NO)->selectablePlaceholder(false)
+                    ->options(fn (Get $get): array => [self::NO => 'No'] + ($get('../../regimen') === RegimenDeEsquema::Acelerado->value
                         ? ['1' => 'Sí, del primer ciclo', '2' => 'Sí, del segundo ciclo']
-                        : ['1' => 'Sí']),
+                        : ['1' => 'Sí'])),
                 Select::make('calculo')->label('Cálculo')->options(self::opciones(CalculoDeComponente::cases()))->required()->live()
                     ->visible(fn (Get $get): bool => $get('tipo') === TipoDeComponente::Calculada->value),
                 Select::make('redondeo')->label('Redondeo')->options(self::opciones(RedondeoDeNota::cases()))->default(RedondeoDeNota::Ninguno->value)->required()
@@ -102,14 +140,16 @@ final class EsquemaDeEvaluacionForm
     public static function desde(EsquemaEvaluacion $esquema): array
     {
         return [
-            ...$esquema->only(['nombre', 'idioma_id', 'programa_id', 'nota_maxima', 'nota_minima_aprobatoria']),
-            'nivel' => $esquema->nivel?->value,
-            'regimen' => $esquema->regimen?->value,
+            ...$esquema->only(['nombre', 'nota_maxima', 'nota_minima_aprobatoria']),
+            'idioma_id' => $esquema->idioma_id ?? self::TODOS,
+            'programa_id' => $esquema->programa_id ?? self::TODOS,
+            'nivel' => $esquema->nivel->value ?? self::TODOS,
+            'regimen' => $esquema->regimen->value ?? self::TODOS,
             'vigente_desde' => $esquema->vigente_desde->toDateString(),
             'vigente_hasta' => $esquema->vigente_hasta?->toDateString(),
             'componentes' => $esquema->componentes()->get()->map(fn (ComponenteEvaluacion $componente): array => [
                 'codigo' => $componente->codigo, 'nombre' => $componente->nombre, 'tipo' => $componente->tipo->value, 'calculo' => $componente->calculo?->value,
-                'redondeo' => $componente->redondeo->value, 'fuentes' => $componente->fuentes, 'ciclo' => $componente->ciclo === null ? null : (string) $componente->ciclo,
+                'redondeo' => $componente->redondeo->value, 'fuentes' => $componente->fuentes, 'ciclo' => $componente->ciclo === null ? self::NO : (string) $componente->ciclo,
             ])->all(),
         ];
     }
@@ -130,15 +170,7 @@ final class EsquemaDeEvaluacionForm
             notaMinimaAprobatoria: self::texto($data, 'nota_minima_aprobatoria'),
             vigenteDesde: CarbonImmutable::parse(self::texto($data, 'vigente_desde')),
             vigenteHasta: $hasta === '' ? null : CarbonImmutable::parse($hasta),
-            componentes: array_values(array_map(fn (mixed $fila): array => [
-                'codigo' => self::texto($fila, 'codigo'),
-                'nombre' => self::texto($fila, 'nombre'),
-                'tipo' => self::texto($fila, 'tipo'),
-                'calculo' => self::texto($fila, 'calculo'),
-                'redondeo' => self::texto($fila, 'redondeo'),
-                'fuentes' => array_values(array_map(fn (mixed $fuente): array => ['codigo' => self::texto($fuente, 'codigo'), 'peso' => self::texto($fuente, 'peso')], is_array($fila) && is_array($fila['fuentes'] ?? null) ? $fila['fuentes'] : [])),
-                'ciclo' => self::texto($fila, 'ciclo'),
-            ], $componentes)),
+            componentes: array_values(array_map(self::columna(...), $componentes)),
             programaId: is_numeric($data['programa_id'] ?? null) ? (int) $data['programa_id'] : null,
             regimen: RegimenDeEsquema::tryFrom(self::texto($data, 'regimen')),
         );

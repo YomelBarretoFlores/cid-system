@@ -14,8 +14,8 @@ Objective: fix the four defects the user found while following the setup guide, 
 
 - [x] T1 · S1 · New-account email wording · inline · RED observed (2 tests)
 - [x] T2 · S2 · Explicit "all" option in the fee modal · inline · RED observed
-- [ ] T3 · S3 · Locked fields on an evaluation system in force · inline
-- [ ] T4 · S4 · Delete an evaluation system never used · inline
+- [x] T3 · S3 · Locked fields on an evaluation system in force (also explicit «Todos»/«No» options in its selects, audit item 7 and 17) · inline · RED observed
+- [x] T4 · S4 · Delete an evaluation system never used · inline · RED observed
 - [ ] T5 · S5 · Same defects in other sections (audit by a read-only explorer, then fixes) · inline
 - [ ] T6 · all · Manual and close · inline
 

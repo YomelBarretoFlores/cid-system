@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Academico\Actions\EliminarEsquemaDeEvaluacion;
 use App\Modules\Academico\Actions\GuardarEsquemaDeEvaluacion;
 use App\Modules\Academico\Data\DatosDeEsquema;
 use App\Modules\Academico\Enums\NivelCurricular;
@@ -11,8 +12,11 @@ use App\Modules\Academico\Enums\TipoDeComponente;
 use App\Modules\Academico\Filament\Resources\EsquemasDeEvaluacion\EsquemaDeEvaluacionResource;
 use App\Modules\Academico\Filament\Resources\EsquemasDeEvaluacion\Pages\CreateEsquemaDeEvaluacion;
 use App\Modules\Academico\Filament\Resources\EsquemasDeEvaluacion\Pages\EditEsquemaDeEvaluacion;
+use App\Modules\Academico\Filament\Resources\EsquemasDeEvaluacion\Pages\ListEsquemasDeEvaluacion;
 use App\Modules\Academico\Models\EsquemaEvaluacion;
+use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Idioma;
+use App\Modules\Academico\Models\Periodo;
 use App\Modules\Academico\Models\Programa;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
@@ -227,4 +231,49 @@ it('still renames a scheme whose validity already ended', function (): void {
     guardarEsquema(datosDeEsquema(['nombre' => 'Esquema 2026', 'vigenteDesde' => CarbonImmutable::parse('2026-01-01'), 'vigenteHasta' => CarbonImmutable::parse('2026-12-31')]), $esquema->id);
 
     expect($esquema->refresh()->nombre)->toBe('Esquema 2026');
+});
+
+it('shows the columns and grades of a scheme in force locked, and still saves its name and end date', function (): void {
+    $gestor = User::factory()->create()->givePermissionTo([User::ADMIN_PANEL_PERMISSION, ...PermisoAcademico::valores()]);
+    $esquema = guardarEsquema(datosDeEsquema(['vigenteDesde' => CarbonImmutable::parse('2027-01-01')]));
+
+    Livewire::actingAs($gestor)->test(EditEsquemaDeEvaluacion::class, ['record' => $esquema->getRouteKey()])
+        ->assertFormFieldIsDisabled('componentes')
+        ->assertFormFieldIsDisabled('nota_maxima')
+        ->assertFormFieldIsDisabled('vigente_desde')
+        ->assertFormFieldIsEnabled('nombre')
+        ->assertFormFieldIsEnabled('vigente_hasta')
+        ->assertSee('Este sistema está vigente desde el 01/01/2027')
+        ->fillForm(['nombre' => 'Esquema 2027', 'vigente_hasta' => '2027-06-30'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($esquema->refresh())->nombre->toBe('Esquema 2027')->vigente_hasta->toDateString()->toBe('2027-06-30')
+        ->and($esquema->componentes()->count())->toBe(5);
+
+    $futuro = guardarEsquema(datosDeEsquema(['idiomaId' => $this->ingles->id]));
+
+    Livewire::actingAs($gestor)->test(EditEsquemaDeEvaluacion::class, ['record' => $futuro->getRouteKey()])
+        ->assertFormFieldIsEnabled('componentes')
+        ->assertFormFieldIsEnabled('nota_maxima');
+});
+
+it('deletes a scheme no group uses, even one already in force, and refuses one a group uses', function (): void {
+    $gestor = User::factory()->create()->givePermissionTo([User::ADMIN_PANEL_PERMISSION, ...PermisoAcademico::valores()]);
+    $libre = guardarEsquema(datosDeEsquema(['idiomaId' => $this->ingles->id, 'vigenteDesde' => CarbonImmutable::parse('2027-01-01')]));
+    $usado = guardarEsquema(datosDeEsquema(['vigenteDesde' => CarbonImmutable::parse('2027-01-01')]));
+    Grupo::factory()->create(['periodo_id' => Periodo::factory()->create(['fecha_inicio' => '2027-02-01', 'fecha_fin' => '2027-02-28', 'matricula_inicio' => '2027-01-20', 'matricula_fin' => '2027-02-05'])->id]);
+
+    Livewire::actingAs($gestor)->test(ListEsquemasDeEvaluacion::class)
+        ->callTableAction('eliminar', $libre)
+        ->assertNotified('Sistema de evaluación eliminado');
+
+    expect(EsquemaEvaluacion::query()->whereKey($libre->id)->exists())->toBeFalse()
+        ->and(DB::table('aca_componentes_evaluacion')->where('esquema_id', $libre->id)->count())->toBe(0)
+        ->and(fn () => app(EliminarEsquemaDeEvaluacion::class)($usado->id))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'Este sistema ya se aplica a grupos; para dejar de usarlo, ponle una fecha de fin.')
+        ->and(EsquemaEvaluacion::query()->whereKey($usado->id)->exists())->toBeTrue();
+
+    $lector = User::factory()->create()->givePermissionTo([User::ADMIN_PANEL_PERMISSION, PermisoAcademico::Ver->value]);
+    Livewire::actingAs($lector)->test(ListEsquemasDeEvaluacion::class)->assertTableActionHidden('eliminar', $usado);
 });

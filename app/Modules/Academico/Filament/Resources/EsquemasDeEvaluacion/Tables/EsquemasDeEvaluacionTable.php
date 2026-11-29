@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Academico\Filament\Resources\EsquemasDeEvaluacion\Tables;
 
+use App\Modules\Academico\Actions\EliminarEsquemaDeEvaluacion;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Academico\Enums\RegimenDeEsquema;
 use App\Modules\Academico\Enums\TipoDeComponente;
 use App\Modules\Academico\Models\ComponenteEvaluacion;
 use App\Modules\Academico\Models\EsquemaEvaluacion;
+use App\Shared\Support\Filament\AccionDeNegocio;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -43,6 +46,22 @@ final class EsquemasDeEvaluacionTable
                 TextColumn::make('vigente_hasta')->label('Hasta')->date('d/m/Y')->placeholder('Sin fecha de fin'),
             ])
             ->defaultSort('vigente_desde', 'desc')
-            ->recordActions([EditAction::make()]);
+            ->recordActions([
+                EditAction::make(),
+                Action::make('eliminar')
+                    ->label('Eliminar')
+                    ->color('danger')
+                    ->authorize('update')
+                    ->visible(fn (EsquemaEvaluacion $record): bool => ! EliminarEsquemaDeEvaluacion::enUso($record))
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (EsquemaEvaluacion $record): string => "Eliminar «{$record->nombre}»")
+                    ->modalDescription('Ningún grupo usa este sistema, así que se puede eliminar con sus columnas. Esta acción no se puede deshacer.')
+                    ->modalSubmitActionLabel('Eliminar')
+                    ->action(fn (Action $action, EsquemaEvaluacion $record) => AccionDeNegocio::ejecutar(
+                        $action,
+                        fn () => app(EliminarEsquemaDeEvaluacion::class)((int) $record->getKey()),
+                        'Sistema de evaluación eliminado',
+                    )),
+            ]);
     }
 }

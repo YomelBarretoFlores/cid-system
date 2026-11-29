@@ -27,6 +27,11 @@ final class EditEsquemaDeEvaluacion extends EditRecord
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
+        // Locked fields are not submitted, so a scheme in force keeps its stored content and takes only the editable ones.
+        if ($record instanceof EsquemaEvaluacion && EsquemaDeEvaluacionForm::bloqueado($record)) {
+            $data = [...EsquemaDeEvaluacionForm::desde($record), 'nombre' => $data['nombre'] ?? $record->nombre, 'vigente_hasta' => $data['vigente_hasta'] ?? null];
+        }
+
         try {
             return app(GuardarEsquemaDeEvaluacion::class)(EsquemaDeEvaluacionForm::datos($data), (int) $record->getKey());
         } catch (ReglaDeNegocioIncumplida $error) {
