@@ -34,6 +34,7 @@ final readonly class FichaDeGrupo
         public string $programa,
         public ?int $cicloNumeroHasta = null,
         public string $curriculo = '01',
+        public string $cicloNombre = '',
     ) {}
 
     public static function desde(Grupo $grupo): self
@@ -58,6 +59,7 @@ final readonly class FichaDeGrupo
             // The aca_grupos_ciclo_hasta trigger keeps the second cycle of an accelerated group as the next one.
             cicloNumeroHasta: $grupo->es_acelerado ? $grupo->ciclo->numero + 1 : null,
             curriculo: $grupo->ciclo->idioma->curriculo,
+            cicloNombre: $grupo->ciclo->nombre,
         );
     }
 
@@ -67,5 +69,11 @@ final readonly class FichaDeGrupo
     public function horarioCompacto(): array
     {
         return SesionDeClase::compactar($this->sesiones);
+    }
+
+    // Short schedule for one-line lists: days and start time only, as «Lun-Mié-Vie 07:00».
+    public function horarioCorto(): string
+    {
+        return implode(' / ', array_map(fn (array $bloque): string => str_replace(' · ', '-', $bloque['dias']).' '.substr($bloque['hora'], 0, 5), SesionDeClase::agrupar($this->sesiones)));
     }
 }

@@ -94,6 +94,7 @@ it('describes each offered group with its schedule, classroom and live vacancies
         aulaCodigo: 'A-101',
         programa: 'Jóvenes y Adultos',
         cicloNumeroHasta: 2,
+        cicloNombre: $this->inglesI->nombre,
     )]);
 });
 

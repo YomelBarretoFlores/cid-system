@@ -50,6 +50,7 @@ final class MatriculaEnVentanillaForm
             Select::make('grupo_id')
                 ->label('Grupo')
                 ->helperText('Grupos con matrícula abierta del ciclo para el que está habilitado.')
+                ->placeholder(fn (Get $get): string => self::conEstudiante($get) ? 'Seleccione un grupo' : 'Escribe primero el documento del estudiante')
                 ->options(fn (Get $get): array => self::grupos($get))
                 ->required(),
             Radio::make('modo_de_pago')
@@ -106,20 +107,34 @@ final class MatriculaEnVentanillaForm
      */
     private static function grupos(Get $get): array
     {
-        $personaId = $get('persona_id');
-        $persona = $get(FormularioDePersona::CAMPO);
-        $nueva = ! is_numeric($personaId) && is_array($persona) && is_string($persona['numero_documento'] ?? null) && trim($persona['numero_documento']) !== '';
-
-        if (! is_numeric($personaId) && ! $nueva) {
+        if (! self::conEstudiante($get)) {
             return [];
         }
 
+        $personaId = $get('persona_id');
         $grupos = app(OpcionesDeMatricula::class)->oferta(is_numeric($personaId) ? (int) $personaId : null);
+        // The period only tells groups apart when more than one period is open for enrollment.
+        $variosPeriodos = count(array_unique(array_map(fn (FichaDeGrupo $grupo): int => $grupo->periodoId, $grupos))) > 1;
 
-        return array_column(array_map(fn (FichaDeGrupo $grupo): array => [
-            $grupo->id,
-            "{$grupo->codigo} · {$grupo->idioma} {$grupo->cicloNumero} · {$grupo->periodo} · {$grupo->vacantesDisponibles} vacantes",
-        ], $grupos), 1, 0);
+        return array_column(array_map(fn (FichaDeGrupo $grupo): array => [$grupo->id, self::etiqueta($grupo, $variosPeriodos)], $grupos), 1, 0);
+    }
+
+    private static function etiqueta(FichaDeGrupo $grupo, bool $conPeriodo): string
+    {
+        return implode(' · ', array_filter([
+            $grupo->codigo,
+            trim("{$grupo->idioma} {$grupo->cicloNombre}").($grupo->esAcelerado ? ' (acelerado)' : ''),
+            $conPeriodo ? $grupo->periodo : null,
+            $grupo->horarioCorto(),
+            "{$grupo->vacantesDisponibles} vac.",
+        ], fn (?string $parte): bool => $parte !== null && $parte !== ''));
+    }
+
+    private static function conEstudiante(Get $get): bool
+    {
+        $persona = $get(FormularioDePersona::CAMPO);
+
+        return is_numeric($get('persona_id')) || (is_array($persona) && is_string($persona['numero_documento'] ?? null) && trim($persona['numero_documento']) !== '');
     }
 
     /**

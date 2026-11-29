@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
+use App\Modules\Academico\Models\Horario;
 use App\Modules\Academico\Models\Idioma;
 use App\Modules\Academico\Models\Periodo;
 use App\Modules\Matricula\Actions\MatricularEnVentanilla;
@@ -28,6 +29,7 @@ use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
@@ -249,6 +251,20 @@ it('leaves no new student behind when the enrollment is refused', function (): v
     expect(Persona::query()->where('numero_documento', '47001123')->exists())->toBeFalse()
         ->and(Pago::query()->count())->toBe(0)
         ->and(Matricula::query()->count())->toBe(0);
+});
+
+it('asks for the student first, then lists each group in one short line with its cycle, days, start time and vacancies', function (): void {
+    foreach ([1, 3, 5] as $dia) {
+        Horario::factory()->create(['grupo_id' => $this->grupo->id, 'dia_semana' => $dia, 'hora_inicio' => '07:00:00', 'hora_fin' => '08:30:00']);
+    }
+    $idioma = $this->ciclo1->idioma->nombre;
+    $this->actingAs($this->gestor);
+
+    Livewire::test(ListMatriculas::class)
+        ->mountAction('matricularEnVentanilla')
+        ->assertFormFieldExists('grupo_id', fn (Select $campo): bool => $campo->getOptions() === [] && $campo->getPlaceholder() === 'Escribe primero el documento del estudiante')
+        ->fillForm(['persona' => ['tipo_documento' => $this->persona->tipo_documento, 'numero_documento' => $this->persona->numero_documento]])
+        ->assertFormFieldExists('grupo_id', fn (Select $campo): bool => $campo->getOptions() === [$this->grupo->id => "ING-I-V · {$idioma} Básico I · Lun-Mié-Vie 07:00 · 20 vac."]);
 });
 
 it('tells staff to register and validate the payment first when the student has no validated enrollment payment', function (): void {
