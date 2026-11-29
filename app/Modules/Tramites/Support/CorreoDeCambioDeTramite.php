@@ -30,6 +30,9 @@ final class CorreoDeCambioDeTramite extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'tramites::correos.cambio-de-tramite');
+        // The first movement is the request itself: nothing changed yet, it was just received.
+        $esSolicitud = ! $this->tramite->movimientos()->where('id', '<', $this->movimiento->id)->exists();
+
+        return new Content(markdown: 'tramites::correos.cambio-de-tramite', with: ['esSolicitud' => $esSolicitud]);
     }
 }

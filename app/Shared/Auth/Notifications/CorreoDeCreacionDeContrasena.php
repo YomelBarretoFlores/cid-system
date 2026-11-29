@@ -12,7 +12,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Tries;
 
-// A new account has no password yet, so it is invited to create one instead of told to reset it. Queued and encrypted like the reset email.
+// Sent when the CILN creates an account or resends its link: the person never asked to reset anything, so it invites them to create the password. Queued and encrypted like the reset email.
 #[Backoff([30, 120])]
 #[Tries(3)]
 final class CorreoDeCreacionDeContrasena extends ResetPassword implements ShouldBeEncrypted, ShouldQueue
@@ -30,7 +30,7 @@ final class CorreoDeCreacionDeContrasena extends ResetPassword implements Should
         return (new MailMessage)
             ->subject('Crea tu contraseña del CILN')
             ->greeting('¡Hola!')
-            ->line('Se creó tu cuenta en el sistema del CILN. Para ingresar, primero crea tu contraseña.')
+            ->line('El CILN te envía este enlace para que crees la contraseña de tu cuenta en su sistema.')
             ->action('Crear mi contraseña', $this->resetUrl($notifiable))
             ->line('El enlace vence en '.config('auth.passwords.users.expire').' minutos. Si vence, pide al CILN que te envíe uno nuevo.');
     }

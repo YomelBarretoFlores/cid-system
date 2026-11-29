@@ -54,7 +54,8 @@ it('sets the new password with a valid token and returns to the login', function
         ->assertHasNoErrors()
         ->assertRedirect(route('ingresar'));
 
-    expect(Hash::check('nueva-clave9', $user->refresh()->password))->toBeTrue();
+    expect(Hash::check('nueva-clave9', $user->refresh()->password))->toBeTrue()
+        ->and(session('estado'))->toBe('Tu contraseña quedó guardada. Ya puedes ingresar.');
 });
 
 it('refuses an invalid token and keeps the old password', function (): void {

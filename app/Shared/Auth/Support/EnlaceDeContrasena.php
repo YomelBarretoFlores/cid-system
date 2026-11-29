@@ -11,15 +11,15 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Throwable;
 
-// Staff never get a typed password: the reset link lets each person set their own.
+// Staff never get a typed password: the CILN emails a link so each person creates their own (the self-service «forgot» flow sends the reset email instead).
 final class EnlaceDeContrasena
 {
-    public static function enviar(?string $email, bool $cuentaNueva = false): void
+    public static function enviar(?string $email): void
     {
         throw_if($email === null, ReglaDeNegocioIncumplida::class, 'Esta cuenta no tiene correo. Cambia su contraseña en la oficina, desde Cuentas de docentes.');
 
         try {
-            $estado = Password::broker()->sendResetLink(['email' => $email], $cuentaNueva ? self::invitar(...) : null);
+            $estado = Password::broker()->sendResetLink(['email' => $email], self::invitar(...));
         } catch (Throwable $error) {
             Log::warning('No se pudo enviar el enlace para crear la contraseña.', ['causa' => $error::class]);
             $estado = null;

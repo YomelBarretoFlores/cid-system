@@ -60,7 +60,7 @@ final class RestablecerClave extends Component
             return;
         }
 
-        session()->flash('estado', 'Tu contraseña fue restablecida. Ya puedes ingresar.');
+        session()->flash('estado', 'Tu contraseña quedó guardada. Ya puedes ingresar.');
         $this->redirectRoute('ingresar');
     }
 

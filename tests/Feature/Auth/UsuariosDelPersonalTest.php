@@ -230,7 +230,7 @@ it('resends the link to set the password and resets the second factor of an acco
         ->callAction(TestAction::make('reiniciarDobleFactor')->table($cuenta))
         ->assertNotified('Doble factor reiniciado');
 
-    Correos::assertSentTo($cuenta, CorreoDeRestablecimiento::class);
+    Correos::assertSentTo($cuenta, CorreoDeCreacionDeContrasena::class);
     expect(User::query()->findOrFail($cuenta->id)->getRawOriginal('app_authentication_secret'))->toBeNull();
 });
 
@@ -266,7 +266,7 @@ it('creates or upgrades a full administrator from the console and emails the lin
         $usuario = User::query()->where('email', $correo)->sole();
         expect($usuario->getAllPermissions()->pluck('name')->sort()->values()->all())->toBe($todos)
             ->and($usuario->desactivado_en)->toBeNull();
-        Correos::assertSentTo($usuario, CorreoDeRestablecimiento::class);
+        Correos::assertSentTo($usuario, CorreoDeCreacionDeContrasena::class);
     }
     expect(User::query()->where('email', 'nueva@ciln.test')->value('name'))->toBe('Administración CILN')
         ->and(User::query()->findOrFail($existente->id)->name)->toBe($existente->name);

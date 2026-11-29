@@ -42,7 +42,7 @@ final class CreateUsuario extends CreateRecord
     protected function afterCreate(): void
     {
         try {
-            EnlaceDeContrasena::enviar($this->correoDeLaCuenta, cuentaNueva: true);
+            EnlaceDeContrasena::enviar($this->correoDeLaCuenta);
         } catch (ReglaDeNegocioIncumplida $error) {
             $this->enlaceNoEnviado = $error->getMessage();
         }

@@ -1,7 +1,11 @@
 <x-mail::message>
 # Hola, {{ $nombres }}
 
+@if ($esSolicitud)
+Recibimos tu trámite **{{ $tramite->tipo_nombre }}** ({{ $tramite->codigo }}). Te avisaremos por este medio cada vez que avance.
+@else
 Tu trámite **{{ $tramite->tipo_nombre }}** ({{ $tramite->codigo }}) cambió de estado.
+@endif
 
 <x-mail::table>
 | | |

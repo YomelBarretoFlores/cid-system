@@ -91,6 +91,16 @@ it('marks the log as failed when the mail server keeps failing, and never resend
         ->and($tramite->refresh()->estado)->toBe(EstadoTramite::EnProceso);
 });
 
+it('tells the student the request was received in its first e-mail, and that it changed in the next ones', function (): void {
+    Mail::fake();
+    $tramite = retiroDe($this->persona, $this->matricula);
+    app(ObservarTramite::class)($tramite->id, $this->personal, 'Indica desde qué fecha dejas de asistir.');
+    [$solicitud, $observacion] = $tramite->refresh()->movimientos()->orderBy('id')->get()->all();
+
+    expect((new CorreoDeCambioDeTramite($tramite, $solicitud, 'Lucía'))->render())->toContain('Recibimos tu trámite')->not->toContain('cambió de estado')
+        ->and((new CorreoDeCambioDeTramite($tramite, $observacion, 'Lucía'))->render())->toContain('cambió de estado')->not->toContain('Recibimos tu trámite');
+});
+
 it('shows the e-mail log on the trámite page', function (): void {
     Mail::fake();
     $tramite = retiroDe($this->persona, $this->matricula);
