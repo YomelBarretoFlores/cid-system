@@ -32,7 +32,7 @@ final class AccionesDeUsuario
             ->label('Desactivar')
             ->icon(Heroicon::OutlinedNoSymbol)
             ->color('danger')
-            ->visible(fn (User $record): bool => $record->desactivado_en === null)
+            ->visible(fn (User $record): bool => $record->desactivado_en === null && $record->id !== auth()->id())
             ->modalHeading('Desactivar cuenta')
             ->modalDescription('La persona no podrá ingresar al panel, al portal ni a la API, y se cerrarán sus sesiones.')
             ->modalSubmitActionLabel('Desactivar')

@@ -7,6 +7,7 @@ namespace App\Modules\Academico\Filament\Resources\Programas\Schemas;
 use App\Modules\Academico\Enums\RegimenDePrograma;
 use App\Modules\Academico\Models\Programa;
 use App\Shared\Support\Database\RestriccionUnica;
+use App\Shared\Support\Filament\InterruptoresPorDefecto;
 use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -48,13 +49,13 @@ final class ProgramaForm
                     ->options(RegimenDePrograma::opciones())
                     ->required()
                     ->helperText('Decide si los grupos del programa pueden ser regulares, acelerados o de ambos tipos.'),
-                Toggle::make('activo')
+                InterruptoresPorDefecto::activo(Toggle::make('activo')
                     ->label('Disponible para nuevos grupos')
-                    ->default(true),
-                Toggle::make('por_defecto')
-                    ->label('Programa por defecto')
-                    ->default(false)
-                    ->helperText('Se propone para grupos nuevos y se imprime en los documentos de grupos anteriores a los programas.'),
+                    ->default(true)),
+                InterruptoresPorDefecto::porDefecto(
+                    Toggle::make('por_defecto')->label('Programa por defecto')->default(false),
+                    'Se propone para grupos nuevos y se imprime en los documentos de grupos anteriores a los programas.',
+                ),
             ]);
     }
 

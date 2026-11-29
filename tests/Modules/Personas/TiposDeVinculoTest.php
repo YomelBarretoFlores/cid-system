@@ -210,3 +210,15 @@ it('rolls the catalog back to the fixed vínculos and forward again, keeping eve
 
     expect($persona->refresh()->vinculo->nombre)->toBe('Estudiante UNASAM');
 });
+
+it('shows the default vínculo with its availability and default switches locked, and saves it unchanged', function (): void {
+    $porDefecto = TipoVinculo::query()->where('por_defecto', true)->sole();
+
+    Livewire::actingAs($this->gestor)->test(EditTipoVinculo::class, ['record' => $porDefecto->getRouteKey()])
+        ->assertFormFieldIsDisabled('por_defecto')
+        ->assertFormFieldIsDisabled('activo')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($porDefecto->refresh())->por_defecto->toBeTrue()->activo->toBeTrue();
+});

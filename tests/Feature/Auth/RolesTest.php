@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Modules\Pagos\Enums\PermisoPago;
+use App\Shared\Auth\Actions\EliminarRol;
 use App\Shared\Auth\Enums\PermisoUsuario;
 use App\Shared\Auth\Filament\Resources\Roles\Pages\CreateRol;
 use App\Shared\Auth\Filament\Resources\Roles\Pages\EditRol;
 use App\Shared\Auth\Filament\Resources\Roles\Pages\ListRoles;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
@@ -79,8 +81,8 @@ it('deletes a role only when no account has it', function (): void {
     $libre = Role::create(['name' => 'Libre', 'guard_name' => 'web']);
 
     Livewire::test(ListRoles::class)
-        ->callAction(TestAction::make('eliminar')->table($asignado))
-        ->assertNotified('No puedes eliminar un rol asignado a usuarios. Quítalo primero de sus cuentas.');
+        ->assertActionHidden(TestAction::make('eliminar')->table($asignado));
+    expect(fn () => app(EliminarRol::class)($asignado, auth()->user()))->toThrow(ReglaDeNegocioIncumplida::class, 'No puedes eliminar un rol asignado a usuarios. Quítalo primero de sus cuentas.');
 
     Livewire::test(ListRoles::class)
         ->callAction(TestAction::make('eliminar')->table($libre))

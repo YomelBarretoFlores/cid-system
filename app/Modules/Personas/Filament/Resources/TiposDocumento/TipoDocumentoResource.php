@@ -10,6 +10,7 @@ use App\Modules\Personas\Filament\Resources\TiposDocumento\Pages\EditTipoDocumen
 use App\Modules\Personas\Filament\Resources\TiposDocumento\Pages\ListTiposDocumento;
 use App\Modules\Personas\Models\TipoDocumento;
 use App\Shared\Support\Filament\ClaveDeRegistroValidada;
+use App\Shared\Support\Filament\InterruptoresPorDefecto;
 use App\Shared\Support\Filament\TitulosEnMayusculaInicial;
 use App\Shared\Ui\Filament\Clusters\Configuracion;
 use BackedEnum;
@@ -84,8 +85,8 @@ final class TipoDocumentoResource extends Resource
                 TextInput::make('longitud_minima')->label('Longitud mínima')->integer()->minValue(1)->maxValue($tope)->required(),
                 TextInput::make('longitud_maxima')->label('Longitud máxima')->integer()->minValue(1)->maxValue($tope)->gte('longitud_minima')->required()
                     ->helperText('La regla se aplica a los registros nuevos o editados; los números ya guardados no cambian.'),
-                Toggle::make('activo')->label('Disponible en los formularios')->default(true),
-                Toggle::make('por_defecto')->label('Preseleccionado al crear una cuenta en el portal')->default(false),
+                InterruptoresPorDefecto::activo(Toggle::make('activo')->label('Disponible en los formularios')->default(true)),
+                InterruptoresPorDefecto::porDefecto(Toggle::make('por_defecto')->label('Preseleccionado al crear una cuenta en el portal')->default(false)),
             ]);
     }
 

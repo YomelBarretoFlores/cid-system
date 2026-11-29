@@ -9,6 +9,7 @@ use App\Modules\Personas\Filament\Resources\TiposVinculo\Pages\EditTipoVinculo;
 use App\Modules\Personas\Filament\Resources\TiposVinculo\Pages\ListTiposVinculo;
 use App\Modules\Personas\Models\TipoVinculo;
 use App\Shared\Support\Filament\ClaveDeRegistroValidada;
+use App\Shared\Support\Filament\InterruptoresPorDefecto;
 use App\Shared\Support\Filament\TitulosEnMayusculaInicial;
 use App\Shared\Ui\Filament\Clusters\Configuracion;
 use BackedEnum;
@@ -77,8 +78,8 @@ final class TipoVinculoResource extends Resource
                     ->validationMessages(['unique' => self::REPETIDO]),
                 TextInput::make('orden')->label('Orden en las listas')->integer()->minValue(0)->maxValue(999)->default(0)->required(),
                 TextEntry::make('codigo')->label('Código')->visibleOn('edit')->helperText('Se genera al crear y no cambia.'),
-                Toggle::make('activo')->label('Disponible en los formularios y para tarifas nuevas')->default(true),
-                Toggle::make('por_defecto')->label('Vínculo de quien crea su cuenta en el portal')->default(false),
+                InterruptoresPorDefecto::activo(Toggle::make('activo')->label('Disponible en los formularios y para tarifas nuevas')->default(true)),
+                InterruptoresPorDefecto::porDefecto(Toggle::make('por_defecto')->label('Vínculo de quien crea su cuenta en el portal')->default(false)),
             ]);
     }
 

@@ -263,3 +263,15 @@ it('refuses to roll back while a person uses a document type created later', fun
     expect(fn () => DB::transaction(fn () => $migracion->down()))->toThrow(QueryException::class, 'per_personas_tipo_documento_check')
         ->and(Persona::query()->value('tipo_documento'))->toBe('carne_de_refugiado');
 });
+
+it('shows the default document type with its availability and default switches locked, and saves it unchanged', function (): void {
+    $porDefecto = TipoDocumento::query()->where('por_defecto', true)->sole();
+
+    Livewire::actingAs($this->gestor)->test(EditTipoDocumento::class, ['record' => $porDefecto->getRouteKey()])
+        ->assertFormFieldIsDisabled('por_defecto')
+        ->assertFormFieldIsDisabled('activo')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($porDefecto->refresh())->por_defecto->toBeTrue()->activo->toBeTrue();
+});

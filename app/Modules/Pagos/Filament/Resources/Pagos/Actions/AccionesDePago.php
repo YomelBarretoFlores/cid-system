@@ -18,6 +18,7 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -45,6 +46,9 @@ final class AccionesDePago
     public static function validar(): Action
     {
         return self::transicion('validar', EstadoPago::Validado)
+            // ValidarPago refuses the person who registered it, so the button is not offered to them.
+            ->visible(fn (Pago $record): bool => $record->estado->puedeTransitarA(EstadoPago::Validado)
+                && ! (Config::boolean('ciln.pagos.validacion_por_otra_persona') && $record->registrado_por === auth()->id()))
             ->label('Validar')
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('success')

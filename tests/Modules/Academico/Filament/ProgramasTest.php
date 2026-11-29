@@ -80,3 +80,19 @@ it('edits a program keeping its code and deactivates it instead of deleting it',
         ->regimen->toBe(RegimenDePrograma::Ambos)
         ->activo->toBeFalse();
 });
+
+it('shows the default program with its availability and default switches locked, and saves it unchanged', function (): void {
+    $porDefecto = Programa::query()->where('por_defecto', true)->sole();
+
+    Livewire::actingAs($this->coordinador)->test(EditPrograma::class, ['record' => $porDefecto->getRouteKey()])
+        ->assertFormFieldIsDisabled('por_defecto')
+        ->assertFormFieldIsDisabled('activo')
+        ->fillForm(['nombre' => 'Jóvenes y adultos'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($porDefecto->refresh())->nombre->toBe('Jóvenes y adultos')->por_defecto->toBeTrue()->activo->toBeTrue();
+    Livewire::actingAs($this->coordinador)->test(EditPrograma::class, ['record' => $this->posgrado->getRouteKey()])
+        ->assertFormFieldIsEnabled('por_defecto')
+        ->assertFormFieldIsEnabled('activo');
+});

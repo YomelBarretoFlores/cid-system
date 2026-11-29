@@ -41,6 +41,16 @@ it('validates a pending payment from the list, recording the cashier', function 
         ->validado_por->toBe($this->cajero->id);
 });
 
+it('hides the validate button from the person who registered the payment, who could never validate it', function (): void {
+    $propio = Pago::factory()->create(['registrado_por' => $this->cajero->id]);
+
+    Livewire::actingAs($this->cajero)->test(ListPagos::class)
+        ->assertActionHidden(TestAction::make('validar')->table($propio))
+        ->assertActionVisible(TestAction::make('validar')->table($this->pendiente));
+    Livewire::actingAs($this->cajero)->test(ViewPago::class, ['record' => $propio->getRouteKey()])
+        ->assertActionHidden('validar');
+});
+
 it('rejects a pending payment from its page with a reason', function (): void {
     $this->actingAs($this->cajero);
 

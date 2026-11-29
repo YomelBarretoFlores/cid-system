@@ -23,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use UnitEnum;
 
@@ -109,9 +110,10 @@ final class RolResource extends Resource
             ->icon(Heroicon::OutlinedTrash)
             ->color('danger')
             ->authorize('delete')
+            ->visible(fn (Role $record): bool => DB::table(config('permission.table_names.model_has_roles'))->where('role_id', $record->getKey())->doesntExist())
             ->requiresConfirmation()
             ->modalHeading('Eliminar rol')
-            ->modalDescription('Solo se puede eliminar un rol que ninguna cuenta tiene.')
+            ->modalDescription('Ninguna cuenta tiene este rol, así que se puede eliminar. Esta acción no se puede deshacer.')
             ->action(fn (Action $action, Role $record) => AccionDeNegocio::ejecutar(
                 $action,
                 fn (User $usuario) => app(EliminarRol::class)($record, $usuario),

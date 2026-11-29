@@ -172,14 +172,15 @@ it('reactivates a deactivated account so it can sign in again', function (): voi
     $this->assertAuthenticatedAs($cuenta);
 });
 
-it('refuses to deactivate your own account', function (): void {
+it('does not offer to deactivate your own account, and refuses it', function (): void {
     $this->actingAs($this->gestor);
 
     Livewire::test(ListUsuarios::class)
-        ->callAction(TestAction::make('desactivar')->table($this->gestor), data: ['motivo' => 'Prueba.'])
-        ->assertNotified('No puedes desactivar tu propia cuenta.');
+        ->assertActionHidden(TestAction::make('desactivar')->table($this->gestor))
+        ->assertActionVisible(TestAction::make('desactivar')->table(cuentaDelPersonal()));
 
-    expect(User::query()->findOrFail($this->gestor->id)->desactivado_en)->toBeNull();
+    expect(fn () => app(DesactivarUsuario::class)($this->gestor->id, 'Prueba.', $this->gestor))->toThrow(ReglaDeNegocioIncumplida::class, 'No puedes desactivar tu propia cuenta.')
+        ->and(User::query()->findOrFail($this->gestor->id)->desactivado_en)->toBeNull();
 });
 
 it('refuses to remove your own permission to manage users, directly or through a role', function (): void {
