@@ -11,7 +11,7 @@ final readonly class DatosDeDocente
      */
     public function __construct(
         public int $personaId,
-        public string $correoInstitucional,
+        public ?string $correoInstitucional,
         public string $ruc,
         public string $banco,
         #[\SensitiveParameter]

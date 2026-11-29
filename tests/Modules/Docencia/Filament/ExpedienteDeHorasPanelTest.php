@@ -45,7 +45,7 @@ it('shows the teachers with hours in the current month with their totals and war
     $this->actingAs($this->tesorero)
         ->get(ExpedienteDeHorasDocentes::getUrl())
         ->assertOk()
-        ->assertSeeInOrder(['Marzo 2027', '=Alva Paz, Luis', 'Tercero', '2.00 h', 'Sin costo vigente', 'Rímac Huaylas, Rosa', 'Contratado', '3.50 h', 'S/ 4,375.00'])
+        ->assertSeeInOrder(['Marzo 2027', '=Alva Paz, Luis', 'Locador de servicios', '2.00 h', 'Sin costo vigente', 'Rímac Huaylas, Rosa', 'Contratado', '3.50 h', 'S/ 4,375.00'])
         ->assertSee('Las horas sin costo vigente no suman al monto; registra el costo por hora de su categoría.');
 });
 
@@ -89,7 +89,7 @@ it('downloads every line of the month as a CSV that spreadsheets open safely', f
     $csv = base64_decode($contenido, true) ?: $contenido;
 
     expect($csv)->toStartWith("\u{FEFF}Periodo,Código,Docente,Categoría,Idioma,Nivel,\"Total de horas\",\"Costo por hora (S/)\",\"Monto bruto referencial (S/)\",\"Clases confirmadas\",\"Clases no confirmadas\"")
-        ->and($csv)->toContain("\"Marzo 2027\",{$this->luis->codigo},\"'=Alva Paz, Luis\",Tercero,Inglés,Básico,2.00,\"Sin costo vigente\",,0,0")
+        ->and($csv)->toContain("\"Marzo 2027\",{$this->luis->codigo},\"'=Alva Paz, Luis\",\"Locador de servicios\",Inglés,Básico,2.00,\"Sin costo vigente\",,0,0")
         ->and($csv)->toContain("\"Marzo 2027\",{$this->rosa->codigo},\"Rímac Huaylas, Rosa\",Contratado,Inglés,Básico,3.50,1250.00,4375.00,0,0")
         ->and($csv)->toContain('Total,,,,,,5.50,,4375.00,0,0')
         ->and($csv)->toContain('"Nota: las horas sin costo vigente no suman al monto total."')

@@ -47,8 +47,8 @@ final class DocenteForm
                             ->disabled()
                             ->visibleOn('edit')
                             ->columnSpanFull(),
-                        TextInput::make('correo_institucional')->label('Correo institucional')->email()->required()->maxLength(120),
-                        Select::make('condicion_laboral_id')->label('Condición laboral')->options(fn (?Docente $record): array => self::opciones(CondicionLaboral::query(), $record?->condicion_laboral_id))->required(),
+                        TextInput::make('correo_institucional')->label('Correo institucional')->email()->maxLength(120)->helperText('Opcional: los locadores de servicio no tienen.'),
+                        Select::make('condicion_laboral_id')->label('Condición laboral')->options(fn (?Docente $record): array => self::opciones(CondicionLaboral::query(), $record?->condicion_laboral_id))->default(fn (): ?int => self::condicionPorDefecto())->required(),
                         Select::make('grado_academico_id')->label('Grado académico')->options(fn (?Docente $record): array => self::opciones(GradoAcademico::query(), $record?->grado_academico_id))->placeholder('Sin registrar')->helperText('Define el costo por hora.'),
                     ]),
                 Section::make('Datos para el expediente')
@@ -109,6 +109,14 @@ final class DocenteForm
             ->orderBy('orden')->orderBy('nombre')->pluck('nombre', 'id')->all();
     }
 
+    // CILN hires its teachers as service providers, so the form proposes that condition while it stays active.
+    private static function condicionPorDefecto(): ?int
+    {
+        $id = CondicionLaboral::query()->where('codigo', 'tercero')->where('activo', true)->value('id');
+
+        return is_int($id) ? $id : null;
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -118,7 +126,7 @@ final class DocenteForm
 
         return new DatosDeDocente(
             personaId: $personaId ?? self::entero($data['persona_id'] ?? null),
-            correoInstitucional: self::texto($data['correo_institucional'] ?? null),
+            correoInstitucional: is_string($data['correo_institucional'] ?? null) ? $data['correo_institucional'] : null,
             ruc: trim(self::texto($data['ruc'] ?? null)),
             banco: self::texto($data['banco'] ?? null),
             cuentaBancaria: self::texto($data['cuenta_bancaria'] ?? null),

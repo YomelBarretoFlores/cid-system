@@ -44,7 +44,7 @@ final class DocentesTable
                     TextColumn::make('idiomas')->label('Idiomas')->state(fn (Docente $record, ListDocentes $livewire): HtmlString|string => $livewire->idiomasDelDocente($record)),
                     TextColumn::make('condicionLaboral.nombre')->label('Condición')->color('gray'),
                     TextColumn::make('gradoAcademico.nombre')->label('Grado')->placeholder('Sin registrar')->color('gray'),
-                    TextColumn::make('correo_institucional')->label('Correo institucional')->icon(Heroicon::OutlinedEnvelope)->color('gray'),
+                    TextColumn::make('correo_institucional')->label('Correo institucional')->icon(Heroicon::OutlinedEnvelope)->color('gray')->placeholder('Sin correo institucional'),
                 ])->space(2),
             ])
             ->filters([

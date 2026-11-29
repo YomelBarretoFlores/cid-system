@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.7
+version: 1.10
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -20,6 +20,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.7 | 27/11/2026 | Sistemas de evaluación configurables: columnas que ingresa el docente y calculadas (promedio simple o ponderado, redondeo), nota del ciclo y del segundo ciclo en el acelerado, por programa y régimen | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.8 | 27/11/2026 | Tareas en una sola pantalla: ficha de la persona con sus matrículas, pagos, documentos y trámites; nuevo docente con su persona y su cuenta; matrícula en ventanilla con registro de la persona; grupo con horario y docente; búsqueda de docentes por nombre o documento | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.9 | 27/11/2026 | Pre-acta con el formato del registro de evaluación; reportes estadístico, mensual, administrativo y financiero por idioma, en hoja institucional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.10 | 29/11/2026 | Docentes como locadores de servicio: condición laboral «Locador de servicios» propuesta por defecto y correo institucional opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -257,7 +258,7 @@ Mensajes posibles: «Marca una sola columna como nota del ciclo (y, en el aceler
 
 ## 3.5. Condiciones laborales, grados académicos, firmantes y denominación del año
 
-1. **Condiciones laborales** y **Grados académicos** (**Configuración > Docencia**): pulse **Nueva condición laboral** o **Nuevo grado académico**, escriba el **Nombre** y el **Orden en las listas** y guarde. El grado académico del docente determina su costo por hora (sección 5.4).
+1. **Condiciones laborales** y **Grados académicos** (**Configuración > Docencia**): pulse **Nueva condición laboral** o **Nuevo grado académico**, escriba el **Nombre** y el **Orden en las listas** y guarde. El grado académico del docente determina su costo por hora (sección 5.4). De inicio vienen las condiciones de los TdR: **Nombrado**, **Contratado** y **Locador de servicios** (antes «Tercero»); desactive las que el CILN no use para que no se ofrezcan al registrar un docente.
 2. **Firmantes** (**Configuración > Institución**): pulse **Nuevo firmante** y registre el **Nombre con grado** (por ejemplo, «Dr. …»), el **Cargo** tal como se imprime bajo la firma; en **Firma**, marque los documentos que firma (**Certificados**, **Constancias**, **Actas**; al menos uno, y **Actas** solo con el permiso «Gestionar actas»); el **Orden en el documento** (de izquierda a derecha: en el certificado de nivel, el Vicerrector Académico con orden 1 y el Director del Centro de Idiomas con orden 2) y las fechas **Firma desde** y **Firma hasta** (vacía mientras siga en el cargo). Si no hay firmantes registrados, el certificado deja las líneas «Vicerrector Académico» y «Director del Centro de Idiomas» sin nombre. Los documentos no imprimen un espacio para el sello: se imprimen, se firman y se sellan a mano.
 3. **Denominación del año** (**Configuración > Institución**): pulse **Nueva denominación**, indique el **Año** y la **Denominación** sin comillas; los documentos la imprimen entre « » sobre el título.
 
@@ -465,7 +466,7 @@ Finalidad: registrar a un docente, con su persona y su cuenta, en una sola panta
 
 1. Ingrese a **Docencia > Docentes** y pulse **Crear docente**. También puede pulsar **Registrar como docente** en la ficha de la persona (sección 6.1), que abre este formulario con la persona ya elegida.
 2. En **Persona**, elija el **Tipo de documento** y escriba el **Número de documento**. Si la persona ya está registrada, el sistema muestra su nombre («Ya está registrada: se usarán sus datos»). Si no lo está, complete allí mismo sus apellidos, nombres, datos de contacto, **Tipo de vínculo** y, si firmó su autorización, el consentimiento de datos personales; esto requiere el permiso «Gestionar personas».
-3. En la sección **Docente**, complete **Correo institucional**, **Condición laboral** (obligatoria) y **Grado académico**; en **Datos para el expediente**, **RUC**, **Banco** (del catálogo de bancos, sección 3.6) y **Número de cuenta**.
+3. En la sección **Docente**, complete **Correo institucional** (opcional: los locadores de servicio no lo tienen), **Condición laboral** (obligatoria; viene elegida **Locador de servicios**, la modalidad con la que el CILN contrata a sus docentes) y **Grado académico**; en **Datos para el expediente**, **RUC**, **Banco** (del catálogo de bancos, sección 3.6) y **Número de cuenta**.
 4. En **Perfil académico**, agregue cada **Idioma** habilitado para dictar con su **Nivel máximo autorizado**.
 5. En **Cuenta de acceso**, active **Crear ahora su cuenta de acceso** y escriba la **Contraseña** dos veces si desea entregarle la cuenta en el momento; su usuario será su número de documento. Puede crearla después desde su ficha.
 6. Pulse **Crear**. La persona, el docente y la cuenta se guardan juntos: si algo no procede (por ejemplo, un RUC ya registrado), no se guarda nada. El sistema muestra «Docente registrado» y, si creó la cuenta, el usuario.

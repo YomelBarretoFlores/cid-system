@@ -25,7 +25,7 @@ final class DocenteInfolist
                         TextEntry::make('codigo')->label('ID docente')->copyable(),
                         TextEntry::make('nombres')->label('Nombres completos')->state(fn (ViewDocente $livewire): string => $livewire->persona()->nombreCompleto)->columnSpan(2),
                         TextEntry::make('documento')->label('DNI/CE')->state(fn (ViewDocente $livewire): string => $livewire->persona()->documento),
-                        TextEntry::make('correo_institucional')->label('Correo institucional'),
+                        TextEntry::make('correo_institucional')->label('Correo institucional')->placeholder('No registrado'),
                         TextEntry::make('correo_personal')->label('Correo personal')->state(fn (ViewDocente $livewire): ?string => $livewire->persona()->correo)->placeholder('—'),
                         TextEntry::make('celular')->label('Celular')->state(fn (ViewDocente $livewire): ?string => $livewire->persona()->celular)->placeholder('—'),
                         TextEntry::make('estado')->label('Estado')->badge()

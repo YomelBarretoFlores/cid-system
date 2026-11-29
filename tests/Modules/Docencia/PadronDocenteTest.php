@@ -77,6 +77,17 @@ it('registers a teacher with a code, an encrypted account and the languages enab
         ->toBe([[$this->ingles->id, NivelCurricular::Avanzado], [$this->quechua->id, NivelCurricular::Basico]]);
 });
 
+it('registers teachers without an institutional email, since service providers have none', function (): void {
+    $primero = app(GuardarDocente::class)(datosDeDocente(['correoInstitucional' => ' ']));
+    $segundo = app(GuardarDocente::class)(datosDeDocente(['personaId' => Persona::factory()->create()->id, 'correoInstitucional' => '', 'ruc' => '10222222222']));
+
+    expect([$primero->refresh()->correo_institucional, $segundo->refresh()->correo_institucional])->toBe([null, null]);
+});
+
+it('names the third-party condition as a service provider', function (): void {
+    expect(CondicionLaboral::query()->where('codigo', 'tercero')->value('nombre'))->toBe('Locador de servicios');
+});
+
 it('updates the profile and replaces the enabled languages, keeping the person', function (): void {
     $docente = app(GuardarDocente::class)(datosDeDocente());
     $otra = Persona::factory()->create();
@@ -108,7 +119,7 @@ it('refuses an invalid profile and leaves the roster unchanged', function (Closu
     'repeated email' => [fn (): array => ['personaId' => Persona::factory()->create()->id, 'ruc' => '10999999999'], 'Ya existe un docente con el correo institucional docente.uno@unasam.edu.pe.'],
     'short RUC' => [fn (): array => ['ruc' => '1045678901'], 'El RUC debe tener 11 dígitos.'],
     'letters in the account' => [fn (): array => ['cuentaBancaria' => '04-ABC-1234'], 'El número de cuenta solo admite dígitos y guiones, entre 6 y 30 caracteres.'],
-    'invalid email' => [fn (): array => ['correoInstitucional' => 'docente@'], 'Escribe un correo institucional válido.'],
+    'invalid email' => [fn (): array => ['correoInstitucional' => 'docente@'], 'Escribe un correo institucional válido o déjalo en blanco.'],
     'no bank' => [fn (): array => ['banco' => '  '], 'Indica el banco de la cuenta.'],
     'no languages' => [fn (): array => ['idiomas' => []], 'Habilita al menos un idioma para dictar.'],
     'repeated language' => [fn (): array => ['idiomas' => [new IdiomaHabilitado(test()->ingles->id, NivelCurricular::Basico), new IdiomaHabilitado(test()->ingles->id, NivelCurricular::Avanzado)]], 'Cada idioma se habilita una sola vez.'],

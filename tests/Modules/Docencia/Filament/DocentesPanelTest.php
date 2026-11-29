@@ -184,6 +184,12 @@ it('replaces an unreadable account from the edit form', function (): void {
     expect([$this->docente->cuenta_bancaria, $this->docente->cuenta_enmascarada])->toBe(['04-555-777888', '•••• 7888']);
 });
 
+it('proposes the service provider condition and leaves the institutional email optional', function (): void {
+    Livewire::actingAs($this->gestor)->test(CreateDocente::class)
+        ->assertSchemaStateSet(['condicion_laboral_id' => CondicionLaboral::idDe('tercero')])
+        ->assertFormFieldExists('correo_institucional', fn ($campo): bool => ! $campo->isRequired());
+});
+
 it('offers the active banks of the catalog and refuses one outside it', function (): void {
     Livewire::actingAs($this->gestor)->test(CreateDocente::class)
         ->assertFormFieldExists('banco', fn ($campo): bool => array_intersect_key($campo->getOptions(), array_flip(['banco_de_la_nacion', 'bcp', 'caja_huancayo'])) === ['banco_de_la_nacion' => 'Banco de la Nación', 'bcp' => 'BCP', 'caja_huancayo' => 'Caja Huancayo']);

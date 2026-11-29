@@ -33,7 +33,8 @@ final readonly class GuardarDocente
 
     public function __invoke(DatosDeDocente $datos, ?int $docenteId = null): Docente
     {
-        $correo = mb_strtolower(trim($datos->correoInstitucional));
+        $correo = mb_strtolower(trim((string) $datos->correoInstitucional));
+        $correo = $correo === '' ? null : $correo;
         $cuenta = (string) preg_replace('/\s+/', '', $datos->cuentaBancaria);
         $this->asegurarPerfil($datos, $correo, $cuenta);
         $this->asegurarIdiomas($datos->idiomas);
@@ -45,7 +46,7 @@ final readonly class GuardarDocente
         }
     }
 
-    private function guardar(DatosDeDocente $datos, string $correo, string $cuenta, ?int $docenteId): Docente
+    private function guardar(DatosDeDocente $datos, ?string $correo, string $cuenta, ?int $docenteId): Docente
     {
         $docente = $docenteId === null ? new Docente : Docente::query()->whereKey($docenteId)->lockForUpdate()->firstOrFail();
 
@@ -77,10 +78,10 @@ final readonly class GuardarDocente
         return $docente->refresh();
     }
 
-    private function asegurarPerfil(DatosDeDocente $datos, string $correo, string $cuenta): void
+    private function asegurarPerfil(DatosDeDocente $datos, ?string $correo, string $cuenta): void
     {
         $reglas = [
-            'Escribe un correo institucional válido.' => filter_var($correo, FILTER_VALIDATE_EMAIL) !== false,
+            'Escribe un correo institucional válido o déjalo en blanco.' => $correo === null || filter_var($correo, FILTER_VALIDATE_EMAIL) !== false,
             'El RUC debe tener 11 dígitos.' => preg_match('/^\d{11}$/', $datos->ruc) === 1,
             'Indica el banco de la cuenta.' => trim($datos->banco) !== '',
             'El número de cuenta solo admite dígitos y guiones, entre 6 y 30 caracteres.' => preg_match('/^[0-9-]{6,30}$/', $cuenta) === 1,
@@ -132,7 +133,7 @@ final readonly class GuardarDocente
         }
     }
 
-    private function traducir(UniqueConstraintViolationException $error, DatosDeDocente $datos, string $correo): \Throwable
+    private function traducir(UniqueConstraintViolationException $error, DatosDeDocente $datos, ?string $correo): \Throwable
     {
         foreach (self::RESTRICCIONES as $indice => $mensaje) {
             if (RestriccionUnica::es($error, $indice)) {

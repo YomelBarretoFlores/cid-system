@@ -44,7 +44,7 @@ function claseDelDocente(Docente $docente, string $fecha): ClaseDictada
 }
 
 it('starts with the employment conditions of the TdR and the academic degrees', function (): void {
-    expect(CondicionLaboral::query()->activos()->pluck('nombre', 'codigo')->all())->toBe(['nombrado' => 'Nombrado', 'contratado' => 'Contratado', 'tercero' => 'Tercero'])
+    expect(CondicionLaboral::query()->activos()->pluck('nombre', 'codigo')->all())->toBe(['nombrado' => 'Nombrado', 'contratado' => 'Contratado', 'tercero' => 'Locador de servicios'])
         ->and(GradoAcademico::query()->activos()->pluck('nombre', 'codigo')->all())->toBe(['certificado' => 'Certificado', 'bachiller' => 'Bachiller', 'titulado' => 'Titulado', 'magister' => 'Magíster', 'doctor' => 'Doctor']);
 });
 
