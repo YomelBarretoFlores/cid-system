@@ -39,7 +39,7 @@ final readonly class CrearCuentaDelPortal
             return $usuario;
         });
 
-        EnlaceDeContrasena::enviar($usuario->email);
+        EnlaceDeContrasena::enviar($usuario->email, cuentaNueva: true);
 
         return $usuario;
     }

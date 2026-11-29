@@ -7,7 +7,7 @@ use App\Modules\Personas\Enums\PermisoPersona;
 use App\Modules\Personas\Filament\Resources\Personas\Pages\ViewPersona;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
-use App\Shared\Auth\Notifications\CorreoDeRestablecimiento;
+use App\Shared\Auth\Notifications\CorreoDeCreacionDeContrasena;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Notification;
@@ -28,7 +28,7 @@ it('creates the portal account of a record on file from its page and emails the 
 
     $usuario = User::query()->where('email', 'rosa@correo.test')->sole();
     expect($persona->refresh()->user_id)->toBe($usuario->id);
-    Notification::assertSentTo($usuario, CorreoDeRestablecimiento::class);
+    Notification::assertSentTo($usuario, CorreoDeCreacionDeContrasena::class, fn (CorreoDeCreacionDeContrasena $correo): bool => $correo->toMail($usuario)->subject === 'Crea tu contraseña del CILN');
 });
 
 it('leaves the enablement of the record as it was: only a validated payment enables an account', function (?string $habilitadaEn): void {

@@ -17,6 +17,7 @@ use App\Shared\Auth\Filament\Resources\Usuarios\Pages\ListUsuarios;
 use App\Shared\Auth\Filament\Resources\Usuarios\UsuarioResource;
 use App\Shared\Auth\Livewire\IniciarSesion;
 use App\Shared\Auth\Models\User;
+use App\Shared\Auth\Notifications\CorreoDeCreacionDeContrasena;
 use App\Shared\Auth\Notifications\CorreoDeRestablecimiento;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Database\Seeders\DatabaseSeeder;
@@ -67,7 +68,9 @@ it('creates a staff account with panel access and the chosen access, and emails 
         ->and($usuario->getDirectPermissions()->pluck('name')->sort()->values()->all())->toBe([User::ADMIN_PANEL_PERMISSION, PermisoPago::Validar->value])
         ->and($usuario->hasRole('Caja'))->toBeTrue()
         ->and($usuario->canAccessPanel(Filament::getPanel('admin')))->toBeTrue();
-    Correos::assertSentTo($usuario, CorreoDeRestablecimiento::class);
+    Correos::assertSentTo($usuario, CorreoDeCreacionDeContrasena::class, fn (CorreoDeCreacionDeContrasena $correo): bool => $correo->toMail($usuario)->subject === 'Crea tu contraseña del CILN'
+        && $correo->toMail($usuario)->actionText === 'Crear mi contraseña');
+    Correos::assertNotSentTo($usuario, CorreoDeRestablecimiento::class);
 });
 
 it('refuses an email that already has an account', function (): void {
