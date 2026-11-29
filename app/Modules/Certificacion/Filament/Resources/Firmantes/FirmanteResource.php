@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Certificacion\Filament\Resources\Firmantes;
 
+use App\Modules\Certificacion\Actions\EliminarFirmante;
 use App\Modules\Certificacion\Filament\Resources\Firmantes\Pages\CreateFirmante;
 use App\Modules\Certificacion\Filament\Resources\Firmantes\Pages\EditFirmante;
 use App\Modules\Certificacion\Filament\Resources\Firmantes\Pages\ListFirmantes;
@@ -15,6 +16,7 @@ use App\Shared\Support\Filament\TitulosEnMayusculaInicial;
 use App\Shared\Ui\Filament\Clusters\Configuracion;
 use BackedEnum;
 use Closure;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
@@ -104,7 +106,23 @@ final class FirmanteResource extends Resource
                 TextColumn::make('vigente_hasta')->label('Hasta')->date('d/m/Y')->placeholder('En el cargo'),
             ])
             ->defaultSort('orden')
-            ->recordActions([EditAction::make()]);
+            ->recordActions([
+                EditAction::make(),
+                Action::make('eliminar')
+                    ->label('Eliminar')
+                    ->color('danger')
+                    ->authorize('update')
+                    ->visible(fn (Firmante $record): bool => EliminarFirmante::aunNoVigente($record))
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (Firmante $record): string => "Eliminar a {$record->nombre}")
+                    ->modalDescription('Aún no entra en el cargo, así que no firmó ningún documento. Esta acción no se puede deshacer.')
+                    ->modalSubmitActionLabel('Eliminar')
+                    ->action(fn (Action $action, Firmante $record) => AccionDeNegocio::ejecutar(
+                        $action,
+                        fn () => app(EliminarFirmante::class)((int) $record->getKey()),
+                        'Firmante eliminado',
+                    )),
+            ]);
     }
 
     public static function getPages(): array

@@ -2,16 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Modules\Certificacion\Actions\EliminarFirmante;
 use App\Modules\Certificacion\Enums\GrupoDeFirma;
 use App\Modules\Certificacion\Enums\PermisoCertificacion;
 use App\Modules\Certificacion\Enums\TipoDocumento;
 use App\Modules\Certificacion\Filament\Resources\Firmantes\FirmanteResource;
 use App\Modules\Certificacion\Filament\Resources\Firmantes\Pages\CreateFirmante;
+use App\Modules\Certificacion\Filament\Resources\Firmantes\Pages\ListFirmantes;
 use App\Modules\Certificacion\Models\Documento;
 use App\Modules\Certificacion\Models\Firmante;
 use App\Modules\Certificacion\Support\EmisionDeDocumento;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -82,4 +85,18 @@ it('lets the documents staff register signers and keeps others away', function (
         ->fillForm(['cargo' => 'Secretaria', 'nombre' => 'Sin documentos', 'firma_certificados' => false, 'firma_constancias' => false, 'firma_actas' => false, 'orden' => 3, 'vigente_desde' => '2027-01-01'])
         ->call('create')
         ->assertHasFormErrors(['firma_certificados']);
+});
+
+it('deletes only a signer not yet in office, since older documents may still read the signers in force', function (): void {
+    $futuro = Firmante::query()->create(['cargo' => 'Director del CILN', 'nombre' => 'Dr. Luis Prado Ríos', 'firma_certificados' => true, 'firma_constancias' => true, 'firma_actas' => false, 'orden' => 2, 'vigente_desde' => '2027-04-01']);
+    $vigente = Firmante::query()->create(['cargo' => 'Directora del CILN', 'nombre' => 'Dra. Ana Torres Lazo', 'firma_certificados' => true, 'firma_constancias' => true, 'firma_actas' => false, 'orden' => 1, 'vigente_desde' => '2027-01-01']);
+
+    Livewire::actingAs($this->emisor)->test(ListFirmantes::class)
+        ->assertTableActionHidden('eliminar', $vigente)
+        ->callTableAction('eliminar', $futuro)
+        ->assertNotified('Firmante eliminado');
+
+    expect(Firmante::query()->whereKey($futuro->id)->exists())->toBeFalse()
+        ->and(fn () => app(EliminarFirmante::class)($vigente->id))->toThrow(ReglaDeNegocioIncumplida::class, 'Solo se puede eliminar un firmante que aún no entra en el cargo; para retirarlo, ponle la fecha «Firma hasta».')
+        ->and(Firmante::query()->whereKey($vigente->id)->exists())->toBeTrue();
 });
