@@ -138,7 +138,7 @@ final class GrupoForm
         return Select::make('docente_id')
             ->label('Docente')
             ->placeholder('Por asignar')
-            ->helperText('Docentes activos habilitados para el idioma y el nivel del ciclo; el horario debe estar dentro de su disponibilidad.')
+            ->helperText('Docentes activos habilitados para el idioma y el nivel del ciclo. Si el docente registró su disponibilidad horaria, el horario debe estar dentro de ella; nunca puede tener dos grupos a la misma hora.')
             ->options(fn (Get $get): array => self::docentesHabilitados($get('ciclo_id')))
             ->searchable()
             ->visibleOn('create');

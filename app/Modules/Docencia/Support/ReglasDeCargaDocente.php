@@ -61,6 +61,11 @@ final readonly class ReglasDeCargaDocente
     {
         $franjas = $docente->disponibilidades()->get();
 
+        // Availability is optional: staff often agree the schedule in person, so a teacher without windows takes any schedule (clashes are still refused).
+        if ($franjas->isEmpty()) {
+            return;
+        }
+
         foreach ($grupo->sesiones as $sesion) {
             if (! $this->cubre($franjas, $sesion)) {
                 throw new ReglaDeNegocioIncumplida("La sesión del {$sesion->descripcion()} del grupo {$grupo->codigo} está fuera de la disponibilidad del docente.");

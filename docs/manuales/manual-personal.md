@@ -21,7 +21,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.8 | 27/11/2026 | Tareas en una sola pantalla: ficha de la persona con sus matrículas, pagos, documentos y trámites; nuevo docente con su persona y su cuenta; matrícula en ventanilla con registro de la persona; grupo con horario y docente; búsqueda de docentes por nombre o documento | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.9 | 27/11/2026 | Pre-acta con el formato del registro de evaluación; reportes estadístico, mensual, administrativo y financiero por idioma, en hoja institucional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.10 | 29/11/2026 | Docentes como locadores de servicio: condición laboral «Locador de servicios» propuesta por defecto y correo institucional opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
-| 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros; disponibilidad horaria opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -412,8 +412,8 @@ Finalidad: crear los grupos de cada ciclo y registrar sus horarios.
 2. En **Grupo**, elija el **Periodo** y el **Idioma y ciclo** (no cambian después de crear el grupo).
 3. Elija el **Programa** (se propone el programa por defecto, sección 4.5) y complete **Código de grupo**, **Modalidad** (del catálogo de modalidades, sección 3.6), **Acelerado** si corresponde, **Aula** y/o **Enlace de la clase virtual** según la modalidad, **Cupo máximo** y **Cupo mínimo de apertura**.
 4. En **Horario**, pulse **Agregar día de clase** por cada día, con su **Día**, **Desde** y **Hasta**.
-5. En **Docente** (visible con el permiso «Gestionar docencia»), elija al docente o déjelo **Por asignar**. Solo aparecen los docentes activos habilitados para el idioma hasta el nivel del ciclo; el horario debe estar dentro de su disponibilidad (sección 5.2).
-6. Pulse **Crear**. El grupo, su horario y su docente se guardan juntos: si el docente no puede tomar el grupo (por ejemplo, una sesión fuera de su disponibilidad), el sistema muestra el motivo y no guarda nada. Se abre la ficha del grupo, que muestra al **Docente**; desde ella, **Asignar docente** o **Cambiar docente** lo asigna o reemplaza con las mismas reglas, y la sección **Horarios** permite agregar, editar o quitar días.
+5. En **Docente** (visible con el permiso «Gestionar docencia»), elija al docente o déjelo **Por asignar**. Solo aparecen los docentes activos habilitados para el idioma hasta el nivel del ciclo; si el docente registró su disponibilidad, el horario debe estar dentro de ella (sección 5.2).
+6. Pulse **Crear**. El grupo, su horario y su docente se guardan juntos: si el docente no puede tomar el grupo (por ejemplo, una sesión que se cruza con otro de sus grupos o que queda fuera de la disponibilidad que registró), el sistema muestra el motivo y no guarda nada. Se abre la ficha del grupo, que muestra al **Docente**; desde ella, **Asignar docente** o **Cambiar docente** lo asigna o reemplaza con las mismas reglas, y la sección **Horarios** permite agregar, editar o quitar días.
 7. Para conducir el grupo, use el menú **Estado** de su tarjeta en el listado (o de la cabecera de la página de edición) con las opciones **Abrir**, **Cerrar**, **Reabrir**, **Finalizar** o **Cancelar grupo**, que piden confirmación. Para abrir un grupo, este debe tener horario y docente asignado, y su periodo debe estar **Planificado** o en **Matrícula abierta**. Si al cerrarlo no alcanza el cupo mínimo, el sistema pregunta si desea iniciarlo de todas formas. No se puede finalizar mientras la matrícula del periodo esté abierta.
 
 *Tabla 9. Estados del grupo*
@@ -485,7 +485,7 @@ Resultado esperado: la ficha del docente lleva su nombre como título, con su c�
 1. En la vista del docente, abra la pestaña **Disponibilidad horaria**.
 2. Pulse **Agregar franja** y elija el **Día**, **Desde** y **Hasta**. Use **Editar** o **Quitar** para corregir una franja.
 
-Resultado esperado: la disponibilidad queda registrada como referencia para asignar grupos.
+Resultado esperado: la disponibilidad queda registrada. Es **opcional**: si el docente no tiene franjas, puede recibir grupos en cualquier horario; si tiene al menos una, cada clase de los grupos que se le asignen debe caer dentro de sus franjas. En ambos casos, un docente nunca puede tener dos grupos a la misma hora.
 
 ## 5.3. Asignar grupo (carga académica)
 

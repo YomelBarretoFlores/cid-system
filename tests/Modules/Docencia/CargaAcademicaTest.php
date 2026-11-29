@@ -97,6 +97,18 @@ it('counts only the sessions that fall between the period dates', function (): v
     expect([$carga->semanas, $carga->dias, $carga->horas()])->toBe([2, 'Lunes, Miércoles', '4.5']);
 });
 
+it('assigns any schedule to a teacher without availability windows, and still refuses a clash', function (): void {
+    $sinFranjas = Docente::factory()->create();
+    $sinFranjas->idiomas()->create(['idioma_id' => $this->ingles->id, 'nivel_maximo' => NivelCurricular::Avanzado]);
+    $temprano = grupoConHorario('ING-05-T', $this->intermedio, $this->periodo, [[2, '07:00', '08:30']]);
+
+    asignar($temprano, $sinFranjas);
+
+    expect(CargaAcademica::query()->where('grupo_id', $temprano->id)->value('docente_id'))->toBe($sinFranjas->id)
+        ->and(fn (): CargaAcademica => asignar(grupoConHorario('ING-05-C', $this->intermedio, $this->periodo, [[2, '08:00', '09:00']]), $sinFranjas))
+        ->toThrow(ReglaDeNegocioIncumplida::class);
+});
+
 it('refuses an assignment that breaks a rule and leaves the load unchanged', function (Closure $preparar, string $mensaje): void {
     $grupo = $preparar();
 

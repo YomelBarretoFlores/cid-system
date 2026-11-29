@@ -43,6 +43,8 @@ it('gives one teacher only one of two clashing groups assigned at the same time'
 });
 
 it('never leaves an assigned session outside the availability when the window is removed at the same time', function (): void {
+    // A second window keeps the teacher restricted after the Monday one goes; with no windows at all any schedule is allowed.
+    Disponibilidad::query()->create(['docente_id' => $this->docente->id, 'dia_semana' => 3, 'hora_inicio' => '16:00:00', 'hora_fin' => '22:00:00']);
     $grupo = grupoDeLunes($this->periodo, $this->ciclo, 'CD-C', '18:00:00', '20:00:00');
 
     $salidas = enParalelo('asignar-o-quitar-disponibilidad.php', [
