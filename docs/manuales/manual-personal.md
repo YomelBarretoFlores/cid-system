@@ -131,6 +131,8 @@ Resultado esperado: la contraseña queda actualizada. El nombre y el correo de l
 
 El campo **Buscar** de la parte superior del menú (atajo ⌘+K o Ctrl+K) permite ubicar registros por su nombre o código sin recorrer el menú. Las personas y los docentes se encuentran por apellidos y nombres o por número de documento; los docentes, también por su código (DOC-…). Además, cada listado tiene su propio campo **Buscar** y un botón de filtros que muestra entre paréntesis cuántos filtros están activos.
 
+En los formularios, los campos con asterisco (*) son obligatorios. Si al guardar falta un dato o tiene un error, el mensaje en rojo aparece debajo del campo y desaparece en cuanto se corrige ese campo; si al volver a guardar el dato sigue mal, el mensaje vuelve a aparecer.
+
 ## 2.6. Cerrar sesión
 
 1. Pulse su nombre en la parte inferior del menú.
@@ -698,7 +700,7 @@ Finalidad: matricular a un estudiante desde el panel, por ejemplo para cargar el
 2. Ingrese a **Matrícula > Matrículas** y pulse **Matricular en ventanilla**, o pulse **Matricular** en la ficha de la persona (sección 6.1).
 3. En **Estudiante**, escriba su documento de identidad. Si está registrado, el sistema muestra su nombre; si no, complete sus datos allí mismo (requiere el permiso «Gestionar personas»). En **Matrícula**, elija el **Grupo**. La lista aparece después de escribir el documento del estudiante (mientras tanto dice «Escribe primero el documento del estudiante») y muestra los grupos con matrícula abierta del ciclo para el que está habilitado; a un estudiante nuevo se le ofrecen los grupos de inicio. Cada grupo se muestra en una línea con su código, idioma y ciclo, días y hora de inicio, y vacantes, por ejemplo «Grupo A · Inglés Básico I · Lun-Mié-Vie 07:00 · 25 vac.»; el periodo se agrega solo cuando hay más de uno con matrícula abierta.
 4. En **Pago**, elija una opción:
-   - **Pago validado del estudiante**: elija uno de sus pagos de matrícula ya validados por caja que aún no se usaron. Es el camino normal. Si no tiene ninguno, el sistema lo indica («Sin pagos de matrícula validados»): registre antes su pago en **Pagos** y, cuando otra persona lo valide, vuelva a matricularlo.
+   - **Pago de matrícula validado**: elija uno de sus pagos de matrícula ya validados que aún no se usaron, sea que el estudiante lo registró en su portal o que se registró en ventanilla. Es el camino normal. Si no tiene ninguno, el sistema lo indica («Sin pagos de matrícula validados»): registre antes su pago en **Pagos** (y valídelo usted mismo si su rol tiene el permiso «Validar los pagos que registra en ventanilla»; si no, cuando otra persona lo valide) y vuelva a matricularlo.
    - **Pago anterior al sistema**: para un pago que el estudiante hizo antes de usar el sistema. Complete **Concepto TUPA/TUSNE**, **Medio de pago**, **N.° de recibo u operación**, **Fecha de pago**, el monto y el **Motivo** (por ejemplo, «Pago de noviembre de 2026, anterior al sistema»). El **Recibo escaneado** es opcional. Esta opción solo aparece si **Permitir pagos anteriores al sistema** está activado y su cuenta tiene además el permiso «Registrar pagos».
 5. Pulse **Matricular**.
 

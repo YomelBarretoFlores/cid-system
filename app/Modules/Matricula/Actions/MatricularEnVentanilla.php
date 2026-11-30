@@ -37,7 +37,7 @@ final readonly class MatricularEnVentanilla
         return match (true) {
             $pagoId !== null && ! $pagoAnterior instanceof PagoAnteriorAlSistema => $pagoId,
             $pagoId === null && $pagoAnterior instanceof PagoAnteriorAlSistema => ($this->registroDePagoAnterior)($pagoAnterior, $actor),
-            default => throw new ReglaDeNegocioIncumplida('Elige un pago validado del estudiante o registra el pago anterior al sistema.'),
+            default => throw new ReglaDeNegocioIncumplida('Elige un pago de matrícula validado o registra el pago anterior al sistema.'),
         };
     }
 }

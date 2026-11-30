@@ -6,11 +6,13 @@ namespace App\Providers;
 
 use App\Shared\Support\Database\ConectorPostgres;
 use App\Shared\Support\Filament\FichaDePersonaEnElPanel;
+use App\Shared\Support\Livewire\OlvidarErrorAlCorregir;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -20,6 +22,8 @@ final class AppServiceProvider extends ServiceProvider
             sinLimiteDeSentencia: $this->app->runningInConsole() && ConectorPostgres::liberaLimiteDeSentencia($_SERVER['argv'] ?? []),
         ));
         $this->app->singleton(FichaDePersonaEnElPanel::class);
+        // Livewire reads its component hooks when it boots, before this provider's boot().
+        Livewire::componentHook(OlvidarErrorAlCorregir::class);
     }
 
     public function boot(): void

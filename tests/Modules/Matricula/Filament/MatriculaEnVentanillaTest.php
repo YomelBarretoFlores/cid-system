@@ -167,7 +167,7 @@ it('hides the payment made before the system while the switch is off, and the ac
 
     Livewire::test(ListMatriculas::class)
         ->mountAction('matricularEnVentanilla')
-        ->assertFormFieldExists('modo_de_pago', fn (Radio $campo): bool => $campo->getOptions() === ['validado' => 'Pago validado del estudiante'])
+        ->assertFormFieldExists('modo_de_pago', fn (Radio $campo): bool => $campo->getOptions() === ['validado' => 'Pago de matrícula validado'])
         ->fillForm(['modo_de_pago' => 'anterior'])
         ->assertFormFieldDoesNotExist('motivo_anterior');
 
@@ -192,7 +192,7 @@ it('asks for exactly one payment', function (?int $pagoId, bool $conPagoAnterior
     $pagoAnterior = $conPagoAnterior ? pagoAnteriorDeVentanilla() : null;
 
     expect(fn (): Matricula => app(MatricularEnVentanilla::class)($this->persona->id, $this->grupo->id, $pagoId, $pagoAnterior, $this->gestor))
-        ->toThrow(ReglaDeNegocioIncumplida::class, 'Elige un pago validado del estudiante o registra el pago anterior al sistema.');
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'Elige un pago de matrícula validado o registra el pago anterior al sistema.');
 })->with([
     'none' => [null, false],
     'both' => [999, true],

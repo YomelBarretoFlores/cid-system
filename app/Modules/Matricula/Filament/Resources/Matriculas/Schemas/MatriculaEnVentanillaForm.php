@@ -63,8 +63,8 @@ final class MatriculaEnVentanillaForm
                 ->live()
                 ->required(),
             Select::make('pago_id')
-                ->label('Pago validado del estudiante')
-                ->helperText('Pagos de matrícula validados que aún no se usaron en otra matrícula.')
+                ->label('Pago de matrícula validado')
+                ->helperText('Pagos de matrícula del estudiante ya validados, registrados en su portal o en ventanilla, que aún no se usaron en otra matrícula.')
                 ->options(fn (Get $get): array => self::pagosDisponibles($get))
                 ->visible(fn (Get $get): bool => $get('modo_de_pago') === self::PAGO_VALIDADO && self::pagosDisponibles($get) !== [])
                 ->required(),
@@ -102,7 +102,7 @@ final class MatriculaEnVentanillaForm
      */
     private static function modosDePago(): array
     {
-        $modos = [self::PAGO_VALIDADO => 'Pago validado del estudiante'];
+        $modos = [self::PAGO_VALIDADO => 'Pago de matrícula validado'];
 
         return self::ofrecePagoAnterior() ? [...$modos, self::PAGO_ANTERIOR => 'Pago anterior al sistema'] : $modos;
     }
