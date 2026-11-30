@@ -270,14 +270,15 @@ it('reports a year and number taken by someone else while editing as a form erro
         ->assertHasFormErrors(['numero' => PeriodoForm::PERIODO_REPETIDO]);
 });
 
-it('warns before starting classes ahead of the period start date', function (): void {
+it('names the start action after the period and, ahead of the start date, says the classes keep their calendar date', function (): void {
     $this->travelTo(CarbonImmutable::parse('2027-02-20 10:00', 'America/Lima'));
     $this->periodo->update(['estado' => EstadoPeriodo::MatriculaAbierta]);
     $this->actingAs($this->gestor);
 
     Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
+        ->assertActionHasLabel('iniciarClases', 'Iniciar periodo')
         ->mountAction('iniciarClases')
-        ->assertMountedActionModalSee('Las clases de este periodo empiezan el 01/03/2027: se iniciarán antes de esa fecha.');
+        ->assertMountedActionModalSee('Las clases siguen empezando el 01/03/2027, según el calendario del periodo; para adelantarlas, cambie la fecha de inicio de clases.');
 });
 
 it('explains why a period with open groups cannot be closed', function (): void {

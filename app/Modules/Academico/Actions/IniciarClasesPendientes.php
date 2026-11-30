@@ -10,7 +10,7 @@ use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 
-// The daily task starts the classes of the periods that begin today while nobody pressed "Iniciar clases"; only today, so a period sent back to enrollment is not started again. One that cannot start is logged and the others go on.
+// The daily task starts the classes of the periods that begin today while nobody pressed "Iniciar periodo"; only today, so a period sent back to enrollment is not started again. One that cannot start is logged and the others go on.
 final readonly class IniciarClasesPendientes
 {
     public function __construct(private CambiarEstadoPeriodo $cambiarEstadoPeriodo) {}

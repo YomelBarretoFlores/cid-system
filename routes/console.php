@@ -90,7 +90,7 @@ Artisan::command('docs:diccionario-de-datos {--ruta=docs/manuales/diccionario-de
     $this->info("Diccionario de datos generado en {$ruta}");
 })->purpose('Write the data dictionary from the PostgreSQL catalog and its table and column comments');
 
-// A period starts on its date even if nobody pressed "Iniciar clases"; pressing it earlier still works.
+// A period starts on its date even if nobody pressed "Iniciar periodo"; pressing it earlier still works.
 Schedule::command('academico:iniciar-clases')->dailyAt('00:05')->timezone('America/Lima');
 
 Schedule::command('clasificacion:expirar')->dailyAt('00:10')->timezone('America/Lima');
