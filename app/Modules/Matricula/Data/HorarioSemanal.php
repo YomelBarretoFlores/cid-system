@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Matricula\Data;
 
+use App\Shared\Support\Horario\FranjaDelHorario;
+
 final readonly class HorarioSemanal
 {
     /**

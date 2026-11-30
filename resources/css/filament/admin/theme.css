@@ -7,6 +7,7 @@
 @source '../../../../app/Modules/*/resources/views/documentos/**/*';
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/components/ciln/**/*';
+@source '../../../../resources/views/components/horario/**/*';
 
 .fi-body {
     @apply bg-fondo text-[0.9375rem] leading-[1.45] text-tinta;

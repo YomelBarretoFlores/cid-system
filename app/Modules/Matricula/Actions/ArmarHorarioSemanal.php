@@ -6,13 +6,13 @@ namespace App\Modules\Matricula\Actions;
 
 use App\Modules\Academico\Data\FichaDeGrupo;
 use App\Modules\Academico\Data\SesionDeClase;
-use App\Modules\Matricula\Data\CeldaDelHorario;
 use App\Modules\Matricula\Data\GrupoDelHorario;
 use App\Modules\Matricula\Data\HorarioSemanal;
 use App\Modules\Matricula\Enums\EstadoMatricula;
 use App\Modules\Matricula\Models\Matricula;
-use App\Modules\Matricula\Support\CuadriculaDelHorario;
 use App\Modules\Matricula\Support\MatriculasDelEstudiante;
+use App\Shared\Support\Horario\CeldaDelHorario;
+use App\Shared\Support\Horario\CuadriculaDelHorario;
 
 // The SGA "Horario personalizado" of the period's active enrollments: courses numbered [01], [02]… with one color each, and the week grid.
 final readonly class ArmarHorarioSemanal

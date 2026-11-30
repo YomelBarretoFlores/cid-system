@@ -2,11 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Matricula\Support;
+namespace App\Shared\Support\Horario;
 
 use App\Modules\Academico\Data\SesionDeClase;
-use App\Modules\Matricula\Data\CeldaDelHorario;
-use App\Modules\Matricula\Data\FranjaDelHorario;
 
 // The grid of the SGA "Horario personalizado": 30-minute rows, each class repeated on every row it covers, and a long empty stretch shown as one grey row.
 final class CuadriculaDelHorario

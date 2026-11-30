@@ -29,7 +29,7 @@ final class MisActasFinales extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
 
     #[\Override]
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     #[\Override]
     protected static ?string $navigationLabel = 'Actas finales';

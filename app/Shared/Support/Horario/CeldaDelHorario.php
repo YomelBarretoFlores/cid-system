@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Matricula\Data;
+namespace App\Shared\Support\Horario;
 
 final readonly class CeldaDelHorario
 {

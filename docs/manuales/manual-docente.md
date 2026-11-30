@@ -19,6 +19,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.4 | 27/11/2026 | El docente ingresa con su DNI como usuario y la contraseña que le entrega el CILN; el cambio de contraseña olvidada se hace en la oficina | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.5 | 27/11/2026 | La pre-acta muestra las columnas que define el sistema de evaluación; en un grupo acelerado, cada ciclo puede tener su propia nota | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.6 | 27/11/2026 | La pre-acta en PDF sigue el formato del registro de evaluación, con la leyenda y los recuadros de firma | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.7 | 30/11/2026 | Nueva opción **Mi horario** con la semana de clases de los grupos a cargo | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -87,9 +88,10 @@ Si su cuenta tiene un correo registrado, también puede crear una nueva contrase
 
 ## 2.4. Menú del portal
 
-El menú lateral del Portal Docente tiene dos opciones:
+El menú lateral del Portal Docente tiene tres opciones:
 
 - **Mis grupos:** los grupos que el docente tiene a cargo, con su avance de asistencia, notas y acta final (sección 3).
+- **Mi horario:** la semana de clases de todos sus grupos a cargo (sección 3.3).
 - **Actas finales:** las actas que el docente ya validó, con su estado y su PDF (sección 7).
 
 En la parte inferior del menú aparece el nombre del docente; al presionarlo se despliega el menú de usuario. En pantallas grandes, la opción **Contraer el menú** (atajo Ctrl o ⌘ + B) reduce el menú lateral a sus iconos para ganar espacio, y **Expandir el menú** lo devuelve a su tamaño. En teléfonos, el menú se abre con el botón de menú de la parte superior.
@@ -139,6 +141,17 @@ Un paso terminado se marca con un check verde; el paso que corresponde atender s
 Dentro de un grupo, las tres pestañas **Asistencia**, **Pre-acta** y **Acta final** permiten pasar de un paso a otro sin volver a la lista.
 
 Un grupo **acelerado** cubre dos ciclos seguidos del mismo nivel en un solo periodo (por ejemplo, Básico I y Básico II). Se registran la asistencia, las notas y una sola acta final como en cualquier grupo: la nota final de cada estudiante vale para los dos ciclos.
+
+## 3.3. Mi horario
+
+**Propósito:** ver en una sola cuadrícula las clases de la semana de todos los grupos a cargo.
+
+La opción **Mi horario** del menú muestra, por cada periodo con grupos a cargo (el más próximo primero):
+
+1. Una tabla con los grupos numerados ([01], [02]…), cada uno con su color, su código, idioma y ciclo, aula y horario (por ejemplo «Lun · Mié, 07:00–08:30»).
+2. La cuadrícula semanal en tramos de 30 minutos, de lunes a sábado (y domingo si algún grupo tiene clase ese día), con el número y el aula de cada grupo en las horas que ocupa, por ejemplo «[01] [A-101]». Un tramo largo sin clases se resume en una fila **SIN CLASES**.
+
+Los grupos cancelados o finalizados, y los que la coordinación reasigna a otro docente, dejan de aparecer. Si el docente no tiene grupos a cargo, la página lo indica.
 
 # 4. ASISTENCIA Y CONTROL DE CLASES
 
