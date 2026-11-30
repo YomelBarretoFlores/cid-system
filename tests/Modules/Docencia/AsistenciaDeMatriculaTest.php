@@ -65,3 +65,13 @@ it('gives the topic of each class, empty for a class saved before topics existed
         ['2027-03-08', 'Saludos y presentaciones'],
     ]);
 });
+
+it('counts for a late enrollee only the classes not given since the enrollment date', function (): void {
+    [, $docente] = PortalDocente::docente();
+    [$grupo, [$ana, $beto]] = PortalDocente::grupoConEstudiantes($docente, 'Alva', 'Bravo');
+    $beto->update(['matriculado_en' => CarbonImmutable::parse('2027-03-08 10:00', 'America/Lima')]);
+    $this->travelTo(CarbonImmutable::parse('2027-03-11 09:00', 'America/Lima'));
+
+    expect(app(AsistenciaDeMatricula::class)($ana->id, $grupo->id)->noDictadas)->toBe(3)
+        ->and(app(AsistenciaDeMatricula::class)($beto->id, $grupo->id)->noDictadas)->toBe(1);
+});
