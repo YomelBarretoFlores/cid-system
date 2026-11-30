@@ -10,6 +10,7 @@ use App\Modules\Certificacion\Models\NotaFinal;
 use App\Modules\Docencia\Actions\RegistrarAsistencia;
 use App\Modules\Docencia\Database\Seeders\ControlDeClasesDemoSeeder;
 use App\Modules\Docencia\Database\Seeders\CuentasDeDemo;
+use App\Modules\Docencia\Database\Seeders\RelojDeDemo;
 use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Models\CargaAcademica;
 use App\Modules\Docencia\Models\ClaseDictada;
@@ -17,6 +18,7 @@ use App\Modules\Docencia\Models\NotaParcial;
 use App\Modules\Docencia\Support\ClasesDelHorario;
 use App\Modules\Docencia\Support\DelegadoDelGrupo;
 use App\Modules\Docencia\Support\EstadoDeLaClase;
+use App\Modules\Docencia\Support\VentanasDeLlamado;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
 use App\Modules\Matricula\Models\Habilitacion;
@@ -63,7 +65,10 @@ function sembrarDemoAnterior(bool $registroAnterior = true): void
     foreach (ControlDeClasesDemoSeeder::reservadas(app(HorariosDeGrupos::class)([$grupo->id])[$grupo->id]) as $clase) {
         $presentes = collect(ClasesDelHorario::estudiantesDe($estudiantes, $clase->fecha))
             ->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => EstadoAsistencia::Presente->value])->all();
-        app(RegistrarAsistencia::class)($grupo->id, $docenteId, $clase->fecha->toDateString(), '07:00', $presentes, CuentasDeDemo::usuarioDe($docenteId), 'Saludos y presentaciones');
+        RelojDeDemo::en(
+            VentanasDeLlamado::de($clase->fecha, $clase->sesion)->cierraCierre()->addMinute(),
+            fn (): mixed => app(RegistrarAsistencia::class)($grupo->id, $docenteId, $clase->fecha->toDateString(), '07:00', $presentes, CuentasDeDemo::usuarioDe($docenteId), 'Saludos y presentaciones'),
+        );
     }
 
     if ($registroAnterior) {

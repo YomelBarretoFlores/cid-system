@@ -21,6 +21,7 @@ use App\Modules\Docencia\Models\CondicionLaboral;
 use App\Modules\Docencia\Models\Docente;
 use App\Modules\Docencia\Models\GradoAcademico;
 use App\Modules\Docencia\Support\ClasesDelHorario;
+use App\Modules\Docencia\Support\VentanasDeLlamado;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
 use App\Modules\Personas\Models\Persona;
@@ -172,7 +173,11 @@ final class DocenciaDemoSeeder extends Seeder
                 },
             ])->all();
 
-            app(RegistrarAsistencia::class)($grupo->id, $docente->id, $clase->fecha->toDateString(), substr($clase->sesion->horaInicio, 0, 5), $estados, $usuario, TemasDeDemo::temaDeLaClase($horario, $clase->fecha));
+            // A registro posterior right after its closing call closed, inside the deadline the demo would otherwise miss for older classes.
+            RelojDeDemo::en(
+                VentanasDeLlamado::de($clase->fecha, $clase->sesion)->cierraCierre()->addMinute(),
+                fn (): mixed => app(RegistrarAsistencia::class)($grupo->id, $docente->id, $clase->fecha->toDateString(), substr($clase->sesion->horaInicio, 0, 5), $estados, $usuario, TemasDeDemo::temaDeLaClase($horario, $clase->fecha)),
+            );
         }
     }
 

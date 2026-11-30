@@ -122,7 +122,7 @@ final class ControlDeClasesDemoSeeder extends Seeder
     }
 
     /**
-     * Everyone present or late at the first call stays, except one student who left early.
+     * Everyone keeps the first-call mark, except one student who left early.
      *
      * @param  array<int, string>  $inicio
      * @return array<int, string>
@@ -132,6 +132,7 @@ final class ControlDeClasesDemoSeeder extends Seeder
         $presentes = collect($inicio)->reject(fn (string $estado): bool => $estado === EstadoAsistencia::Falta->value)->keys();
         $seFue = $presentes->reject(fn (int $matriculaId): bool => $matriculaId === $delegado->matriculaId)->last();
 
-        return $presentes->mapWithKeys(fn (int $matriculaId): array => [$matriculaId => $matriculaId === $seFue ? EstadoAsistencia::Falta->value : EstadoAsistencia::Presente->value])->all();
+        // The closing call lists every student: those absent at the first call stay absent.
+        return collect($inicio)->map(fn (string $estado, int $matriculaId): string => $matriculaId === $seFue ? EstadoAsistencia::Falta->value : $estado)->all();
     }
 }
