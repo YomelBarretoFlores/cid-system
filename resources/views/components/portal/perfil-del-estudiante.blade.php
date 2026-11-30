@@ -42,6 +42,7 @@
                             @endif
                         </div>
                         @if ($esDocente)
+                            <p class="text-[13.5px] text-secundario">Registra la asistencia y las notas parciales de tus grupos.</p>
                             <a href="{{ route('filament.docente.pages.mis-grupos') }}" class="enlace text-[14px]">Ir a mis grupos</a>
                         @endif
                     </section>

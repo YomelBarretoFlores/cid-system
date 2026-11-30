@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Estudiante
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.6
+version: 1.7
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -19,6 +19,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.4 | 27/11/2026 | Las notas siguen el sistema de evaluación configurado por el CILN; en un grupo acelerado, cada ciclo puede tener su propia nota | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.5 | 29/11/2026 | Mensaje «Crea tu contraseña del CILN» para cuentas creadas en la oficina, aviso «Recibimos tu trámite» y nuevo texto al guardar la contraseña | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.6 | 30/11/2026 | Confirmación de clases por el alterno del delegado; el porcentaje de asistencia se calcula sobre las clases dictadas y las clases no dictadas se informan aparte | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.7 | 30/11/2026 | Nuevo diseño de las pantallas del portal: perfil, reportes y matrícula con la estructura del SGA, asistencia sesión por sesión, avance de notas en tabla, y nuevas pantallas de Trámites y Registro de pagos | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -167,12 +168,12 @@ El portal del estudiante tiene un menú lateral organizado en cuatro grupos. Mie
 Es la página de inicio del portal. Reúne sus datos personales, el estado de su matrícula del periodo, el resumen de sus pagos, el avance en cada idioma, sus clases de la semana, sus documentos y enlaces rápidos.
 
 1. En el menú, presione **Perfil**.
-2. Revise el recuadro de **Matrícula**: indica el estado de su matrícula del periodo. Cuando está validada, permite **Ver ficha de matrícula** y **Ver registro de pagos**.
+2. Revise el recuadro de **Matrícula**, al centro: indica el estado de su matrícula del periodo. Cuando está validada, permite **Ver ficha de matrícula** y **Ver recibos registrados**.
 3. Revise las tareas pendientes: **Te toca a ti** lista lo que usted debe hacer (por ejemplo, registrar un pago o matricularse) y **Le toca al CILN** lo que espera la revisión del CILN (por ejemplo, un pago por validar o un trámite en revisión), con un enlace a cada opción.
-4. En **Tus pagos** verá cuántos pagos están por validar, cuántos están validados y cuántos están disponibles para matrícula.
+4. En **Tus pagos**, dentro del mismo recuadro, verá cuántos pagos están por validar, cuántos están validados y cuántos están disponibles para matrícula.
 5. En **Mis idiomas** verá el ciclo que cursa o el último ciclo terminado en cada idioma, y en **Esta semana**, sus clases con hora y aula; **Ver horario completo** abre su horario.
-6. En **Datos personales** y **Estado** verá su documento, correo, celular, dirección, fecha de nacimiento, el estado de su cuenta y su vínculo con la UNASAM.
-7. En **Documentos** puede abrir en PDF su ficha de matrícula, su constancia de inscripción, su horario personalizado, su boleta de notas, su asistencia y su récord de notas; en **Enlaces rápidos**, ir a **Trámites**, **Verificar un documento** o la **Web del CILN**. Los botones **Resumen académico** y **Editar perfil** de la parte superior llevan a sus reportes y a **Modificar datos**.
+6. En **Datos personales** y **Estado**, a la izquierda, verá su documento, correo, celular, dirección, fecha de nacimiento, el estado de su cuenta y su vínculo con la UNASAM.
+7. En **Documentos**, en la columna derecha, puede abrir en PDF su ficha de matrícula, su constancia de inscripción, su horario personalizado, su boleta de notas, su asistencia y su récord de notas; cada documento tiene su ícono de color. En **Enlaces rápidos** puede ir a **Trámites**, **Registro de pagos**, **Verificar un documento** o la **Web del CILN**. Los botones **Resumen académico** y **Editar perfil** de la parte superior llevan a sus reportes y a **Modificar datos**.
 
 ![Figura 9. Página de inicio del portal (Perfil)](figuras/perfil.png)
 
@@ -239,7 +240,7 @@ En la parte inferior del menú lateral aparece su nombre. Al presionarlo se abre
 Todo pago al CILN (derecho de matrícula, examen de clasificación, constancias, certificados u otros trámites) se realiza en el Banco de la Nación, Págalo.pe o la caja de la UNASAM. Luego, el recibo se registra en el portal para que el CILN lo valide. Solo los pagos validados pueden usarse en la matrícula, el examen de clasificación o los trámites.
 
 1. En el menú, presione **Registro de pagos**.
-2. Presione **Registrar recibo**. Se abre el recuadro **Registrar un recibo**.
+2. Presione **Registrar recibo**. Se abre el recuadro **Registrar un recibo**, organizado en tres pasos: **¿Qué pagaste?**, **¿Cómo pagaste?** y **Adjunta tu recibo**. A la derecha, el recuadro **Resumen** muestra el concepto, el medio y el monto que va registrando.
 3. Elija el **Concepto** que pagó y el **Medio de pago**. Si el monto del concepto depende del nivel (por ejemplo, la constancia de notas o el certificado de estudios), elija también el **Nivel que pagaste**; si aparece **Programa**, elíjalo solo cuando pagó la tarifa de un programa, por ejemplo Posgrado.
 4. Elija la **Fecha de pago** en el calendario.
 5. Escriba el **N.° de recibo u operación** tal como figura en el comprobante.
@@ -253,7 +254,7 @@ El sistema no acepta un número de recibo u operación ya registrado con el mism
 
 ![Figura 13. Formulario «Registrar un recibo»](figuras/pagos-formulario.png)
 
-La lista **Recibos registrados** muestra, por cada pago, el concepto, el número de operación, el medio, la fecha, el monto, el enlace **Ver** para abrir el recibo adjunto y el estado. Si el CILN rechazó un pago, la lista muestra el **Motivo del rechazo**.
+En la parte superior, cuatro recuadros resumen el **Total registrado**, el monto **Validado**, el monto **Por validar** y los **Recibos rechazados**. La lista **Recibos registrados** muestra, por cada pago, un ícono según su estado, el concepto, el número de operación, el medio, la fecha, el monto, el estado y el enlace **Ver recibo** para abrir el recibo adjunto. Si el CILN rechazó un pago, la lista muestra el **Motivo del rechazo**.
 
 ![Figura 14. Lista «Recibos registrados»](figuras/pagos-lista.png)
 
@@ -331,8 +332,8 @@ Muestra sus matrículas por periodo, de la más reciente a la más antigua.
 Permite solicitar constancias, certificados y otros trámites académicos (por ejemplo, constancia de matrícula, constancia de notas, certificado de culminación de nivel, retiro del ciclo o traslado de grupo) y seguir su avance. Recibirá un correo en cada cambio de estado.
 
 1. En el menú, presione **Trámites**.
-2. En **Nuevo trámite**, revise la lista de trámites disponibles y su **Tasa** (el tipo de pago que requiere, por ejemplo Constancia o Certificado, o **Sin tasa**), y presione **Elegir** en el que necesita.
-3. Lea los **Requisitos** del trámite. Si tiene tasa, el sistema aplica automáticamente un pago validado sin usar; si no lo tiene, regístrelo en **Registro de pagos**.
+2. En **Nuevo trámite**, revise las tarjetas de los trámites disponibles: cada una muestra su ícono, su **Tasa** (el tipo de pago que requiere, por ejemplo Constancia o Certificado, o **Sin tasa**) y sus requisitos. Presione **Elegir** en el que necesita. El botón **Nuevo trámite** de la parte superior lleva a esta lista, y el recuadro **¿Cómo funciona?** resume los cuatro pasos.
+3. Lea los **Requisitos**, la **Tasa** y **Así avanza tu trámite** (sus etapas) en el recuadro de la derecha del formulario. Si tiene tasa, el sistema aplica automáticamente un pago validado sin usar; si no lo tiene, regístrelo en **Registro de pagos**.
 4. Complete los datos del formato único de trámite (FUT) que pida el trámite; su nombre y DNI se toman de su cuenta. Según el trámite, puede pedir la **Matrícula**, el **Idioma y nivel**, el **Programa**, la **Mención** (maestría o doctorado y su especialidad), la **Modalidad**, **Y expongo que** (entre 10 y 1000 caracteres), el **Celular** (9 dígitos) o el **Motivo** (entre 5 y 500 caracteres). Los campos marcados «(opcional)» pueden quedar vacíos. La constancia de notas se solicita **por nivel**: la lista muestra solo los niveles en los que aprobó al menos un ciclo, y cada nivel es un trámite y una tasa aparte.
 5. Si el trámite pide **adjuntos** (por ejemplo, una copia del DNI), elija cada archivo: PDF, JPG o PNG de hasta 5 MB.
 6. Si desea, escriba un **Comentario (opcional)** de hasta 500 caracteres.
@@ -353,9 +354,9 @@ Algunos trámites solo se muestran a los estudiantes de ciertos programas (por e
 
 Cuando el trámite finaliza, **Mis trámites** muestra el resultado: la nota del examen, el ciclo asignado o la respuesta del CILN.
 
-Para imprimir el **cargo** de su solicitud, presione **Imprimir cargo** debajo del trámite en **Mis trámites**: muestra el código de seguimiento, el trámite, la fecha y hora, los datos que llenó y el número de adjuntos. Reemplaza al cargo desglosable del FUT en papel.
+En **Mis trámites**, cada trámite aparece en una tarjeta con su número (N.º), su nombre, la fecha de inicio, su estado y una barra con sus etapas; si finalizó y emitió un documento, el botón **Descargar documento** lo abre. Para imprimir el **cargo** de su solicitud, presione **Imprimir cargo** en la tarjeta del trámite: muestra el código de seguimiento, el trámite, la fecha y hora, los datos que llenó y el número de adjuntos. Reemplaza al cargo desglosable del FUT en papel.
 
-**Resultado:** se muestra el mensaje «Registramos tu trámite …» con su código (por ejemplo, TR-2026-000001). Si falta el pago de la tasa, el trámite queda **Pendiente de pago** y continúa cuando el CILN valide el pago. Solo puede tener un trámite de cada tipo en curso para la misma matrícula o el mismo idioma y nivel. El retiro del ciclo no devuelve el pago de la matrícula.
+**Resultado:** se muestra el recuadro **Trámite registrado** con **Tu número de trámite** (por ejemplo, TR-2026-000001), el mensaje «Registramos tu trámite …» y el enlace **Imprimir cargo**. Si falta el pago de la tasa, el trámite queda **Pendiente de pago** y continúa cuando el CILN valide el pago. Solo puede tener un trámite de cada tipo en curso para la misma matrícula o el mismo idioma y nivel. El retiro del ciclo no devuelve el pago de la matrícula.
 
 ![Figura 19. Pantalla «Trámites»](figuras/tramites.png)
 
@@ -423,13 +424,13 @@ Reúne en una sola pantalla todos sus reportes académicos.
 
 ## 5.3. Notas y asistencia
 
-En **Avance de notas** puede seguir sus notas mientras el docente las registra, junto con su asistencia, por cada curso del periodo.
+En **Avance de notas** puede seguir sus notas mientras el docente las registra, y en **Asistencia**, su asistencia sesión por sesión, por cada curso del periodo.
 
-1. En **Reportes**, abra **Avance de notas**.
+1. En **Reportes**, abra **Avance de notas** o **Asistencia**.
 2. Elija el **Periodo**.
-3. Revise, por cada curso, el recuadro **Notas** y el recuadro **Asistencia**.
+3. Revise, por cada curso, la tabla de notas (N.º, Criterio, Descripción y Nota) o la tabla de asistencia.
 
-La evaluación de cada ciclo sigue el sistema de evaluación que configura el CILN para su grupo. El recuadro **Notas** muestra las notas que registra el docente y, debajo, las notas que el sistema calcula con ellas. Con el sistema actual:
+La evaluación de cada ciclo sigue el sistema de evaluación que configura el CILN para su grupo. La tabla de notas muestra las notas que registra el docente y, debajo, las notas que el sistema calcula con ellas. Con el sistema actual:
 
 - **Notas del docente:** comprensión auditiva, expresión oral, comprensión lectora, expresión escrita, examen parcial y examen final.
 - **Promedio de habilidades** y **Promedio de exámenes:** el promedio de las cuatro habilidades y el de los dos exámenes, con dos decimales.
@@ -440,9 +441,9 @@ Una nota en blanco cuenta como cero, y quien no tiene ninguna nota registrada fi
 
 En un grupo acelerado, que cubre dos ciclos en un mes, cada ciclo puede tener su propia nota: el récord y la constancia de notas muestran cada ciclo con su nota, y la constancia de un nivel estudiado en grupos acelerados lleva la indicación **NIVEL ACELERADO**. Si aprueba solo el primero de los dos ciclos, queda habilitado para matricularse en el segundo.
 
-En **Asistencia** verá cuántas clases se dictaron de las programadas («X de Y clases dictadas»), su porcentaje de asistencia, el número de faltas y una barra con el detalle clase por clase. El porcentaje se calcula sobre las clases dictadas: una clase en la que el docente no registró asistencia dentro del plazo no se cuenta como falta del estudiante y se informa aparte como «Clases no dictadas». Para cada clase vale lo marcado en el llamado de cierre; si el docente tomó solo un llamado, vale ese.
+La pantalla **Asistencia** sigue el consolidado del SGA. Arriba muestra la **Leyenda** (P presente, A ausente, ND clase no dictada y «—» clase por dictar) y las **Definiciones**: **Clases efectivas** son las clases dictadas y **Clases lectivas**, el total de clases programadas en el periodo desde su matrícula. Por cada curso, una tabla muestra las **Semanas**, las **Sesiones** de cada semana y su marca en **Asistencias**, y al final los totales de clases efectivas y lectivas (presentes, faltas y sus porcentajes). El porcentaje de asistencia se calcula sobre las clases dictadas: una clase en la que el docente no registró asistencia dentro del plazo no se cuenta como falta del estudiante y se informa aparte como «Clases no dictadas». Para cada clase vale lo marcado en el llamado de cierre; si el docente tomó solo un llamado, vale ese.
 
-![Figura 25. Avance de notas y asistencia](figuras/avance-notas.png)
+![Figura 25. Avance de notas](figuras/avance-notas.png)
 
 ## 5.4. Descargas en PDF
 
