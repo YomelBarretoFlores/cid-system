@@ -6,6 +6,7 @@ namespace App\Modules\Docencia\Filament\Pages;
 
 use App\Modules\Academico\Contracts\CatalogoDePeriodos;
 use App\Modules\Docencia\Enums\EstadoDeClase;
+use App\Modules\Docencia\Enums\LlamadosTomados;
 use App\Modules\Docencia\Enums\PermisoDocencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\EstadoDeLaClase;
@@ -65,7 +66,7 @@ final class ControlDeClases extends Page implements HasTable
         return $table
             ->query(fn (): Builder => ClaseDictada::query()->withCount([
                 'asistencias',
-                'asistencias as presentes_count' => fn (Builder $consulta): Builder => $consulta->where('estado', '<>', 'falta')->whereRaw("coalesce(estado_cierre, 'presente') <> 'falta'"),
+                'asistencias as presentes_count' => fn (Builder $consulta): Builder => $consulta->whereRaw("coalesce(estado_cierre, estado) <> 'falta'"),
             ]))
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('fecha')->orderByDesc('hora_inicio')->orderByDesc('id'))
             ->columns([
@@ -74,6 +75,7 @@ final class ControlDeClases extends Page implements HasTable
                 TextColumn::make('grupo_id')->label('Grupo')->formatStateUsing(fn (int $state): string => $this->nombres()['grupos'][$state] ?? '—'),
                 TextColumn::make('docente_id')->label('Docente')->formatStateUsing(fn (int $state): string => $this->nombres()['docentes'][$state] ?? '—'),
                 TextColumn::make('tema')->label('Tema dictado')->placeholder('—')->wrap()->limit(120),
+                TextColumn::make('llamados')->label('Llamados')->state(fn (ClaseDictada $record): ?string => LlamadosTomados::de($record)?->etiqueta())->placeholder('—'),
                 TextColumn::make('presentes')->label('Presentes al cierre')->state(fn (ClaseDictada $record): string => "{$record->getAttribute('presentes_count')} / {$record->getAttribute('asistencias_count')}"),
                 TextColumn::make('estado')
                     ->label('Estado')

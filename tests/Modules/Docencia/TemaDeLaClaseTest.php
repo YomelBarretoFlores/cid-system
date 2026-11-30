@@ -81,7 +81,7 @@ it('keeps the topic of the first call in the closing call unless the teacher cha
 ]);
 
 it('requires the topic of a past class recorded later and saves it', function (): void {
-    aLaHora('18:05');
+    aLaHora('12:00', '2027-03-05');
 
     expect(fn (): ClaseDictada => primerLlamado(null, '2027-03-03'))->toThrow(ReglaDeNegocioIncumplida::class, 'Escribe el tema que dictaste en esta clase.')
         ->and(ClaseDictada::query()->count())->toBe(0);
@@ -125,7 +125,7 @@ it('shows no topic for a class whose calls already closed without one', function
     Filament::setCurrentPanel('docente');
     aLaHora('18:05');
     primerLlamado(null);
-    aLaHora('21:00');
+    aLaHora('21:00', '2027-03-12');
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])

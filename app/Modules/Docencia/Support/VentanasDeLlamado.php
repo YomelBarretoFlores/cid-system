@@ -52,6 +52,16 @@ final readonly class VentanasDeLlamado
         return $this->fin->addMinutes($this->parametros()->confirmacionMinutosDespuesDelFin);
     }
 
+    public function vencePosterior(): CarbonImmutable
+    {
+        return $this->fin->addHours($this->parametros()->posteriorHorasDespues);
+    }
+
+    public function posteriorVencido(CarbonImmutable $ahora): bool
+    {
+        return $ahora->gt($this->vencePosterior());
+    }
+
     public function yaAbrio(CarbonImmutable $ahora): bool
     {
         return $ahora->gte($this->abreInicio());

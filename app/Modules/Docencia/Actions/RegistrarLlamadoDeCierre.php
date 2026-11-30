@@ -21,7 +21,6 @@ use App\Shared\Auth\Models\User;
 use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection;
 
 final readonly class RegistrarLlamadoDeCierre
 {
@@ -31,7 +30,7 @@ final readonly class RegistrarLlamadoDeCierre
     ) {}
 
     /**
-     * @param  array<int, mixed>  $estados  state per enrollment id, only for the students present in the first call
+     * @param  array<int, mixed>  $estados  state per enrollment id, for every student enrolled on the class date
      */
     public function __invoke(int $grupoId, int $docenteId, string $fecha, string $horaInicio, array $estados, User $usuario, ?string $tema = null): ClaseDictada
     {
@@ -42,18 +41,27 @@ final readonly class RegistrarLlamadoDeCierre
             $grupo = ($this->bloqueoDeGrupo)($grupoId);
             GrupoACargo::asegurar($grupo, $docenteId, 'la asistencia solo se registra');
             $sesion = ClasesDelHorario::sesionDelPeriodo($grupo, $dia, $horaInicio);
+            $ventanas = VentanasDeLlamado::de($dia, $sesion);
             $ahora = ClasesDelHorario::ahora();
-            $this->asegurarVentana(VentanasDeLlamado::de($dia, $sesion), $dia, $ahora);
-            $clase = $this->claseConLlamadoDeInicio($grupoId, $dia, $sesion);
+            $this->asegurarVentana($ventanas, $dia, $ahora);
+            $clase = $this->clase($grupoId, $dia, $sesion, $ventanas, $ahora);
             $tema = TemaDeLaClase::exigir($tema ?? $clase->tema);
-            $presentes = $this->presentesAlInicio($clase, $dia);
-            $marcas = MarcasDeAsistencia::validar($estados, array_map(intval(...), $presentes->keys()->all()), [EstadoAsistencia::Presente, EstadoAsistencia::Falta]);
+            $matriculas = array_map(fn (EstudianteDelGrupo $estudiante): int => $estudiante->matriculaId, ClasesDelHorario::estudiantesDe(($this->estudiantesDelGrupo)($grupoId), $dia));
+            $marcas = MarcasDeAsistencia::validar($estados, $matriculas, [EstadoAsistencia::Presente, EstadoAsistencia::Falta]);
 
-            foreach ($presentes as $matriculaId => $asistencia) {
-                $asistencia->update(['estado_cierre' => $marcas[$matriculaId]]);
+            // A class without a first call is created here; it is taught by the teacher who takes the closing call.
+            $clase->fill([
+                'hora_fin' => $sesion->horaFin,
+                'docente_id' => $clase->docente_id ?? $docenteId,
+                'llamado_cierre_en' => $clase->llamado_cierre_en ?? now(),
+                'confirmacion' => ConfirmacionDeClase::Pendiente,
+                'registrado_por' => $usuario->id,
+                'tema' => $tema,
+            ])->save();
+
+            foreach ($marcas as $matriculaId => $estado) {
+                Asistencia::query()->updateOrCreate(['clase_id' => $clase->id, 'matricula_id' => $matriculaId], ['estado_cierre' => $estado]);
             }
-
-            $clase->fill(['llamado_cierre_en' => $clase->llamado_cierre_en ?? now(), 'confirmacion' => ConfirmacionDeClase::Pendiente, 'registrado_por' => $usuario->id, 'tema' => $tema])->save();
 
             return $clase;
         });
@@ -70,15 +78,21 @@ final readonly class RegistrarLlamadoDeCierre
         }
     }
 
-    private function claseConLlamadoDeInicio(int $grupoId, CarbonImmutable $dia, SesionDeClase $sesion): ClaseDictada
+    private function clase(int $grupoId, CarbonImmutable $dia, SesionDeClase $sesion, VentanasDeLlamado $ventanas, CarbonImmutable $ahora): ClaseDictada
     {
-        $clase = ClaseDictada::query()->where(['grupo_id' => $grupoId, 'fecha' => $dia->toDateString(), 'hora_inicio' => $sesion->horaInicio])->lockForUpdate()->first();
+        $clave = ['grupo_id' => $grupoId, 'fecha' => $dia->toDateString(), 'hora_inicio' => $sesion->horaInicio];
+        $clase = ClaseDictada::query()->where($clave)->lockForUpdate()->first();
 
-        if ($clase?->registro_posterior === true) {
+        if ($clase === null) {
+            // The second call alone is for a class whose first call window already ended.
+            return $ventanas->inicioAbierto($ahora) ? throw new ReglaDeNegocioIncumplida('Primero toma el llamado de inicio de esta clase.') : new ClaseDictada($clave);
+        }
+
+        if ($clase->registro_posterior) {
             throw new ReglaDeNegocioIncumplida('Esta clase se registró como registro posterior; no tiene llamado de cierre.');
         }
 
-        if ($clase?->llamado_inicio_en === null) {
+        if ($clase->llamado_inicio_en === null && $clase->llamado_cierre_en === null) {
             throw new ReglaDeNegocioIncumplida('Primero toma el llamado de inicio de esta clase.');
         }
 
@@ -87,17 +101,5 @@ final readonly class RegistrarLlamadoDeCierre
         }
 
         return $clase;
-    }
-
-    /**
-     * Students present in the first call who are still enrolled, keyed by enrollment id.
-     *
-     * @return Collection<int, Asistencia>
-     */
-    private function presentesAlInicio(ClaseDictada $clase, CarbonImmutable $dia): Collection
-    {
-        $matriculas = array_map(fn (EstudianteDelGrupo $estudiante): int => $estudiante->matriculaId, ClasesDelHorario::estudiantesDe(($this->estudiantesDelGrupo)($clase->grupo_id), $dia));
-
-        return Asistencia::query()->where('clase_id', $clase->id)->where('estado', '!=', EstadoAsistencia::Falta)->whereIn('matricula_id', $matriculas)->get()->keyBy('matricula_id');
     }
 }

@@ -21,7 +21,7 @@ use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 
-/** First call of a class within its window, or the single call of a registro posterior once its windows passed. */
+/** First call of a class within its window, or the single call of a registro posterior (new, or completing a class without a second call) within its deadline. */
 final readonly class RegistrarAsistencia
 {
     public function __construct(
@@ -53,8 +53,11 @@ final readonly class RegistrarAsistencia
             $clase->fill(['hora_fin' => $sesion->horaFin, 'docente_id' => $clase->docente_id ?? $docenteId, 'registrado_por' => $usuario->id, ...$this->llamado($clase, $ventanas, $ahora)]);
             $clase->fill(['tema' => $this->tema($clase, $tema)])->save();
 
+            // Completing a class that only had the first call writes the closing column, so the marks win over the first call.
+            $columna = $clase->registro_posterior && $clase->llamado_inicio_en !== null ? 'estado_cierre' : 'estado';
+
             foreach ($marcas as $matriculaId => $estado) {
-                Asistencia::query()->updateOrCreate(['clase_id' => $clase->id, 'matricula_id' => $matriculaId], ['estado' => $estado]);
+                Asistencia::query()->updateOrCreate(['clase_id' => $clase->id, 'matricula_id' => $matriculaId], [$columna => $estado]);
             }
 
             return $clase;
@@ -97,10 +100,46 @@ final readonly class RegistrarAsistencia
         }
 
         if ($clase->llamado_inicio_en !== null) {
+            return $this->completar($clase, $ventanas, $ahora);
+        }
+
+        if ($clase->llamado_cierre_en !== null) {
+            throw new ReglaDeNegocioIncumplida('Esta clase solo tiene llamado de cierre; el llamado de inicio ya no se puede tomar.');
+        }
+
+        // A class saved before the calls existed is corrected without a deadline.
+        if ($clase->exists && ! $clase->registro_posterior) {
+            return [];
+        }
+
+        $this->asegurarEnPlazo($ventanas, $ahora);
+
+        // A correction of an earlier registro posterior keeps its kind.
+        return $clase->exists ? [] : ['registro_posterior' => true];
+    }
+
+    /**
+     * A class with the first call and no second one is completed by registro posterior once the second call window is over.
+     *
+     * @return array<string, mixed>
+     */
+    private function completar(ClaseDictada $clase, VentanasDeLlamado $ventanas, CarbonImmutable $ahora): array
+    {
+        if ($clase->llamado_cierre_en !== null || $ventanas->cierreAbierto($ahora)) {
             throw new ReglaDeNegocioIncumplida("El llamado de inicio de esta clase cerró a las {$ventanas->cierraInicio()->format('H:i')}.");
         }
 
-        // A correction of an earlier registro (posterior or anterior) keeps its kind.
-        return $clase->exists ? [] : ['registro_posterior' => true];
+        $this->asegurarEnPlazo($ventanas, $ahora);
+
+        return ['registro_posterior' => true];
+    }
+
+    private function asegurarEnPlazo(VentanasDeLlamado $ventanas, CarbonImmutable $ahora): void
+    {
+        if ($ventanas->posteriorVencido($ahora)) {
+            $vence = $ventanas->vencePosterior();
+
+            throw new ReglaDeNegocioIncumplida("El plazo para el registro posterior de esta clase venció el {$vence->format('d/m/Y')} a las {$vence->format('H:i')}.");
+        }
     }
 }

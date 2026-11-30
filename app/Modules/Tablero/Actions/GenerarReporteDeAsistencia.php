@@ -97,7 +97,7 @@ final readonly class GenerarReporteDeAsistencia
     }
 
     /**
-     * A student is present when marked present at the first call and not absent at the closing call.
+     * A student is present when the closing call says so, or the first call when there is no closing call.
      *
      * @param  list<int>  $matriculaIds
      * @return Collection<int, stdClass>
@@ -107,7 +107,7 @@ final readonly class GenerarReporteDeAsistencia
         return DB::table('doc_asistencias')
             ->whereIn('matricula_id', $matriculaIds)
             ->groupBy('matricula_id')
-            ->selectRaw('matricula_id, count(*) as dictadas, count(*) filter (where estado = ? and estado_cierre is distinct from ?) as presentes', [EstadoAsistencia::Presente->value, EstadoAsistencia::Falta->value])
+            ->selectRaw('matricula_id, count(*) as dictadas, count(*) filter (where coalesce(estado_cierre, estado) = ?) as presentes', [EstadoAsistencia::Presente->value])
             ->get()
             ->keyBy(fn (stdClass $fila): int => (int) $fila->matricula_id);
     }

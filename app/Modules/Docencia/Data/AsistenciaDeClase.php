@@ -12,7 +12,7 @@ final readonly class AsistenciaDeClase
     public function __construct(
         public CarbonImmutable $fecha,
         public string $horario,
-        public EstadoAsistencia $inicio,
+        public ?EstadoAsistencia $inicio,
         public ?EstadoAsistencia $cierre,
         public EstadoAsistencia $efectivo,
         public string $estadoDeLaClase,

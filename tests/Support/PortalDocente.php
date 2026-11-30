@@ -61,6 +61,7 @@ final class PortalDocente
 
     /**
      * Takes the first call at 18:05 and, when given, the second at 19:50 of the 18:00 class, through the teacher's Actions.
+     * The second call lists every student: those left out of $cierre are marked absent, as they were at the first call.
      *
      * @param  array<int, string>  $inicio
      * @param  array<int, string>|null  $cierre
@@ -71,6 +72,7 @@ final class PortalDocente
         $clase = app(RegistrarAsistencia::class)($grupo->id, $docente->id, $fecha, '18:00', $inicio, $usuario, 'Saludos y presentaciones');
 
         if ($cierre !== null) {
+            $cierre += array_fill_keys(array_keys(array_diff_key($inicio, $cierre)), 'falta');
             Carbon::setTestNow(CarbonImmutable::parse("{$fecha} 19:50", 'America/Lima'));
             app(RegistrarLlamadoDeCierre::class)($grupo->id, $docente->id, $fecha, '18:00', $cierre, $usuario, 'Saludos y presentaciones');
         }

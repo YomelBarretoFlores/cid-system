@@ -84,6 +84,7 @@ final class EditarParametrosDelSistema extends Page
                     $this->campo(Parametro::CierreAbreMinutosAntesDelFin, 'Llamado de cierre: abre (minutos antes del fin)'),
                     $this->campo(Parametro::CierreCierraMinutosDespuesDelFin, 'Llamado de cierre: cierra (minutos después del fin)'),
                     $this->campo(Parametro::ConfirmacionMinutosDespuesDelFin, 'Confirmación del delegado (minutos después del fin)', 'No puede vencer antes de que cierre el llamado de cierre.'),
+                    $this->campo(Parametro::PosteriorHorasDespues, 'Registro posterior (horas después del fin)', 'Pasado este plazo ya no se puede registrar ni completar la asistencia de la clase.'),
                 ]),
                 Section::make('Archivos')->columns(3)->schema([
                     $this->campo(Parametro::MaximoAdjuntosTramite, 'Adjuntos por trámite'),

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Table('sis_parametros')]
 #[Fillable([
     'dias_vigencia_clasificacion', 'puntaje_maximo_clasificacion', 'asistencia_inicio_abre_minutos_antes', 'asistencia_cierre_abre_minutos_antes_del_fin',
-    'asistencia_cierre_cierra_minutos_despues_del_fin', 'asistencia_confirmacion_minutos_despues_del_fin', 'maximo_adjuntos_tramite', 'adjunto_maximo_mb',
+    'asistencia_cierre_cierra_minutos_despues_del_fin', 'asistencia_confirmacion_minutos_despues_del_fin', 'posterior_horas_despues', 'maximo_adjuntos_tramite', 'adjunto_maximo_mb',
     'recibo_maximo_mb', 'foto_maximo_mb', 'foto_lado_minimo_px', 'foto_lado_maximo_px', 'umbral_pocas_vacantes',
 ])]
 #[WithoutIncrementing]

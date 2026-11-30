@@ -17,9 +17,9 @@ enum EstadoAsistencia: string
         };
     }
 
-    // A student absent in the second call left during the class, so the class counts as an absence.
-    public static function efectivo(self $inicio, ?self $cierre): self
+    // The closing call wins (a late arrival turns present, one who left early turns absent); without it, the first call counts.
+    public static function efectivo(?self $inicio, ?self $cierre): self
     {
-        return $cierre === self::Falta ? self::Falta : $inicio;
+        return $cierre ?? $inicio ?? self::Falta;
     }
 }

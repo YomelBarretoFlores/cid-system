@@ -29,7 +29,7 @@ final readonly class ResumirAsistenciaDeMatricula implements AsistenciaDeMatricu
             ->orderBy('doc_clases_dictadas.hora_inicio')
             ->get(['doc_clases_dictadas.*', 'doc_asistencias.estado as estado_inicio', 'doc_asistencias.estado_cierre as estado_al_cierre'])
             ->map(function (ClaseDictada $clase) use ($ahora): AsistenciaDeClase {
-                $inicio = EstadoAsistencia::from((string) $clase->getAttribute('estado_inicio'));
+                $inicio = EstadoAsistencia::tryFrom((string) $clase->getAttribute('estado_inicio'));
                 $cierre = EstadoAsistencia::tryFrom((string) $clase->getAttribute('estado_al_cierre'));
 
                 return new AsistenciaDeClase(

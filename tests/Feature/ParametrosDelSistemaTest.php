@@ -33,6 +33,7 @@ it('starts with the values the system applied before they became editable', func
         'asistencia_cierre_abre_minutos_antes_del_fin' => 15,
         'asistencia_cierre_cierra_minutos_despues_del_fin' => 30,
         'asistencia_confirmacion_minutos_despues_del_fin' => 120,
+        'posterior_horas_despues' => 48,
         'maximo_adjuntos_tramite' => 5,
         'adjunto_maximo_mb' => 5,
         'recibo_maximo_mb' => 5,
@@ -46,7 +47,7 @@ it('starts with the values the system applied before they became editable', func
 it('saves the parameters from the page, audits the change and applies it to new placement requests', function (): void {
     Livewire::actingAs($this->administrador)->test(EditarParametrosDelSistema::class)
         ->assertSet('data.dias_vigencia_clasificacion', 30)
-        ->fillForm(['dias_vigencia_clasificacion' => 45, 'recibo_maximo_mb' => 8, 'umbral_pocas_vacantes' => 3])
+        ->fillForm(['dias_vigencia_clasificacion' => 45, 'recibo_maximo_mb' => 8, 'umbral_pocas_vacantes' => 3, 'posterior_horas_despues' => 72])
         ->call('guardar')
         ->assertHasNoFormErrors()
         ->assertNotified('Parámetros del sistema guardados');
@@ -60,6 +61,7 @@ it('saves the parameters from the page, audits the change and applies it to new 
     expect($parametros->diasVigenciaClasificacion)->toBe(45)
         ->and($parametros->reciboMaximoMb)->toBe(8)
         ->and($parametros->umbralPocasVacantes)->toBe(3)
+        ->and($parametros->posteriorHorasDespues)->toBe(72)
         ->and($parametros->fotoMaximoMb)->toBe(2)
         ->and($solicitud->refresh()->vence_en->toDateString())->toBe('2026-12-31')
         ->and(DB::table('aud_registros')->where(['tabla' => 'sis_parametros', 'operacion' => 'UPDATE'])->count())->toBe(1);
@@ -72,6 +74,8 @@ it('refuses values out of range with a Spanish message and keeps the saved ones'
     'no validity days' => [['dias_vigencia_clasificacion' => 0], 'La vigencia de la solicitud de examen de clasificación (días) debe ser un número entero de 1 a 365.'],
     'a score scale above 100' => [['puntaje_maximo_clasificacion' => 101], 'El puntaje máximo del examen de clasificación debe ser un número entero de 10 a 100.'],
     'a decimal' => [['recibo_maximo_mb' => '2.5'], 'El tamaño máximo del recibo de pago (MB) debe ser un número entero de 1 a 10.'],
+    'no hours for the registro posterior' => [['posterior_horas_despues' => 0], 'El plazo del registro posterior (horas después del fin de la clase) debe ser un número entero de 1 a 720.'],
+    'more than thirty days for the registro posterior' => [['posterior_horas_despues' => 721], 'El plazo del registro posterior (horas después del fin de la clase) debe ser un número entero de 1 a 720.'],
     'too many attachments' => [['maximo_adjuntos_tramite' => 11], 'El máximo de adjuntos por trámite debe ser un número entero de 1 a 10.'],
     'confirmation before the closing call ends' => [['asistencia_cierre_cierra_minutos_despues_del_fin' => 90, 'asistencia_confirmacion_minutos_despues_del_fin' => 60], 'El plazo de confirmación del delegado no puede vencer antes de que cierre el llamado de cierre.'],
 ]);
@@ -87,7 +91,8 @@ it('shows the refusal on the page instead of saving', function (): void {
 
 it('keeps a single row of parameters with its ranges in the database', function (): void {
     expect(fn () => DB::table('sis_parametros')->insert(['id' => 2]))->toThrow(QueryException::class)
-        ->and(fn () => DB::table('sis_parametros')->update(['recibo_maximo_mb' => 50]))->toThrow(QueryException::class);
+        ->and(fn () => DB::table('sis_parametros')->update(['recibo_maximo_mb' => 50]))->toThrow(QueryException::class)
+        ->and(fn () => DB::table('sis_parametros')->update(['posterior_horas_despues' => 721]))->toThrow(QueryException::class);
 });
 
 it('lets only system administrators open and save the parameters', function (): void {

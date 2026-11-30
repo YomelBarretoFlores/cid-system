@@ -13,6 +13,7 @@ enum Parametro: string
     case CierreAbreMinutosAntesDelFin = 'asistencia_cierre_abre_minutos_antes_del_fin';
     case CierreCierraMinutosDespuesDelFin = 'asistencia_cierre_cierra_minutos_despues_del_fin';
     case ConfirmacionMinutosDespuesDelFin = 'asistencia_confirmacion_minutos_despues_del_fin';
+    case PosteriorHorasDespues = 'posterior_horas_despues';
     case MaximoAdjuntosTramite = 'maximo_adjuntos_tramite';
     case AdjuntoMaximoMb = 'adjunto_maximo_mb';
     case ReciboMaximoMb = 'recibo_maximo_mb';
@@ -33,6 +34,7 @@ enum Parametro: string
             self::CierreAbreMinutosAntesDelFin => ['La apertura del llamado de cierre (minutos antes del fin)', 0, 60, 15],
             self::CierreCierraMinutosDespuesDelFin => ['El cierre del llamado de cierre (minutos después del fin)', 0, 240, 30],
             self::ConfirmacionMinutosDespuesDelFin => ['El plazo de confirmación del delegado (minutos después del fin)', 30, 1440, 120],
+            self::PosteriorHorasDespues => ['El plazo del registro posterior (horas después del fin de la clase)', 1, 720, 48],
             self::MaximoAdjuntosTramite => ['El máximo de adjuntos por trámite', 1, 10, 5],
             self::AdjuntoMaximoMb => ['El tamaño máximo de cada adjunto de trámite (MB)', 1, 10, 5],
             self::ReciboMaximoMb => ['El tamaño máximo del recibo de pago (MB)', 1, 10, 5],

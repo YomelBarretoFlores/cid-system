@@ -21,7 +21,7 @@ final class EstadoDeLaClase
             return EstadoDeClase::RegistroPosterior;
         }
 
-        if ($clase->llamado_inicio_en === null) {
+        if ($clase->llamado_inicio_en === null && $clase->llamado_cierre_en === null) {
             return EstadoDeClase::RegistroAnterior;
         }
 
@@ -51,7 +51,7 @@ final class EstadoDeLaClase
 
         return match ($estado) {
             EstadoDeClase::RegistroPosterior => $consulta->where('registro_posterior', true),
-            EstadoDeClase::RegistroAnterior => $consulta->where('registro_posterior', false)->whereNull('llamado_inicio_en'),
+            EstadoDeClase::RegistroAnterior => $consulta->where('registro_posterior', false)->whereNull('llamado_inicio_en')->whereNull('llamado_cierre_en'),
             EstadoDeClase::Confirmada => $consulta->where('confirmacion', ConfirmacionDeClase::Confirmada),
             EstadoDeClase::Observada => $consulta->where('confirmacion', ConfirmacionDeClase::Observada),
             EstadoDeClase::PorConfirmar => self::vencida($consulta->where('confirmacion', ConfirmacionDeClase::Pendiente), $confirmacion, $ahora, false),
@@ -66,12 +66,8 @@ final class EstadoDeLaClase
     {
         $ahora ??= ClasesDelHorario::ahora();
 
-        if ($clase?->llamado_inicio_en === null) {
-            return match (true) {
-                $ventanas->inicioAbierto($ahora) => Llamado::Inicio,
-                $clase instanceof ClaseDictada && ! $clase->registro_posterior => Llamado::Anterior,
-                default => Llamado::Posterior,
-            };
+        if (! $clase instanceof ClaseDictada || ($clase->llamado_inicio_en === null && $clase->llamado_cierre_en === null)) {
+            return self::sinLlamados($clase, $ventanas, $ahora);
         }
 
         if (! in_array($clase->confirmacion, [null, ConfirmacionDeClase::Pendiente], true)) {
@@ -82,7 +78,23 @@ final class EstadoDeLaClase
             return Llamado::Cierre;
         }
 
-        return $ventanas->inicioAbierto($ahora) ? Llamado::Inicio : Llamado::Cerrado;
+        if ($ventanas->inicioAbierto($ahora)) {
+            return Llamado::Inicio;
+        }
+
+        // Only a class with the first call and no second one can still be completed.
+        return $clase->llamado_cierre_en === null && ! $ventanas->posteriorVencido($ahora) ? Llamado::Posterior : Llamado::Cerrado;
+    }
+
+    private static function sinLlamados(?ClaseDictada $clase, VentanasDeLlamado $ventanas, CarbonImmutable $ahora): Llamado
+    {
+        return match (true) {
+            $ventanas->inicioAbierto($ahora) => Llamado::Inicio,
+            $clase instanceof ClaseDictada && ! $clase->registro_posterior => Llamado::Anterior,
+            ! $clase instanceof ClaseDictada && $ventanas->cierreAbierto($ahora) => Llamado::Cierre,
+            $ventanas->posteriorVencido($ahora) => Llamado::Cerrado,
+            default => Llamado::Posterior,
+        };
     }
 
     /**

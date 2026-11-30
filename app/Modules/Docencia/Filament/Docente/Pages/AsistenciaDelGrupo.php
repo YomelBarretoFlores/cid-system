@@ -13,6 +13,7 @@ use App\Modules\Docencia\Contracts\DocenteDelUsuario;
 use App\Modules\Docencia\Data\ClaseProgramada;
 use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Enums\Llamado;
+use App\Modules\Docencia\Enums\LlamadosTomados;
 use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
@@ -66,6 +67,13 @@ final class AsistenciaDelGrupo extends Page
     // The call shown when the class was loaded, so a save near a window edge goes to the call the teacher filled in.
     #[Locked]
     public Llamado $llamado = Llamado::Inicio;
+
+    // What the loaded class already has, to word the steps and the description of the call.
+    #[Locked]
+    public bool $claseRegistrada = false;
+
+    #[Locked]
+    public bool $conInicio = false;
 
     public ?string $guardada = null;
 
@@ -264,11 +272,13 @@ final class AsistenciaDelGrupo extends Page
      */
     private function pasosDelLlamado(): array
     {
+        $inicio = $this->conInicio ? [1, 'Llamado de inicio', 'Tomado', 'hecho'] : [1, 'Llamado de inicio', 'No tomado', 'pendiente'];
+
         return match ($this->llamado) {
             Llamado::Inicio => [[1, 'Llamado de inicio', 'En curso', 'actual'], [2, 'Llamado de cierre', 'Pendiente', 'pendiente']],
-            Llamado::Cierre => [[1, 'Llamado de inicio', 'Tomado', 'hecho'], [2, 'Llamado de cierre', 'En curso', 'actual']],
-            Llamado::Cerrado => [[1, 'Llamado de inicio', 'Cerrado', 'hecho'], [2, 'Llamado de cierre', 'Cerrado', 'hecho']],
-            Llamado::Posterior => [[1, 'Registro posterior', 'En curso', 'actual']],
+            Llamado::Cierre => [$inicio, [2, 'Llamado de cierre', 'En curso', 'actual']],
+            Llamado::Cerrado => [[1, 'Llamado de inicio', $this->conInicio ? 'Cerrado' : 'No tomado', 'hecho'], [2, 'Llamado de cierre', 'Cerrado', 'hecho']],
+            Llamado::Posterior => $this->conInicio ? [$inicio, [2, 'Registro posterior', 'En curso', 'actual']] : [[1, 'Registro posterior', 'En curso', 'actual']],
             Llamado::Anterior => [[1, 'Registro anterior a los llamados', 'Registrado', 'hecho']],
         };
     }
@@ -277,14 +287,29 @@ final class AsistenciaDelGrupo extends Page
     {
         $elegida = $this->claseElegida();
         $ventanas = $elegida instanceof ClaseProgramada ? VentanasDeLlamado::de($elegida->fecha, $elegida->sesion) : null;
+        $plazo = $ventanas instanceof VentanasDeLlamado ? "{$ventanas->vencePosterior()->format('d/m/Y')} a las {$ventanas->vencePosterior()->format('H:i')}" : '';
 
         return match ($this->llamado) {
             Llamado::Inicio => "Llamado de inicio: abierto hasta las {$ventanas?->cierraInicio()->format('H:i')}. Guardar de nuevo corrige este llamado.",
-            Llamado::Cierre => "Llamado de cierre: solo los estudiantes presentes al inicio. Abierto hasta las {$ventanas?->cierraCierre()->format('H:i')}.",
-            Llamado::Posterior => 'Registro posterior: un solo llamado, sin confirmación del delegado. Guardar de nuevo corrige la asistencia.',
+            Llamado::Cierre => $this->descripcionDelCierre()." Abierto hasta las {$ventanas?->cierraCierre()->format('H:i')}.",
+            Llamado::Posterior => $this->descripcionDelRegistroPosterior()." Plazo hasta el {$plazo}. Guardar de nuevo corrige la asistencia.",
             Llamado::Anterior => 'Registrada antes de los dos llamados: guardar de nuevo corrige la asistencia, sin confirmación del delegado.',
-            Llamado::Cerrado => 'Los llamados de esta clase ya cerraron.',
+            Llamado::Cerrado => $this->claseRegistrada ? 'Los llamados de esta clase ya cerraron.' : "El plazo del registro posterior de esta clase venció el {$plazo}.",
         };
+    }
+
+    private function descripcionDelCierre(): string
+    {
+        $aviso = $this->conInicio ? '' : ' No se tomó el llamado de inicio; esta clase queda solo con el llamado de cierre.';
+
+        return 'Llamado de cierre: todos los estudiantes; quien llegó tarde queda presente.'.$aviso;
+    }
+
+    private function descripcionDelRegistroPosterior(): string
+    {
+        return $this->conInicio
+            ? 'Registro posterior: completa la clase sin llamado de cierre, sin confirmación del delegado; lo que marques vale sobre el llamado de inicio.'
+            : 'Registro posterior: un solo llamado, sin confirmación del delegado.';
     }
 
     /**
@@ -293,7 +318,7 @@ final class AsistenciaDelGrupo extends Page
     private function opcionesDeClase(): array
     {
         $registradas = ClaseDictada::query()->where('grupo_id', $this->grupoId)->get()
-            ->mapWithKeys(fn (ClaseDictada $clase): array => [$clase->fecha->toDateString().'|'.substr($clase->hora_inicio, 0, 5) => ' · '.EstadoDeLaClase::de($clase)->etiqueta()]);
+            ->mapWithKeys(fn (ClaseDictada $clase): array => [$clase->fecha->toDateString().'|'.substr($clase->hora_inicio, 0, 5) => ' · '.EstadoDeLaClase::de($clase)->etiqueta().(LlamadosTomados::de($clase) === LlamadosTomados::SoloCierre ? ' · sin llamado de inicio' : '')]);
 
         return collect(ClasesDelHorario::hastaHoy($this->grupo()))
             ->mapWithKeys(fn (ClaseProgramada $opcion): array => [$opcion->clave() => $opcion->descripcion().($registradas[$opcion->clave()] ?? '')])
@@ -307,24 +332,28 @@ final class AsistenciaDelGrupo extends Page
         $this->llamado = $elegida instanceof ClaseProgramada ? EstadoDeLaClase::llamadoPara($clase, VentanasDeLlamado::de($elegida->fecha, $elegida->sesion)) : Llamado::Inicio;
         $guardadas = $clase === null ? collect() : Asistencia::query()->where('clase_id', $clase->id)->get()->keyBy('matricula_id');
         $this->tema = $clase?->tema;
-        $estudiantes = $this->llamado === Llamado::Cierre
-            ? array_filter($this->estudiantes(), fn (EstudianteDelGrupo $estudiante): bool => ! in_array($guardadas->get($estudiante->matriculaId)?->estado, [null, EstadoAsistencia::Falta], true))
-            : $this->estudiantes();
+        $this->claseRegistrada = $clase !== null;
+        $this->conInicio = $clase?->llamado_inicio_en !== null;
 
-        $this->estados = collect($estudiantes)
+        $this->estados = collect($this->estudiantes())
             ->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $this->estadoGuardado($guardadas->get($estudiante->matriculaId))])
             ->all();
     }
 
     private function estadoGuardado(?Asistencia $asistencia): string
     {
-        $estado = $this->llamado === Llamado::Cierre ? $asistencia?->estado_cierre : $asistencia?->estado;
+        // The closing call (or the single call that completes a class) wins over the first call.
+        $estado = match (true) {
+            ! $asistencia instanceof Asistencia => null,
+            $this->llamado === Llamado::Inicio => $asistencia->estado,
+            default => $asistencia->estado_cierre ?? $asistencia->estado,
+        };
 
         return ($estado ?? EstadoAsistencia::Presente)->value;
     }
 
     /**
-     * Students of the call loaded for the chosen class: the second call only lists those present or late at the start.
+     * Students of the call loaded for the chosen class: every student enrolled on its date.
      *
      * @return list<EstudianteDelGrupo>
      */

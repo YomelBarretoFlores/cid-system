@@ -6,6 +6,7 @@ use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
 use App\Modules\Academico\Models\Periodo;
+use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Filament\Docente\Pages\AsistenciaDelGrupo;
 use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
@@ -204,7 +205,7 @@ it('labels each class with its state', function (): void {
         ]);
 });
 
-it('takes the second call only for the students present at the start', function (): void {
+it('takes the second call for every student, so one absent at the start can be marked present', function (): void {
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->set("estados.{$this->ana->id}", 'falta')
@@ -214,8 +215,9 @@ it('takes the second call only for the students present at the start', function 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->assertSee('Guardar llamado de cierre')
-        ->assertDontSee('Quispe Rojas, Ana')
-        ->assertSet('estados', [$this->luis->id => 'presente'])
+        ->assertSee(['Quispe Rojas, Ana', 'Álvarez Mejía, Luis'])
+        ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'falta'])
+        ->set("estados.{$this->ana->id}", 'presente')
         ->set("estados.{$this->luis->id}", 'falta')
         ->set('tema', 'Saludos y presentaciones')
         ->call('guardar')
@@ -227,7 +229,40 @@ it('takes the second call only for the students present at the start', function 
     expect($clase->llamado_cierre_en?->setTimezone('America/Lima')->format('H:i'))->toBe('19:50')
         ->and($clase->confirmacion?->value)->toBe('pendiente')
         ->and(Asistencia::query()->where('clase_id', $clase->id)->pluck('estado_cierre', 'matricula_id')->map(fn ($estado): ?string => $estado?->value)->all())
-        ->toEqualCanonicalizing([$this->ana->id => null, $this->luis->id => 'falta']);
+        ->toEqualCanonicalizing([$this->ana->id => 'presente', $this->luis->id => 'falta']);
+});
+
+it('takes the closing call alone when the first call was missed and marks the class so teachers can tell', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 20:10', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSee(['Guardar llamado de cierre', 'No se tomó el llamado de inicio'])
+        ->set('tema', 'Saludos y presentaciones')
+        ->call('guardar')
+        ->assertHasNoErrors()
+        ->assertSee('Llamado de cierre del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
+        ->assertFormFieldExists('clase', fn (Select $campo): bool => $campo->getOptions()['2027-03-10|18:00'] === 'Miércoles 10/03/2027 de 18:00 a 20:00 · por confirmar · sin llamado de inicio');
+
+    $clase = ClaseDictada::query()->sole();
+
+    expect([$clase->llamado_inicio_en, $clase->confirmacion?->value])->toBe([null, 'pendiente'])
+        ->and(Asistencia::query()->where('clase_id', $clase->id)->count())->toBe(2);
+});
+
+it('completes a class with only the first call by registro posterior from the page, inside the deadline', function (): void {
+    Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->set('tema', 'Saludos')->call('guardar');
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 20:31', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSee(['Guardar registro posterior', 'completa la clase sin llamado de cierre', 'Plazo hasta el 12/03/2027 a las 20:00.'])
+        ->set("estados.{$this->ana->id}", 'falta')
+        ->call('guardar')
+        ->assertHasNoErrors()
+        ->assertSee('Registro posterior del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
+
+    expect(Asistencia::query()->where('matricula_id', $this->ana->id)->first()?->only(['estado', 'estado_cierre']))->toBe(['estado' => EstadoAsistencia::Presente, 'estado_cierre' => EstadoAsistencia::Falta]);
 });
 
 it('records an earlier class not taken in its windows as registro posterior', function (): void {
@@ -244,9 +279,9 @@ it('records an earlier class not taken in its windows as registro posterior', fu
     expect(ClaseDictada::query()->sole()->only(['registro_posterior', 'llamado_inicio_en', 'confirmacion', 'tema']))->toBe(['registro_posterior' => true, 'llamado_inicio_en' => null, 'confirmacion' => null, 'tema' => 'El alfabeto']);
 });
 
-it('shows a class whose calls are over without a way to save it', function (): void {
+it('shows a class whose calls and registro posterior deadline are over without a way to save it', function (): void {
     Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->call('guardar');
-    $this->travelTo(CarbonImmutable::parse('2027-03-10 20:31', 'America/Lima'));
+    $this->travelTo(CarbonImmutable::parse('2027-03-12 20:01', 'America/Lima'));
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])

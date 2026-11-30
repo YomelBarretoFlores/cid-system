@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property EstadoAsistencia $estado
+ * @property ?EstadoAsistencia $estado
  * @property ?EstadoAsistencia $estado_cierre
  */
 #[Table('doc_asistencias')]

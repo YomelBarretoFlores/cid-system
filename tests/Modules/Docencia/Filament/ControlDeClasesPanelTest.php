@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Modules\Docencia\Actions\RegistrarLlamadoDeCierre;
 use App\Modules\Docencia\Enums\EstadoDeClase;
 use App\Modules\Docencia\Enums\PermisoDocencia;
 use App\Modules\Docencia\Filament\Pages\ControlDeClases;
+use App\Modules\Matricula\Models\Matricula;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
 use Carbon\CarbonImmutable;
@@ -86,4 +88,18 @@ it('shows the topic of each class, and a dash for a class saved before topics ex
         ->assertTableColumnStateSet('tema', 'Saludos y presentaciones', $this->clases['confirmada'])
         ->assertTableColumnStateSet('tema', 'Saludos y presentaciones', $this->clases['posterior'])
         ->assertTableColumnStateSet('tema', null, $this->clases['anterior']);
+});
+
+it('says which calls each class had, including one taken without the first call', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-03-22 20:10', 'America/Lima'));
+    $soloCierre = app(RegistrarLlamadoDeCierre::class)($this->grupo->id, $this->docente->id, '2027-03-22', '18:00', array_fill_keys(Matricula::query()->where('grupo_id', $this->grupo->id)->pluck('id')->all(), 'presente'), $this->usuario, 'Saludos');
+    $this->actingAs($this->coordinador);
+
+    Livewire::test(ControlDeClases::class)
+        ->assertTableColumnStateSet('llamados', 'Inicio y cierre', $this->clases['confirmada'])
+        ->assertTableColumnStateSet('llamados', 'Solo inicio', $this->clases['inicio'])
+        ->assertTableColumnStateSet('llamados', 'Registro posterior', $this->clases['posterior'])
+        ->assertTableColumnStateSet('llamados', 'Solo cierre', $soloCierre)
+        ->assertTableColumnStateSet('llamados', null, $this->clases['anterior'])
+        ->assertTableColumnStateSet('estado', 'registrada', $this->clases['anterior']);
 });
