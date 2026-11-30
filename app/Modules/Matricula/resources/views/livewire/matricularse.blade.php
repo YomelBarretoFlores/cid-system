@@ -1,7 +1,9 @@
+@use('App\Shared\Support\RotuloDeGrupo')
 @php
     $conPago = $opcionesDePago !== [];
     $puedeMatricularse = $cumple['periodo'] && $cumple['pago'] && $cumple['grupos'];
-    $yaMatriculado = ! $puedeMatricularse && ! $cumple['unicidad'];
+    $yaMatriculado = ! $puedeMatricularse && (! $cumple['unicidad'] || $grupoActual !== null);
+    $soloLaProxima = $yaMatriculado && $cumple['unicidad'];
     $oferta = $ofertaPorIdioma->flatten(1);
     $resumen = [
         ['Periodo', $oferta->pluck('periodo')->unique()->implode(', ') ?: '—', 'heroicon-o-calendar-days', 'lila'],
@@ -33,6 +35,9 @@
                     @if ($puedeMatricularse)
                         Elige el pago y el grupo, y confirma tu matrícula.
                     @elseif ($yaMatriculado)
+                        @if ($grupoActual !== null)
+                            <span class="block font-semibold text-tinta">{{ $grupoActual->idioma }} · Ciclo {{ $grupoActual->cicloNumero }} ({{ $grupoActual->nivel }}), {{ RotuloDeGrupo::de($grupoActual->codigo) }} · Periodo {{ $grupoActual->periodo }}</span>
+                        @endif
                         Tu grupo, horario y documentos están en <a href="{{ route('estudiante.matriculas') }}" wire:navigate class="enlace">Mis matrículas</a>.
                     @else
                         Cumple los requisitos pendientes para matricularte.
@@ -40,6 +45,9 @@
                 </p>
             </div>
 
+            @if ($soloLaProxima)
+                <h3 class="text-[13px] font-semibold text-apagado">Para tu próxima matrícula</h3>
+            @endif
             <ul class="flex flex-col rounded-interna border border-borde-interno px-4" aria-label="Requisitos para matricularte">
                 @foreach ($requisitos as $requisito)
                     <li wire:key="requisito-{{ $loop->index }}" class="flex gap-3.5 border-b border-separador py-3.5 last:border-b-0">
@@ -65,7 +73,7 @@
         </div>
 
         <div class="flex flex-col gap-3 self-start">
-            <h3 class="text-[13px] font-semibold text-apagado">Más información</h3>
+            <h3 class="text-[13px] font-semibold text-apagado">{{ $soloLaProxima ? 'Próxima matrícula' : 'Más información' }}</h3>
             <dl class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
                 @foreach ($resumen as [$etiqueta, $valor, $icono, $color])
                     <div class="flex items-center gap-3 rounded-interna border border-borde-interno px-3.5 py-3">

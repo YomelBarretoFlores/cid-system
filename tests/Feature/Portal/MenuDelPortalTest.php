@@ -46,7 +46,8 @@ it('keeps the account menu and the collapse control at the foot of the sidebar, 
     $this->actingAs($user)->get(route('estudiante.inicio'))
         ->assertOk()
         ->assertSee('antialiased tema-portal"', false)
-        ->assertSeeInOrder(['Web del CILN', 'id="menu-de-cuenta"', 'Mi perfil', 'Preferencias', 'Cerrar sesión', 'Contraer el menú', 'Ctrl B'], false);
+        ->assertSeeInOrder(['Web del CILN', 'id="menu-de-cuenta"', 'Cerrar sesión', 'Contraer el menú', 'Ctrl B'], false)
+        ->assertDontSee('Mi perfil');
 });
 
 it('heads every process page with the SGA trail: Alumno, the student and the page', function (): void {

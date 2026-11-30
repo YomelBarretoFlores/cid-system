@@ -7,7 +7,9 @@ namespace App\Modules\Matricula\Livewire;
 use App\Modules\Academico\Data\FichaDeGrupo;
 use App\Modules\Matricula\Actions\EvaluarRequisitosDeMatricula;
 use App\Modules\Matricula\Actions\MatricularEstudiante;
+use App\Modules\Matricula\Actions\ResumirAvanceDelEstudiante;
 use App\Modules\Matricula\Data\RequisitoDeMatricula;
+use App\Modules\Matricula\Enums\PasoDelEstudiante;
 use App\Modules\Matricula\Support\OpcionesDeMatricula;
 use App\Modules\Pagos\Data\PagoValidado;
 use App\Modules\Personas\Contracts\FichaDelUsuario;
@@ -59,9 +61,11 @@ final class Matricularse extends Component
     public function render(): View
     {
         $requisitos = app(EvaluarRequisitosDeMatricula::class)($this->personaId());
+        $avance = app(ResumirAvanceDelEstudiante::class)($this->personaId());
 
         return view('matricula::livewire.matricularse', [
             'requisitos' => $requisitos,
+            'grupoActual' => $avance->paso === PasoDelEstudiante::Matriculado ? $avance->grupoActual : null,
             'cumple' => collect($requisitos)->mapWithKeys(fn (RequisitoDeMatricula $requisito): array => [$requisito->tipo->value => $requisito->cumplido])->all(),
             'ofertaPorIdioma' => $this->oferta()->groupBy('idioma'),
             'opcionesDePago' => $this->pagosDisponibles()->mapWithKeys(fn (PagoValidado $pago): array => [

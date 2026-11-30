@@ -25,7 +25,7 @@
                             @foreach ([['Documento', $ficha->documento, 'heroicon-o-identification'], ['Correo', $ficha->correo, 'heroicon-o-envelope'], ['Celular', $ficha->celular, 'heroicon-o-device-phone-mobile'], ['Dirección', $ficha->direccion, 'heroicon-o-map-pin'], ['Fecha de nacimiento', $ficha->fechaNacimiento, 'heroicon-o-cake']] as [$etiqueta, $valor, $icono])
                                 <div class="flex items-start gap-2.5">
                                     <dt class="shrink-0 pt-px text-apagado"><x-dynamic-component :component="$icono" aria-hidden="true" class="size-[18px]" /><span class="sr-only">{{ $etiqueta }}</span></dt>
-                                    <dd class="min-w-0 break-words">{{ $valor ?? 'Sin registrar' }}</dd>
+                                    <dd @class(['min-w-0', 'truncate' => $etiqueta === 'Correo', 'break-words' => $etiqueta !== 'Correo']) @if ($etiqueta === 'Correo') title="{{ $valor }}" @endif>{{ $valor ?? 'Sin registrar' }}</dd>
                                 </div>
                             @endforeach
                         </dl>

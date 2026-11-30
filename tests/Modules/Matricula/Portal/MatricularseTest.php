@@ -171,3 +171,15 @@ it('hides the payment and the group choice while the enrollment period is closed
         ->assertDontSee('ING-I-A')
         ->assertDontSee('Matricularme');
 });
+
+it('tells a student with an active enrollment that they are enrolled once the enrollment closed, and lists the requirements for the next one', function (): void {
+    Matricula::factory()->activa()->create(['persona_id' => $this->persona->id, 'grupo_id' => $this->grupo->id, 'pago_id' => $this->pago->id]);
+    $this->periodo->update(['matricula_inicio' => now()->subDays(20)->toDateString(), 'matricula_fin' => now()->subDays(10)->toDateString()]);
+
+    $this->actingAs($this->user)
+        ->get(route('estudiante.matricula'))
+        ->assertOk()
+        ->assertSeeInOrder(['Ya estás matriculado este periodo', 'Inglés · Ciclo 1', 'ING-I-A', 'Mis matrículas', 'Para tu próxima matrícula', 'Periodo de matrícula abierto'])
+        ->assertSee(route('estudiante.matriculas'))
+        ->assertDontSee('No puedes matricularte este periodo');
+});

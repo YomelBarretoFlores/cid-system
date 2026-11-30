@@ -97,8 +97,6 @@
                         </button>
                         <div id="menu-de-cuenta" role="menu" x-show="cuenta" x-cloak x-transition.opacity.duration.100ms
                             class="absolute bottom-full left-0 z-40 mb-2 flex w-full min-w-[230px] flex-col gap-0.5 rounded-interna bg-tarjeta p-1.5 text-[14px] shadow-dropdown lg:in-data-colapsado:bottom-0 lg:in-data-colapsado:left-full lg:in-data-colapsado:mb-0 lg:in-data-colapsado:ml-2">
-                            <a href="{{ route('estudiante.inicio') }}" wire:navigate role="menuitem" class="flex items-center gap-2.5 rounded-control px-2.5 py-2 hover:bg-hover-suave"><x-heroicon-o-user-circle aria-hidden="true" class="size-[18px] text-apagado" />Mi perfil</a>
-                            <a href="{{ route('estudiante.preferencias') }}" wire:navigate role="menuitem" class="flex items-center gap-2.5 rounded-control px-2.5 py-2 hover:bg-hover-suave"><x-heroicon-o-cog-6-tooth aria-hidden="true" class="size-[18px] text-apagado" />Preferencias</a>
                             @if ($esDocente)
                                 <a href="{{ route('filament.docente.pages.mis-grupos') }}" role="menuitem" class="flex items-center gap-2.5 rounded-control px-2.5 py-2 hover:bg-hover-suave"><x-heroicon-o-user-group aria-hidden="true" class="size-[18px] text-apagado" />Portal docente</a>
                             @endif
