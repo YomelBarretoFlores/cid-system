@@ -19,6 +19,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Js;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Pest\Expectation;
@@ -574,4 +575,90 @@ it('confirms leaving with unsaved changes in an in-app modal, never a native dia
         ->assertOk()
         ->assertSeeInOrder(['Tienes cambios sin guardar', 'Si sales ahora, se perderán los cambios que no guardaste.', 'Seguir editando', 'Salir sin guardar'])
         ->assertDontSee('window.confirm', false);
+});
+
+function encabezadosDe(Testable $pagina): array
+{
+    preg_match_all('/<th[^>]*>(.*?)<\/th>/s', $pagina->html(), $celdas);
+
+    return array_map(fn (string $celda): string => trim(strip_tags($celda)), $celdas[1]);
+}
+
+it('flags a class never saved and clears the flag after the first save', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSet('sinGuardar', true)
+        ->assertSeeHtml(Js::from('Asistencia aún no guardada')->toHtml());
+
+    $pagina->call('guardar')->assertSet('sinGuardar', false);
+    $pagina->set("estados.{$this->ana->id}", 'falta')->assertSet('sinGuardar', false);
+});
+
+it('does not flag a closed class or a class with nothing to save', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-03-12 20:01', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSet('sinGuardar', false)
+        ->call('seleccionar', '2027-03-15|18:00')
+        ->assertSet('sinGuardar', false);
+});
+
+it('does not flag a future class, which cannot even be opened', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->call('seleccionar', '2027-03-15|18:00')
+        ->assertSet('clase', '2027-03-10|18:00')
+        ->assertSet('sinGuardar', true);
+
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 12:00', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSet('clase', '2027-03-08|18:00')
+        ->call('seleccionar', '2027-03-10|18:00')
+        ->assertSet('clase', '2027-03-08|18:00');
+});
+
+it('shows one editable Registro posterior column for a class with no start call', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->call('seleccionar', '2027-03-08|18:00');
+
+    expect(encabezadosDe($pagina))->toBe(['N.º', 'Apellidos y nombres', 'Registro posterior'])
+        ->and(substr_count($pagina->html(), 'data-marca='))->toBe(2);
+});
+
+it('shows Inicio read-only and an editable Registro posterior when it completes a class with only the start call', function (): void {
+    Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->set('tema', 'Saludos')->call('guardar');
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 20:31', 'America/Lima'));
+
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+
+    expect(encabezadosDe($pagina))->toBe(['N.º', 'Apellidos y nombres', 'Inicio', 'Registro posterior'])
+        ->and(filaDe($pagina->html(), 'Quispe Rojas, Ana'))->toMatch('/<td class="centro"><span[^>]*aria-hidden="true">P<\/span><span class="sr-only">Presente<\/span><\/td><td class="centro"><button/');
+});
+
+it('keeps the registro posterior headers when the saved class is viewed later', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+    $pagina->call('seleccionar', '2027-03-08|18:00')->set('tema', 'El alfabeto')->call('guardar');
+
+    expect(encabezadosDe($pagina))->toBe(['N.º', 'Apellidos y nombres', 'Registro posterior'])
+        ->and(substr_count($pagina->html(), 'data-marca='))->toBe(2);
+
+    $this->travelTo(CarbonImmutable::parse('2027-03-12 20:01', 'America/Lima'));
+
+    $cerrada = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->call('seleccionar', '2027-03-08|18:00');
+
+    expect(encabezadosDe($cerrada))->toBe(['N.º', 'Apellidos y nombres', 'Registro posterior'])
+        ->and($cerrada->html())->not->toContain('data-marca=');
+});
+
+it('keeps Inicio and Cierre for the normal start and closing calls', function (): void {
+    expect(encabezadosDe(Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])))->toBe(['N.º', 'Apellidos y nombres', 'Inicio', 'Cierre']);
+
+    Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->call('guardar');
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 19:50', 'America/Lima'));
+
+    expect(encabezadosDe(Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])))->toBe(['N.º', 'Apellidos y nombres', 'Inicio', 'Cierre']);
 });

@@ -81,6 +81,13 @@ final class AsistenciaDelGrupo extends Page
     #[Locked]
     public bool $conInicio = false;
 
+    #[Locked]
+    public bool $registroPosterior = false;
+
+    // An editable class with no saved row yet: the page warns before leaving even with no edits.
+    #[Locked]
+    public bool $sinGuardar = false;
+
     /** @var array<int, array{inicio: ?string, cierre: ?string}> */
     #[Locked]
     public array $guardadas = [];
@@ -151,7 +158,7 @@ final class AsistenciaDelGrupo extends Page
                 ])
                 ->schema([
                     View::make('docencia::filament.docente.marcas-de-asistencia')
-                        ->viewData(fn (): array => ['estudiantes' => $this->estudiantesDelLlamado(), 'estados' => $this->estados, 'guardadas' => $this->guardadas, 'columna' => MarcasDeLaClase::columnaEditable($this->llamado, $this->conInicio)]),
+                        ->viewData(fn (): array => ['estudiantes' => $this->estudiantesDelLlamado(), 'estados' => $this->estados, 'guardadas' => $this->guardadas, 'columna' => MarcasDeLaClase::columnaEditable($this->llamado, $this->conInicio), 'columnas' => MarcasDeLaClase::columnas($this->llamado, $this->conInicio, $this->registroPosterior)]),
                 ])
                 ->visible(fn (): bool => $this->estudiantesDelLlamado() !== []),
         ]);
@@ -362,11 +369,13 @@ final class AsistenciaDelGrupo extends Page
         $this->tema = $clase?->tema;
         $this->claseRegistrada = $clase !== null;
         $this->conInicio = $clase?->llamado_inicio_en !== null;
+        $this->registroPosterior = $clase?->registro_posterior === true;
 
         $this->estados = collect($this->estudiantes())
             ->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $this->estadoGuardado($this->guardadas[$estudiante->matriculaId] ?? null)])
             ->all();
         $this->estadosBase = $this->estados;
+        $this->sinGuardar = $clase === null && $this->estados !== [] && $this->llamado !== Llamado::Cerrado;
     }
 
     /**

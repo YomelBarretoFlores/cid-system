@@ -1,10 +1,12 @@
-@props(['actual', 'base', 'numerico' => false])
+@props(['actual', 'base', 'numerico' => false, 'sinGuardar' => null, 'aviso' => ''])
 {{-- Compares two Livewire properties on the client, so marking a change never waits for the server. --}}
 <div {{ $attributes }}
     x-data="{
         actual: @js($actual),
         base: @js($base),
         numerico: @js($numerico),
+        sinGuardar: @js($sinGuardar),
+        aviso: @js($aviso),
         normalizar(valor) {
             const texto = String(valor ?? '').trim().replace(',', '.');
             const numero = Number(texto);
@@ -19,11 +21,20 @@
         rutas(nodo, ruta = []) {
             return typeof nodo === 'object' && nodo !== null ? Object.entries(nodo).flatMap(([clave, valor]) => this.rutas(valor, [...ruta, clave])) : [ruta];
         },
-        get pendientes() {
+        get cambios() {
             return this.rutas(this.$wire[this.actual]).filter((ruta) => this.cambiada(...ruta)).length;
         },
+        get nuncaGuardado() {
+            return this.sinGuardar !== null && this.$wire[this.sinGuardar] === true;
+        },
+        get pendientes() {
+            return this.cambios + (this.nuncaGuardado ? 1 : 0);
+        },
         get texto() {
-            return this.pendientes === 0 ? '' : this.pendientes === 1 ? '1 cambio sin guardar' : this.pendientes + ' cambios sin guardar';
+            if (this.cambios === 0) {
+                return this.nuncaGuardado ? this.aviso : '';
+            }
+            return this.cambios === 1 ? '1 cambio sin guardar' : this.cambios + ' cambios sin guardar';
         },
         destino: null,
         libre: false,

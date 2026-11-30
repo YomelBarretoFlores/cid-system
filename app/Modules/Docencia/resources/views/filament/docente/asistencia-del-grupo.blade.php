@@ -10,7 +10,7 @@
     @if (! $hayClases)
         <x-filament::empty-state heading="Este grupo todavía no tiene clases para registrar." description="Solo se registran clases del horario cuyo llamado de inicio ya abrió." icon="heroicon-o-calendar-days" />
     @else
-        <x-ciln.cambios-sin-guardar actual="estados" base="estadosBase" class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <x-ciln.cambios-sin-guardar actual="estados" base="estadosBase" sin-guardar="sinGuardar" aviso="Asistencia aún no guardada" class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
             <nav aria-label="Clases del grupo">
                 <ul x-on:click.capture="const boton = $event.target.closest('[data-clase]'); if (boton && pendientes > 0) { $event.stopPropagation(); pedir(() => $wire.seleccionar(boton.dataset.clase)); }" class="flex gap-2 overflow-x-auto pb-1 lg:max-h-[70vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible"
                     x-data x-init="$nextTick(() => $el.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))">

@@ -190,6 +190,8 @@ Si el grupo aún no tiene clases cuyo llamado de inicio haya abierto, la pestañ
 2. En la lista de clases, a la izquierda, verifique que esté activa la clase de hoy. La lista muestra todas las clases del periodo en orden de fecha, con su horario y su estado; el sistema elige y muestra la clase que corresponde según el día y la hora (la clase con un llamado abierto o, si no hay, la última que ya empezó). Las clases futuras aparecen en gris con «Aún no empieza» y no se pueden registrar. En un teléfono celular la lista se muestra en una fila horizontal sobre la sección **Estudiantes**.
 
    La tabla **Estudiantes** muestra el número, los apellidos y nombres y dos columnas, **Inicio** y **Cierre**, con la letra **P** (presente) o **A** (ausente). Solo se puede cambiar la columna del llamado abierto, tocando la letra; la otra muestra lo guardado, o «—» si ese llamado no se tomó.
+
+   Mientras no se guarda la asistencia de una clase que aún no tiene registro, junto al botón de guardar aparece «Asistencia aún no guardada»; si sale de la pantalla o cambia de clase sin guardar, el sistema pide confirmación («Tienes cambios sin guardar»). Después del primer guardado, solo cuentan los cambios que usted haga sobre lo guardado.
 3. En la sección **Estudiantes**, cada estudiante tiene un botón **P** (presente, verde) o **A** (ausente, rojo). Todos aparecen como **P**; presione el botón de quienes faltaron para cambiarlo a **A**, y vuelva a presionarlo para corregirlo. El botón **Todos presentes**, disponible solo en el llamado de inicio, vuelve a marcar a todos como presentes.
 4. Opcionalmente, escriba el tema en **Tema dictado en la sesión** (será obligatorio al tomar el llamado de cierre).
 5. Presione **Guardar llamado de inicio**.
@@ -270,6 +272,8 @@ Mientras el plazo del registro posterior siga vigente, la clase aún puede regis
 3. Escriba el tema en **Tema dictado en la sesión** (obligatorio).
 4. Marque **P** o **A** para cada estudiante.
 5. Presione **Guardar registro posterior**.
+
+En el registro posterior, la tabla **Estudiantes** muestra una sola columna de llamado. Si la clase no tuvo ningún llamado, la columna se titula **Registro posterior** y es la única editable. Si la clase solo tenía el llamado de inicio, la tabla muestra **Inicio** (solo lectura) y **Registro posterior** (editable) en lugar de **Cierre**. Una clase con registro posterior guardado conserva estos mismos títulos al consultarla después. Las clases con llamados normales mantienen las columnas **Inicio** y **Cierre**.
 
 **Resultado esperado:** la clase queda registrada con el estado **registro posterior**. Si se detecta un error, puede corregirse guardando de nuevo hasta que venza el plazo. Este registro no requiere confirmación del delegado ni del alterno.
 

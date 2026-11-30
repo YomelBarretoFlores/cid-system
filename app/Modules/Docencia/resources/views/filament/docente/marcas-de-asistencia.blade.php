@@ -8,8 +8,9 @@
             <tr>
                 <th scope="col" class="w-12 centro">N.º</th>
                 <th scope="col">Apellidos y nombres</th>
-                <th scope="col" class="w-24 centro">Inicio</th>
-                <th scope="col" class="w-24 centro">Cierre</th>
+                @foreach ($columnas as $titulo)
+                    <th scope="col" class="w-32 centro">{{ $titulo }}</th>
+                @endforeach
             </tr>
         </thead>
         <tbody>
@@ -18,7 +19,7 @@
                 <tr>
                     <td class="centro">{{ $loop->iteration }}</td>
                     <td>{{ $estudiante->nombreCompleto }}</td>
-                    @foreach (['inicio', 'cierre'] as $llamado)
+                    @foreach (array_keys($columnas) as $llamado)
                         <td class="centro">
                             @if ($columna === $llamado)
                                 <button type="button" wire:click="alternar({{ $estudiante->matriculaId }})" data-marca="{{ $estudiante->matriculaId }}" aria-pressed="{{ $presente ? 'true' : 'false' }}" aria-label="{{ $estudiante->nombreCompleto }}: presente" title="{{ $presente ? 'Presente' : 'Ausente' }}"

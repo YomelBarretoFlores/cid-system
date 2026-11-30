@@ -23,6 +23,20 @@ final class MarcasDeLaClase
     }
 
     /**
+     * Titles of the call columns by storage key; a registro posterior is one call, not a start and a closing.
+     *
+     * @return array<string, string>
+     */
+    public static function columnas(Llamado $llamado, bool $conInicio, bool $registroPosterior): array
+    {
+        if (! $registroPosterior && $llamado !== Llamado::Posterior) {
+            return ['inicio' => 'Inicio', 'cierre' => 'Cierre'];
+        }
+
+        return $conInicio ? ['inicio' => 'Inicio', 'cierre' => 'Registro posterior'] : ['inicio' => 'Registro posterior'];
+    }
+
+    /**
      * @return array<int, array{inicio: ?string, cierre: ?string}> by enrollment id
      */
     public static function guardadas(?ClaseDictada $clase): array
