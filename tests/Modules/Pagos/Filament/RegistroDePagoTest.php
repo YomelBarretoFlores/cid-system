@@ -166,3 +166,30 @@ it('asks the cashier for the level when the concept has level fees and stores th
 
     expect(Pago::query()->sole()->tarifa_id)->toBe($intermedio->id);
 });
+
+it('suggests the fee in force for the payer as soon as the concept and level are chosen', function (): void {
+    $this->tarifa->update(['vigente_hasta' => '2020-01-01']);
+    Tarifa::factory()->for($this->concepto)->create(['tipo_vinculo' => 'publico_general', 'nivel' => 'intermedio', 'monto' => '60.00', 'vigente_desde' => '2020-01-02']);
+    $general = Concepto::factory()->create(['nombre' => 'Constancia']);
+    Tarifa::factory()->for($general)->create(['tipo_vinculo' => 'publico_general', 'monto' => '20.00', 'vigente_desde' => '2020-01-01']);
+    $this->actingAs($this->cajero);
+
+    Livewire::test(CreatePago::class)
+        ->fillForm(['persona_id' => $this->persona->id, 'concepto_id' => $general->id])
+        ->assertSchemaStateSet(['monto' => '20.00'])
+        ->fillForm(['concepto_id' => $this->concepto->id])
+        ->assertSchemaStateSet(['monto' => null])
+        ->fillForm(['nivel' => 'intermedio'])
+        ->assertSchemaStateSet(['monto' => '60.00']);
+});
+
+it('keeps an amount the cashier typed when the payment date changes', function (): void {
+    $this->tarifa->update(['monto' => '25.00']);
+    $this->actingAs($this->cajero);
+
+    Livewire::test(CreatePago::class)
+        ->fillForm(['persona_id' => $this->persona->id, 'concepto_id' => $this->concepto->id])
+        ->assertSchemaStateSet(['monto' => '25.00'])
+        ->fillForm(['monto' => '20.00', 'fecha_pago' => now('America/Lima')->subDay()->toDateString()])
+        ->assertSchemaStateSet(['monto' => '20.00']);
+});

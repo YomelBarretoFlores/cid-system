@@ -7,6 +7,7 @@ namespace App\Modules\Pagos\Filament\Resources\Pagos\Schemas;
 use App\Modules\Pagos\Enums\PermisoPago;
 use App\Modules\Pagos\Filament\Schemas\CampoDeMonto;
 use App\Modules\Pagos\Filament\Schemas\CamposDePago;
+use App\Modules\Pagos\Filament\Schemas\SugerenciaDeMonto;
 use App\Modules\Personas\Contracts\BusquedaDePersonas;
 use App\Modules\Personas\Contracts\EtiquetasDePersonas;
 use Filament\Forms\Components\Checkbox;
@@ -27,14 +28,15 @@ final class PagoForm
                     ->getSearchResultsUsing(fn (string $search): array => app(BusquedaDePersonas::class)($search))
                     ->getOptionLabelUsing(fn (int|string $value): ?string => app(EtiquetasDePersonas::class)([(int) $value])[(int) $value] ?? null)
                     ->live()
+                    ->afterStateUpdated(SugerenciaDeMonto::alCambiar('persona_id'))
                     ->required()
                     ->columnSpanFull(),
-                CamposDePago::concepto(),
-                CamposDePago::nivel(),
-                CamposDePago::programa(),
+                CamposDePago::concepto()->afterStateUpdated(SugerenciaDeMonto::alCambiar('concepto_id')),
+                CamposDePago::nivel()->live()->afterStateUpdated(SugerenciaDeMonto::alCambiar('nivel')),
+                CamposDePago::programa()->live()->afterStateUpdated(SugerenciaDeMonto::alCambiar('programa_id')),
                 CamposDePago::medioDePago(),
                 CamposDePago::numeroOperacion(),
-                CamposDePago::fechaPago(),
+                CamposDePago::fechaPago()->afterStateUpdated(SugerenciaDeMonto::alCambiar('fecha_pago')),
                 CampoDeMonto::make(),
                 CamposDePago::recibo()->required(),
                 Checkbox::make('validar_ahora')

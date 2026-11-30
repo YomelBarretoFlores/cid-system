@@ -570,7 +570,7 @@ Finalidad: registrar un pago que la persona presenta en ventanilla.
 1. Ingrese a **Pagos > Pagos** y pulse **Registrar pago**.
 2. En **Persona**, busque por número de documento o por apellidos y nombres.
 3. Elija el **Concepto TUPA/TUSNE**. Si sus tarifas varían por nivel o programa, aparecen **Nivel pagado** (obligatorio) y **Programa** (solo si el pago es la tarifa de un programa, por ejemplo Posgrado).
-4. Elija el **Medio de pago**, escriba el **N.° de recibo u operación**, la **Fecha de pago** (no puede ser posterior a hoy) y el **Monto** que figura en la boleta, con dos decimales como máximo.
+4. Elija el **Medio de pago**, escriba el **N.° de recibo u operación**, la **Fecha de pago** (no puede ser posterior a hoy) y el **Monto** que figura en la boleta, con dos decimales como máximo. Al elegir la persona y el concepto, el sistema propone la tarifa vigente para su vínculo (con el recargo de matrícula extemporánea si corresponde); corríjalo si la boleta dice otra cifra.
 5. Adjunte el **Recibo escaneado (JPG, PNG o PDF)**, del tamaño máximo fijado en **Parámetros del sistema** (5 MB por defecto).
 6. Si su rol tiene el permiso «Validar los pagos que registra en ventanilla» y tiene la boleta original en la mano, marque **Tengo la boleta original y coincide con el número, la fecha y el monto: validar el pago ahora**. Sin esa marca, o sin ese permiso, el pago queda **Pendiente** y lo valida otra persona del CILN.
 7. Pulse **Crear**.
