@@ -209,3 +209,20 @@ it('leaves pending a payment registered with validate now when its operation num
         ->estado->toBe(EstadoPago::Pendiente)
         ->validado_por->toBeNull();
 });
+
+it('leaves pending a payment registered with validate now when the amount differs from the fee', function (): void {
+    $this->tarifa->update(['monto' => '150.00']);
+    $this->cajero->givePermissionTo([PermisoPago::Validar->value, PermisoPago::ValidarPropios->value]);
+    $this->actingAs($this->cajero);
+
+    Livewire::test(CreatePago::class)
+        ->fillForm(datosDelRegistro(['monto' => '120.00', 'validar_ahora' => true]))
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified('El pago quedó pendiente');
+
+    expect(Pago::query()->sole())
+        ->estado->toBe(EstadoPago::Pendiente)
+        ->validado_por->toBeNull()
+        ->boleta_original_verificada_por->toBeNull();
+});

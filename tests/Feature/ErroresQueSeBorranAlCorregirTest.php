@@ -7,6 +7,7 @@ use App\Modules\Pagos\Filament\Resources\Pagos\Pages\CreatePago;
 use App\Modules\Pagos\Filament\Resources\Pagos\PagoResource;
 use App\Modules\Pagos\Models\Concepto;
 use App\Shared\Auth\Models\User;
+use Livewire\Component;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -37,4 +38,34 @@ it('shows the error again when the form is sent with the field still wrong', fun
 
 it('loads the script that hides a corrected field error in the browser on the panel pages', function (): void {
     $this->get(PagoResource::getUrl('create'))->assertOk()->assertSee('data-borrar-error-al-corregir', escape: false);
+});
+
+it('keeps the message a component adds when it checks the field on that same change', function (): void {
+    Livewire::test(new class extends Component
+    {
+        public string $codigo = '';
+
+        public function guardar(): void
+        {
+            $this->addError('codigo', 'Escribe el código.');
+        }
+
+        public function updatedCodigo(): void
+        {
+            if (strlen($this->codigo) < 3) {
+                $this->addError('codigo', 'El código tiene al menos 3 caracteres.');
+            }
+        }
+
+        public function render(): string
+        {
+            return '<div></div>';
+        }
+    })
+        ->call('guardar')
+        ->set('codigo', 'ab')
+        ->assertHasErrors(['codigo' => 'El código tiene al menos 3 caracteres.'])
+        ->assertHasNoErrors(['codigo' => 'Escribe el código.'])
+        ->set('codigo', 'abcd')
+        ->assertHasNoErrors(['codigo']);
 });
