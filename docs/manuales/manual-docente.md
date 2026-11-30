@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Docente
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.5
+version: 1.8
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -20,6 +20,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.5 | 27/11/2026 | La pre-acta muestra las columnas que define el sistema de evaluación; en un grupo acelerado, cada ciclo puede tener su propia nota | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.6 | 27/11/2026 | La pre-acta en PDF sigue el formato del registro de evaluación, con la leyenda y los recuadros de firma | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.7 | 30/11/2026 | Nueva opción **Mi horario** con la semana de clases de los grupos a cargo | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.8 | 30/11/2026 | Asistencia: el llamado de cierre incluye a todos los estudiantes y su resultado prevalece; llamado de cierre sin llamado de inicio; registro posterior con plazo de 48 horas, que completa una clase con solo llamado de inicio; clases «No dictada»; alterno del delegado; nueva pantalla con la lista de clases a la izquierda y botones P y A | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -129,7 +130,7 @@ Cada tarjeta muestra:
 - El periodo académico con sus fechas de inicio y fin, y el horario (días y horas). Si el grupo aún no tiene horario, se lee "Horario por confirmar".
 - La próxima clase: **Hoy**, **Próxima clase** o **Empieza**, con la hora y el aula; si ya no quedan clases, "Sin clases pendientes en el periodo".
 - Los tres pasos del grupo, cada uno con su avance:
-  - **Asistencia:** clases registradas frente a clases programadas (por ejemplo, "8 de 13 clases · hoy").
+  - **Asistencia:** clases registradas frente a clases programadas (por ejemplo, "8 de 13 clases · hoy"); si hay clases no dictadas, se agrega "· N no dictadas".
   - **Notas:** notas registradas frente a notas esperadas (por ejemplo, "16 de 66 notas"). Si el grupo no tiene estudiantes o sistema de evaluación, se lee "Sin estudiantes o sin esquema".
   - **Acta final:** las fechas para validar el acta (por ejemplo, "Del 25 nov al 5 dic"), "Sin fechas de actas" si el periodo aún no las tiene, o el estado del acta (**Cerrada** o **En rectificación**).
 - Un botón con la siguiente acción sugerida: **Tomar asistencia**, **Completar notas**, **Cerrar acta** o **Ver acta final**.
@@ -157,7 +158,7 @@ Los grupos cancelados o finalizados, y los que la coordinación reasigna a otro 
 
 ## 4.1. Llamados de asistencia y sus horarios
 
-Cada clase del horario se controla con dos llamados de asistencia: el **Llamado de inicio**, al empezar la clase, y el **Llamado de cierre**, al terminarla. Cada llamado solo puede tomarse dentro de su ventana de tiempo, calculada con la hora de Lima. Después, el delegado del grupo confirma desde su portal que la clase se dictó.
+Cada clase del horario se controla con dos llamados de asistencia: el **Llamado de inicio**, al empezar la clase, y el **Llamado de cierre**, al terminarla. Ambos incluyen a todos los estudiantes matriculados en la fecha de la clase. Cada llamado solo puede tomarse dentro de su ventana de tiempo, calculada con la hora de Lima. Después, el delegado del grupo (o, en su ausencia, el alterno) confirma desde su portal que la clase se dictó.
 
 *Tabla 3. Ventanas de tiempo de los llamados de asistencia*
 
@@ -165,9 +166,19 @@ Cada clase del horario se controla con dos llamados de asistencia: el **Llamado 
 |---|---|---|
 | Llamado de inicio | 10 minutos antes de la hora de inicio de la clase | A la hora de fin de la clase |
 | Llamado de cierre | 15 minutos antes de la hora de fin de la clase | 30 minutos después de la hora de fin de la clase |
-| Confirmación del delegado | Cuando el docente guarda el llamado de cierre | 120 minutos después de la hora de fin de la clase |
+| Confirmación del delegado o del alterno | Cuando el docente guarda el llamado de cierre | 120 minutos después de la hora de fin de la clase |
+| Registro posterior | Cuando cierra el llamado de cierre | 48 horas después de la hora de fin de la clase |
 
-Por ejemplo, para una clase de 07:00 a 08:30, el llamado de inicio está disponible de 06:50 a 08:30 y el llamado de cierre de 08:15 a 09:00; el delegado puede confirmar la clase desde que el docente guarda el llamado de cierre hasta las 10:30. Estos tiempos son los valores por defecto; el personal del CILN puede cambiarlos en **Parámetros del sistema**.
+Por ejemplo, para una clase de 07:00 a 08:30, el llamado de inicio está disponible de 06:50 a 08:30 y el llamado de cierre de 08:15 a 09:00; el delegado puede confirmar la clase desde que el docente guarda el llamado de cierre hasta las 10:30, y el registro posterior queda disponible hasta dos días después, a las 08:30. Estos tiempos son los valores por defecto; el personal del CILN puede cambiarlos en **Parámetros del sistema**.
+
+Qué asistencia vale en cada clase:
+
+| Llamados tomados | Asistencia que vale |
+|---|---|
+| Inicio y cierre | La del llamado de cierre. Un estudiante ausente al inicio y presente al cierre (llegó tarde) queda **Presente**; uno presente al inicio y ausente al cierre (se retiró antes) queda con **falta**. |
+| Solo inicio | La del llamado de inicio. |
+| Solo cierre | La del llamado de cierre. |
+| Registro posterior | La de su único llamado. |
 
 Si el grupo aún no tiene clases cuyo llamado de inicio haya abierto, la pestaña muestra "Este grupo todavía no tiene clases para registrar."; si no tiene estudiantes matriculados, "El grupo no tiene estudiantes matriculados.". En cada clase solo aparecen los estudiantes matriculados en la fecha de esa clase.
 
@@ -176,81 +187,122 @@ Si el grupo aún no tiene clases cuyo llamado de inicio haya abierto, la pestañ
 **Propósito:** registrar qué estudiantes están presentes al comenzar la clase.
 
 1. En **Mis grupos**, presione **Tomar asistencia** en la tarjeta del grupo (o el paso **Asistencia**).
-2. En el campo **Clase**, verifique que esté seleccionada la clase de hoy. Solo aparecen clases del horario cuyo llamado de inicio ya abrió; nunca una clase futura.
-3. En la sección **Estudiantes**, todos los estudiantes aparecen marcados como **Presente**. Marque **Ausente** a quienes faltaron. El botón **Todos presentes**, disponible solo en el llamado de inicio, vuelve a marcar a todos como presentes.
+2. En la lista de clases, a la izquierda, verifique que esté activa la clase de hoy. La lista muestra la fecha y el horario de cada clase, con la más reciente arriba; solo aparecen clases cuyo llamado de inicio ya abrió, nunca una clase futura. En un teléfono celular la lista se muestra en una fila horizontal sobre la sección **Estudiantes**.
+3. En la sección **Estudiantes**, cada estudiante tiene un botón **P** (presente, verde) o **A** (ausente, rojo). Todos aparecen como **P**; presione el botón de quienes faltaron para cambiarlo a **A**, y vuelva a presionarlo para corregirlo. El botón **Todos presentes**, disponible solo en el llamado de inicio, vuelve a marcar a todos como presentes.
 4. Opcionalmente, escriba el tema en **Tema dictado en la sesión** (será obligatorio al tomar el llamado de cierre).
 5. Presione **Guardar llamado de inicio**.
 
 **Resultado esperado:** el sistema muestra un mensaje de confirmación, por ejemplo "Llamado de inicio del miércoles 18/11/2026 de 07:00 a 08:30 guardado.". El indicador de pasos sigue mostrando el llamado de inicio **En curso** y el llamado de cierre **Pendiente**: mientras dure la ventana, puede corregir el llamado de inicio guardando de nuevo ("Llamado de inicio: abierto hasta las … Guardar de nuevo corrige este llamado."). Cuando se abre la ventana del llamado de cierre, el llamado de inicio pasa a **Tomado**.
 
-La Figura 6 muestra la pantalla de asistencia del grupo. Fue capturada por la tarde, cuando la clase de 07:00 a 08:30 ya había terminado y sus dos llamados figuraban como **Cerrado**; por eso la sección **Estudiantes** indica "Los llamados de esta clase ya cerraron." y no aparece el botón para guardar. Durante el llamado de inicio se ven el botón **Todos presentes** y el botón para guardar; durante el llamado de cierre y el registro posterior, solo el botón para guardar.
+La Figura 6 muestra la pantalla de asistencia del grupo. Fue capturada por la tarde, cuando la clase de 07:00 a 08:30 ya había terminado y sus dos llamados figuraban como **Cerrado**; por eso la sección **Estudiantes** indica "Los llamados de esta clase ya cerraron." y no aparece el botón para guardar. En una clase cerrada, cada estudiante se muestra como **Presente** o **Ausente**, sin botones. La captura corresponde a la versión anterior de la pantalla, que elegía la clase en un campo desplegable; la versión actual la elige en la lista de la izquierda y marca la asistencia con los botones **P** y **A**.
 
 ![Figura 6. Pestaña Asistencia de un grupo, con la clase, el tema dictado, los llamados y la lista de estudiantes](figuras/06-asistencia.png)
 
 ## 4.3. Tomar el llamado de cierre y registrar el tema dictado
 
-**Propósito:** confirmar la permanencia de los estudiantes al final de la clase y dejar constancia del tema dictado.
+**Propósito:** registrar la asistencia al final de la clase, corregir la de quien llegó tarde o se retiró antes, y dejar constancia del tema dictado.
 
-1. Desde 15 minutos antes de terminar la clase, vuelva a abrir la pestaña **Asistencia** del grupo y verifique la clase en el campo **Clase**. La sección **Estudiantes** indica "Llamado de cierre: solo los estudiantes presentes al inicio. Abierto hasta las …".
+1. Desde 15 minutos antes de terminar la clase, vuelva a abrir la pestaña **Asistencia** del grupo y verifique la clase activa en la lista. La sección **Estudiantes** indica "Llamado de cierre: todos los estudiantes; quien llegó tarde queda presente. Abierto hasta las …".
 2. Escriba el tema desarrollado en **Tema dictado en la sesión** (hasta 1000 caracteres). En este llamado el tema es obligatorio; si falta, el sistema muestra "Escribe el tema que dictaste en esta clase.".
-3. Marque **Presente** o **Ausente** para cada estudiante de la lista. Un estudiante marcado **Ausente** en el llamado de cierre cuenta como falta en esa clase.
+3. Revise la lista completa de estudiantes: quien estaba ausente al inicio y llegó tarde aparece como **A**; presione su botón para dejarlo como **P**. Quien se retiró antes de terminar debe quedar como **A**. Un estudiante marcado **A** en el llamado de cierre cuenta como falta en esa clase.
 4. Presione **Guardar llamado de cierre**.
 
-**Resultado esperado:** el sistema confirma que el llamado de cierre fue guardado y la clase queda **por confirmar**: desde ese momento el delegado puede confirmarla (sección 4.7). Una vez guardado el llamado de cierre, el llamado de inicio ya no puede modificarse. El llamado de cierre puede corregirse guardando de nuevo mientras su ventana siga abierta y el delegado aún no haya revisado la clase. Vencida la ventana (30 minutos después del fin de la clase), o cuando el delegado confirma u observa la clase, los llamados se muestran como **Cerrado** y ya no pueden modificarse.
+**Resultado esperado:** el sistema confirma que el llamado de cierre fue guardado y la clase queda **por confirmar**: desde ese momento el delegado, o el alterno si corresponde, puede confirmarla (sección 4.7). Para cada estudiante vale lo marcado en el llamado de cierre. Una vez guardado el llamado de cierre, el llamado de inicio ya no puede modificarse. El llamado de cierre puede corregirse guardando de nuevo mientras su ventana siga abierta y el delegado aún no haya revisado la clase. Vencida la ventana (30 minutos después del fin de la clase), o cuando el delegado confirma u observa la clase, los llamados se muestran como **Cerrado** y ya no pueden modificarse.
+
+### Tomar solo el llamado de cierre
+
+Si no tomó el llamado de inicio pero la ventana del llamado de cierre sigue abierta, puede tomar solo el llamado de cierre, con todos los estudiantes. El procedimiento es el de esta sección. La clase queda marcada **· sin llamado de inicio** en la lista y con **Solo cierre** en el control de la coordinación, y el delegado o el alterno la confirma como cualquier otra clase.
 
 ## 4.4. Elegir otra clase y estados de las clases
 
 **Propósito:** consultar o completar la asistencia de una clase anterior.
 
-1. En la pestaña **Asistencia**, abra la lista del campo **Clase**.
-2. Seleccione la clase que desea revisar. Cada clase muestra su fecha, su horario y su estado.
+1. En la pestaña **Asistencia**, ubique en la lista de clases de la izquierda la clase que desea revisar.
+2. Presione la clase. Cada clase muestra su fecha, su horario y su estado; la clase activa aparece resaltada.
 
 **Resultado esperado:** la página muestra la asistencia registrada de la clase elegida y su estado.
 
 ![Figura 7. Lista de clases del grupo con su estado](figuras/08-elegir-clase.png)
 
-*Tabla 4. Estados de una clase en la lista Clase*
+La Figura 7 corresponde a la versión anterior, en la que las clases se elegían en un campo desplegable; los estados son los mismos.
+
+*Tabla 4. Estados de una clase en la lista de clases*
 
 | Estado | Significado |
 |---|---|
 | con llamado de inicio | Se tomó el llamado de inicio y aún no se guarda el llamado de cierre. |
-| sin llamado de cierre | Se tomó el llamado de inicio, pero venció la ventana del llamado de cierre sin registrarlo. El docente ya no puede completarla; comuníquelo a la coordinación académica. |
-| por confirmar | Se tomaron ambos llamados y el delegado aún está dentro de su plazo para confirmar. |
-| sin confirmar | Venció el plazo de confirmación sin respuesta del delegado. |
-| confirmada | El delegado confirmó que la clase se dictó. |
-| observada | El delegado registró una observación sobre la clase. |
+| sin llamado de cierre | Se tomó el llamado de inicio, pero venció la ventana del llamado de cierre sin registrarlo. Puede completarla con un registro posterior dentro de las 48 horas siguientes al fin de la clase (sección 4.5). |
+| por confirmar | Se tomaron ambos llamados y el delegado o el alterno aún están dentro de su plazo para confirmar. |
+| sin confirmar | Venció el plazo de confirmación sin respuesta. |
+| confirmada | El delegado o el alterno confirmó que la clase se dictó. |
+| observada | El delegado o el alterno registró una observación sobre la clase. |
 | registro posterior | La asistencia se registró después de la clase, en un solo llamado. |
 | registrada | Asistencia registrada antes de que el sistema usara los dos llamados. Se corrige con el botón **Guardar asistencia** y el indicador muestra "Registro anterior a los llamados · Registrado". |
+| No dictada | La clase del horario ya pasó, no tiene ningún registro y venció el plazo del registro posterior. |
+
+La lista de clases agrega la marca **· sin llamado de inicio** cuando solo se tomó el llamado de cierre. En la coordinación académica, la columna **Llamados** indica cuáles se tomaron: **Inicio y cierre**, **Solo cierre**, **Solo inicio** o **Registro posterior**.
+
+### Clases no dictadas
+
+Una clase del horario que ya pasó sin ningún registro y cuyo plazo de registro posterior venció aparece como **No dictada**, para el docente y para la coordinación académica. Esta clase:
+
+- no suma horas en el expediente de horas del docente;
+- no cuenta como falta de los estudiantes: su porcentaje de asistencia se calcula sobre las clases dictadas;
+- se informa en el paso **Asistencia** de la tarjeta del grupo en **Mis grupos**, por ejemplo "8 de 13 clases · 1 no dictada".
+
+Mientras el plazo del registro posterior siga vigente, la clase aún puede registrarse (sección 4.5).
 
 ## 4.5. Registro posterior
 
-**Propósito:** registrar la asistencia de una clase del horario en la que no se tomó el llamado de inicio a tiempo. Si se tomó el llamado de inicio pero no el de cierre, la clase queda **sin llamado de cierre** y no admite registro posterior.
+**Propósito:** registrar o completar la asistencia de una clase del horario cuando no se tomaron a tiempo sus llamados. El registro posterior se puede hacer hasta **48 horas después de la hora de fin de la clase** (valor por defecto que el CILN configura en **Parámetros del sistema**). Pasado ese plazo, la clase queda **No dictada** y ya no admite registro; el sistema indica "El plazo para el registro posterior de esta clase venció el … a las …".
 
-1. En el campo **Clase**, seleccione la clase pendiente.
-2. El indicador de pasos muestra un único paso, **Registro posterior**, en curso. La sección **Estudiantes** indica: "Registro posterior: un solo llamado, sin confirmación del delegado. Guardar de nuevo corrige la asistencia."
+*Tabla 4a. Situaciones que resuelve el registro posterior*
+
+| Situación de la clase | Qué se registra | Qué asistencia vale |
+|---|---|---|
+| Sin ningún llamado | Un único llamado con todos los estudiantes. | El del registro posterior. |
+| Con llamado de inicio y sin llamado de cierre | El llamado que falta, con todos los estudiantes, sin delegado. La clase queda marcada como **registro posterior**. | Lo marcado en el registro posterior, que vale sobre el llamado de inicio. |
+
+1. En la lista de clases, seleccione la clase pendiente.
+2. El indicador de pasos muestra **Registro posterior** en curso. La sección **Estudiantes** indica: "Registro posterior: un solo llamado, sin confirmación del delegado." (clase sin llamados) o "Registro posterior: completa la clase sin llamado de cierre, sin confirmación del delegado; lo que marques vale sobre el llamado de inicio." (clase con llamado de inicio), y el plazo: "Plazo hasta el … Guardar de nuevo corrige la asistencia."
 3. Escriba el tema en **Tema dictado en la sesión** (obligatorio).
-4. Marque **Presente** o **Ausente** para cada estudiante.
+4. Marque **P** o **A** para cada estudiante.
 5. Presione **Guardar registro posterior**.
 
-**Resultado esperado:** la clase queda registrada con el estado **registro posterior**. Si se detecta un error, puede corregirse guardando de nuevo. Este registro no requiere confirmación del delegado.
+**Resultado esperado:** la clase queda registrada con el estado **registro posterior**. Si se detecta un error, puede corregirse guardando de nuevo hasta que venza el plazo. Este registro no requiere confirmación del delegado ni del alterno.
+
+Si la ventana del llamado de cierre aún está abierta, el registro posterior no está disponible: el sistema indica "El llamado de cierre de esta clase está abierto hasta las HH:MM; tómalo desde ahí.".
 
 ![Figura 8. Registro posterior de una clase](figuras/15-registro-posterior.png)
 
-## 4.6. Designar al delegado del grupo
+## 4.6. Designar al delegado y al alterno del grupo
 
-**Propósito:** elegir al estudiante que confirmará, desde su portal, que cada clase se dictó.
+**Propósito:** elegir al estudiante que confirmará, desde su portal, que cada clase se dictó, y a un alterno que lo reemplace cuando el delegado no estuvo en el llamado de cierre.
 
 1. En la pestaña **Asistencia** del grupo, presione **Designar delegado** (parte superior derecha).
-2. En la ventana **Designar delegado**, elija al estudiante en el campo **Estudiante**. Solo se listan estudiantes con matrícula activa en el grupo.
-3. Presione **Enviar**. Para salir sin cambios, presione **Cancelar**.
+2. En la ventana **Designar delegado**, elija al estudiante en el campo **Delegado**. Solo se listan estudiantes con matrícula activa en el grupo.
+3. Opcionalmente, elija al estudiante en el campo **Alterno**; si lo deja en **Sin alterno**, el grupo queda sin alterno. El alterno debe ser distinto del delegado.
+4. Presione **Enviar**. Para salir sin cambios, presione **Cancelar**.
 
-**Resultado esperado:** el sistema muestra "Delegado del grupo: …" con el nombre del estudiante, y la página muestra "Delegado: " seguido de su nombre. Si el grupo aún no tiene delegado, la página indica "Este grupo todavía no tiene delegado.". El delegado puede cambiarse en cualquier momento repitiendo estos pasos.
+**Resultado esperado:** el sistema muestra "Delegado del grupo: …" con el nombre del estudiante, seguido de "Alterno: …" si lo hay, y la página muestra "Delegado: " seguido de su nombre y de "Alterno: " o "Sin alterno". Si el grupo aún no tiene delegado, la página indica "Este grupo todavía no tiene delegado.". El delegado y el alterno pueden cambiarse en cualquier momento repitiendo estos pasos. Si designa como delegado al estudiante que era el alterno, el alterno queda sin designar y el sistema lo indica ("El alterno anterior quedó sin designar.").
 
 ![Figura 9. Ventana para designar al delegado del grupo](figuras/07-designar-delegado.png)
 
-## 4.7. Confirmación de la clase por el delegado
+La Figura 9 muestra la ventana sin el campo **Alterno**, que se añadió después de la captura.
 
-Cuando el docente guarda el llamado de cierre, la clase aparece en la opción **Confirmar clases** del portal del delegado. El delegado confirma que la clase se dictó o registra una observación (entre 5 y 500 caracteres), hasta 120 minutos después de la hora de fin de la clase. Solo puede confirmar si figura presente en el llamado de cierre. Según su respuesta, la clase pasa a **confirmada** u **observada**; si no responde dentro del plazo, queda **sin confirmar**. El docente ve el resultado en el estado de cada clase (Tabla 4), y la coordinación académica usa esta información para el control de las clases dictadas.
+## 4.7. Confirmación de la clase por el delegado o el alterno
+
+Cuando el docente guarda el llamado de cierre, la clase aparece en la opción **Confirmar clases** del portal del delegado. El delegado confirma que la clase se dictó o registra una observación (entre 5 y 500 caracteres), hasta 120 minutos después de la hora de fin de la clase. Según su respuesta, la clase pasa a **confirmada** u **observada**; si no responde dentro del plazo, queda **sin confirmar**. El docente ve el resultado en el estado de cada clase (Tabla 4), y la coordinación académica usa esta información para el control de las clases dictadas.
+
+*Tabla 4b. Quién confirma la clase*
+
+| Situación en el llamado de cierre | Quién puede confirmar |
+|---|---|
+| El delegado figura presente | Solo el delegado. Si el alterno lo intenta, el sistema indica "El delegado estuvo presente en el llamado de cierre; él confirma esta clase.". |
+| El delegado no figura presente (o su matrícula ya no está activa) y el alterno figura presente | El alterno. Su portal muestra "El delegado no estuvo en el llamado de cierre; como alterno, puedes confirmarla.". |
+| Ninguno figura presente | Nadie confirma; la clase queda **sin confirmar** al vencer el plazo. |
+
+La coordinación académica ve quién confirmó la clase en la columna **Confirmada por**. Un registro posterior no se confirma.
 
 # 5. REGISTRO DE NOTAS (PRE-ACTA)
 
@@ -422,11 +474,11 @@ Mientras el acta está en rectificación no se emite su PDF; vuelve a estar disp
 | ¿Quién me da el usuario y la contraseña? | La coordinación académica crea la cuenta con su correo personal; usted crea su propia contraseña con el enlace que recibe en ese correo (sección 2.1). Nadie más conoce su contraseña. |
 | Al ingresar aparece "Tu cuenta no está vinculada a un perfil docente del CILN.". | La cuenta no corresponde a su ficha docente (otro documento u otro correo). Comuníquese con la coordinación académica. |
 | No veo un grupo que me asignaron. | Solo aparecen los grupos que la coordinación tiene asignados al docente en ese momento. Si un grupo fue reasignado, deja de mostrarse. Consulte con la coordinación académica. |
-| No puedo guardar el llamado de inicio. | Por defecto, el llamado de inicio se abre 10 minutos antes del inicio de la clase y se cierra a la hora de fin. Si no se tomó a tiempo, use el registro posterior (sección 4.5). |
-| No puedo guardar el llamado de cierre. | Por defecto, el llamado de cierre se abre 15 minutos antes del fin de la clase y se cierra 30 minutos después. Además, requiere escribir el tema dictado y ya no se corrige si el delegado revisó la clase. |
-| Olvidé tomar la asistencia de una clase. | Si no tomó el llamado de inicio, seleccione la clase en el campo **Clase** y use el **Registro posterior** (sección 4.5). Si tomó el llamado de inicio pero no el de cierre, la clase queda **sin llamado de cierre**; comuníquelo a la coordinación académica. |
+| No puedo guardar el llamado de inicio. | Por defecto, el llamado de inicio se abre 10 minutos antes del inicio de la clase y se cierra a la hora de fin. Si no se tomó a tiempo y el llamado de cierre sigue abierto, tome solo el llamado de cierre (sección 4.3); después, use el registro posterior (sección 4.5). |
+| No puedo guardar el llamado de cierre. | Por defecto, el llamado de cierre se abre 15 minutos antes del fin de la clase y se cierra 30 minutos después. Incluye a todos los estudiantes, requiere escribir el tema dictado y ya no se corrige si el delegado revisó la clase. |
+| Olvidé tomar la asistencia de una clase. | Si no tomó el llamado de inicio, seleccione la clase en la lista de clases y use el **Registro posterior** (sección 4.5). Si tomó el llamado de inicio pero no el de cierre, complete la clase con un registro posterior. Ambos se pueden hacer hasta 48 horas después del fin de la clase; pasado ese plazo, la clase queda **No dictada**. |
 | ¿Puedo registrar una clase futura? | No. Solo aparecen las clases del horario cuyo llamado de inicio ya abrió. |
-| ¿Por qué mi delegado no puede confirmar la clase? | La clase aparece para el delegado solo después de guardar el llamado de cierre, y el delegado debe figurar presente en ese llamado. El plazo vence, por defecto, 120 minutos después del fin de la clase. |
+| ¿Por qué mi delegado no puede confirmar la clase? | La clase aparece para el delegado solo después de guardar el llamado de cierre, y el delegado debe figurar presente en ese llamado; si no estuvo, la confirma el alterno (sección 4.7). El plazo vence, por defecto, 120 minutos después del fin de la clase. |
 | ¿Qué pasa si dejo una nota en blanco? | Puede completarla después, mientras la pre-acta esté habilitada. En los promedios del acta, una nota en blanco cuenta como cero. |
 | No aparece el botón **Guardar notas**. | La pre-acta está fuera de las fechas para registrar notas, el acta ya fue validada o el periodo no tiene fechas de actas; el aviso de la pantalla indica el motivo (sección 5.2). |
 | ¿Cuántos decimales admite una nota? | Hasta dos decimales, de 0 a la nota máxima del sistema de evaluación (20 por defecto). |

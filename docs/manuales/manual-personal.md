@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.11
+version: 1.12
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -22,6 +22,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.9 | 27/11/2026 | Pre-acta con el formato del registro de evaluación; reportes estadístico, mensual, administrativo y financiero por idioma, en hoja institucional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.10 | 29/11/2026 | Docentes como locadores de servicio: condición laboral «Locador de servicios» propuesta por defecto y correo institucional opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros; disponibilidad horaria opcional; lista de grupos de la matrícula en ventanilla más clara; permiso para validar en ventanilla los pagos propios | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.12 | 30/11/2026 | Control de clases con la columna «Llamados», la sección «Clases no dictadas» y el alterno como quien confirma; nuevo parámetro «Registro posterior (horas después del fin)»; reporte de asistencia con «Clases no dictadas» | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -154,7 +155,7 @@ Todos los catálogos, parámetros y textos editables están en **Administración
 | Institución | Textos de documentos | Frases de las constancias, de la acreditación y del certificado de nivel (sección 3.8). | Emitir y anular constancias y certificados |
 | Institución | Política de privacidad | Texto de la política de privacidad y frase de consentimiento del registro (sección 3.8). | Gestionar personas |
 | Institución | Contenido de la portada | Todo el contenido de la web pública: foto de portada, títulos y textos de cada sección, botones, secciones visibles, pie de página, contacto y enlaces (sección 3.8). | Configurar tipos de trámite |
-| Institución | Parámetros del sistema | Vigencia y puntaje del examen de clasificación, ventanas de los llamados de asistencia, límites de archivos y aviso de pocas vacantes (sección 3.7). | Gestionar usuarios, roles y permisos |
+| Institución | Parámetros del sistema | Vigencia y puntaje del examen de clasificación, ventanas de los llamados de asistencia, plazo del registro posterior, límites de archivos y aviso de pocas vacantes (sección 3.7). | Gestionar usuarios, roles y permisos |
 | Académico | Sistemas de evaluación | Columnas que ingresa el docente, columnas calculadas, nota del ciclo y nota mínima aprobatoria, por idioma, nivel, programa y régimen. | Gestionar la oferta académica |
 | Académico | Modalidades | Modalidades de los grupos (presencial, virtual, semipresencial u otras) y su descripción en la web pública (sección 3.6). | Gestionar la oferta académica |
 | Personas | Tipos de vínculo | Vínculo de la persona con la UNASAM, que decide su tarifa (sección 3.6). | Gestionar personas |
@@ -323,6 +324,7 @@ Finalidad: ajustar los valores de funcionamiento que antes requerían un cambio 
 | Asistencia docente | Llamado de cierre: abre (minutos antes del fin) | 15 | 0 a 60 |
 | Asistencia docente | Llamado de cierre: cierra (minutos después del fin) | 30 | 0 a 240 |
 | Asistencia docente | Confirmación del delegado (minutos después del fin); no puede vencer antes de que cierre el llamado de cierre | 120 | 30 a 1440 |
+| Asistencia docente | Registro posterior (horas después del fin); debe vencer después de que cierre el llamado de cierre | 48 | 1 a 720 |
 | Archivos | Adjuntos por trámite | 5 | 1 a 10 |
 | Archivos | Tamaño de cada adjunto (MB) | 5 | 1 a 10 |
 | Archivos | Tamaño del recibo de pago (MB) | 5 | 1 a 10 |
@@ -336,6 +338,7 @@ Resultado esperado: se muestra «Parámetros del sistema guardados» y los nuevo
 Tenga en cuenta:
 
 - Las ventanas de los llamados se aplican al consultar: un cambio también modifica cómo se leen las clases ya dictadas (por ejemplo, si un llamado de cierre quedó a tiempo).
+- El plazo del registro posterior se aplica al consultar: pasado ese plazo, una clase del horario sin registro pasa a «No dictada». Debe vencer después de que cierre el llamado de cierre; de lo contrario el sistema indica «El plazo del registro posterior debe vencer después de que cierre el llamado de cierre.».
 - Cada solicitud de clasificación guarda el puntaje máximo vigente al registrarla, así que cambiarlo no altera los resultados ya registrados.
 
 ## 3.8. Textos de documentos, política de privacidad y contenido de la portada
@@ -514,7 +517,9 @@ Resultado esperado: el nuevo costo se aplica desde su vigencia; si el grado ten�
 
 ## 5.5. Control de clases
 
-**Docencia > Control de clases** muestra las clases registradas por los docentes, con los dos llamados de asistencia y la confirmación del delegado del curso. Filtre por **Periodo**, **Docente**, **Grupo** o **Estado** para revisar la **Fecha**, el **Horario**, el **Tema dictado**, los **Presentes al cierre**, el **Estado** de la clase, quién la confirmó (**Confirmada por**) y la **Observación** del delegado. Los estados son: registrada, con llamado de inicio, sin llamado de cierre, por confirmar, sin confirmar, confirmada, observada y registro posterior (su significado se explica en el manual del docente).
+**Docencia > Control de clases** muestra las clases registradas por los docentes, con los dos llamados de asistencia y la confirmación del delegado del curso. Filtre por **Periodo**, **Docente**, **Grupo** o **Estado** para revisar la **Fecha**, el **Horario**, el **Tema dictado**, los **Presentes al cierre**, el **Estado** de la clase, quién la confirmó (**Confirmada por**) y la **Observación** del delegado. La columna **Llamados** indica cuáles se tomaron: **Inicio y cierre**, **Solo cierre**, **Solo inicio** o **Registro posterior**. La columna **Presentes al cierre** cuenta a los estudiantes cuya asistencia final es presente (para cada uno vale el llamado de cierre; si no lo hay, el de inicio). **Confirmada por** muestra al estudiante que confirmó la clase, que puede ser el delegado o el alterno del grupo. Los estados son: registrada, con llamado de inicio, sin llamado de cierre, por confirmar, sin confirmar, confirmada, observada y registro posterior (su significado se explica en el manual del docente).
+
+**Clases no dictadas.** Debajo de la tabla, la sección **Clases no dictadas** lista, con su **Fecha**, **Horario**, **Grupo** y **Docente**, las clases del horario que ya pasaron sin ningún registro y cuyo plazo de registro posterior venció. Sin filtros muestra todos los periodos; al filtrar por **Estado** se oculta. Estas clases no suman horas al docente ni cuentan como falta de los estudiantes.
 
 ![Figura 15. Control de clases](figuras/p15-control-de-clases.png)
 
@@ -524,7 +529,7 @@ Finalidad: obtener las horas dictadas por docente en un mes y su monto referenci
 
 1. Ingrese a **Docencia > Expediente de horas**.
 2. Elija el **Mes** y el **Año**.
-3. Revise, por docente, las horas, el costo por hora, el monto y las clases confirmadas y no confirmadas.
+3. Revise, por docente, las horas, el costo por hora, el monto y las clases confirmadas y no confirmadas. Una clase no dictada no suma horas ni monto.
 4. Pulse **PDF** en la fila de un docente para descargar su expediente, o **Descargar CSV del mes** para el consolidado.
 
 Resultado esperado: se descarga el archivo. El monto es bruto y referencial, sin retenciones de ley; las clases no confirmadas son solo informativas.
@@ -878,7 +883,7 @@ Todos los reportes están en **Administración > Reportes**, cada uno en su pest
 |---|---|---|
 | Matriculados | Estudiantes matriculados del periodo por grupo, con su condición, estado y vínculo. | Ver matrículas |
 | Reporte de recaudación | Pagos validados del rango de fechas, por concepto, idioma y nivel, con el detalle por estudiante (sección 6.6). | Ver reportes de pagos |
-| Asistencia por grupo | Clases programadas, dictadas y confirmadas de cada grupo, y la asistencia de cada estudiante. | Ver reportes de docencia |
+| Asistencia por grupo | Clases programadas, dictadas y confirmadas de cada grupo, y la asistencia de cada estudiante: clases dictadas, presentes, ausentes, porcentaje sobre las clases dictadas y la columna **Clases no dictadas**. | Ver reportes de docencia |
 | Notas por periodo | Estado del acta, aprobados, desaprobados, NSP y promedio de cada grupo. | Gestionar actas |
 | Carga docente | Horas asignadas y dictadas de cada docente en el periodo. | Ver reportes de docencia |
 | Estadístico por idioma | Por idioma y programa, los grupos de cada nivel y ciclo con su docente, inscritos (aún sin nota final), aprobados, desaprobados, NSP y total, con subtotales por nivel. | Gestionar actas |

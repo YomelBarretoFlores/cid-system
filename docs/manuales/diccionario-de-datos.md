@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_05_100200_add_second_cycle_grade_to_cer_notas_finales` |
+| Última migración aplicada | `2026_12_08_100000_add_alterno_to_doc_delegados` |
 
 **Convenciones:**
 
@@ -27,14 +27,14 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 | Personas | 4 | 44 |
 | Matrícula | 5 | 55 |
 | Pagos | 6 | 64 |
-| Docencia | 12 | 101 |
+| Docencia | 12 | 102 |
 | Certificación | 10 | 137 |
 | Trámites | 9 | 102 |
 | Auditoría | 1 | 10 |
-| Parámetros del sistema | 1 | 16 |
+| Parámetros del sistema | 1 | 17 |
 | Seguridad y control de acceso | 9 | 53 |
 | Infraestructura de la aplicación | 7 | 45 |
-| **Total** | **74** | **733** |
+| **Total** | **74** | **735** |
 
 ## 3. Académico (oferta académica)
 
@@ -1070,6 +1070,7 @@ erDiagram
     doc_costos_hora ||--o{ doc_costos_hora : "cerro_costo_id"
     doc_condiciones_laborales ||--o{ doc_costos_hora : "condicion_laboral_id"
     doc_grados_academicos ||--o{ doc_costos_hora : "grado_academico_id"
+    mat_matriculas ||--o{ doc_delegados : "alterno_matricula_id"
     aca_grupos ||--o{ doc_delegados : "grupo_id"
     mat_matriculas ||--o{ doc_delegados : "matricula_id"
     doc_docentes ||--o{ doc_disponibilidades : "docente_id"
@@ -1093,10 +1094,10 @@ Asistencia de cada matrícula en cada clase dictada.
 | 1 | `id` | bigint | No | Autoincremental | Identificador interno (llave primaria). |
 | 2 | `clase_id` | bigint | No |  | Clase dictada. Referencia a `doc_clases_dictadas`. |
 | 3 | `matricula_id` | bigint | No |  | Matrícula del estudiante. Referencia a `mat_matriculas`. |
-| 4 | `estado` | varchar(255) | No |  | Asistencia en el llamado de inicio. Valores: `presente`, `falta`. |
+| 4 | `estado` | varchar(255) | Sí |  | Asistencia en el llamado de inicio; vacío si la clase solo tuvo llamado de cierre. Valores: `presente`, `falta`. |
 | 5 | `created_at` | timestamptz | Sí |  | Fecha y hora de creación del registro. |
 | 6 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
-| 7 | `estado_cierre` | varchar(255) | Sí |  | Asistencia en el llamado de cierre; solo para quienes estuvieron presentes al inicio. Valores: `presente`, `falta`. |
+| 7 | `estado_cierre` | varchar(255) | Sí |  | Asistencia en el llamado de cierre, que vale sobre la del inicio; también guarda lo marcado al completar la clase con un registro posterior. Valores: `presente`, `falta`. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -1110,7 +1111,7 @@ Asistencia de cada matrícula en cada clase dictada.
 
 **Reglas de validación:**
 
-- `doc_asistencias_cierre_de_presentes_check`: `CHECK (((estado_cierre IS NULL) OR ((estado) <> 'falta')))`
+- `doc_asistencias_algun_llamado_check`: `CHECK (((estado IS NOT NULL) OR (estado_cierre IS NOT NULL)))`
 - `doc_asistencias_estado_check`: `CHECK (((estado) = ANY ((ARRAY['presente', 'falta']))))`
 - `doc_asistencias_estado_cierre_check`: `CHECK (((estado_cierre) = ANY ((ARRAY['presente', 'falta']))))`
 
@@ -1195,7 +1196,7 @@ Clases dictadas por grupo: fecha, horas, tema, llamados de asistencia y confirma
 | 9 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
 | 10 | `llamado_inicio_en` | timestamptz | Sí |  | Fecha y hora del llamado de asistencia al inicio. |
 | 11 | `llamado_cierre_en` | timestamptz | Sí |  | Fecha y hora del llamado de asistencia al cierre. |
-| 12 | `registro_posterior` | boolean | No | `false` | Indica si la clase se registró después de dictada, sin llamados en vivo. |
+| 12 | `registro_posterior` | boolean | No | `false` | Indica si la clase se registró o completó después de dictada, con un solo llamado y sin confirmación del delegado. |
 | 13 | `confirmacion` | varchar(255) | Sí |  | Revisión del delegado del grupo sobre la clase. Valores: `pendiente`, `confirmada`, `observada`. |
 | 14 | `confirmada_por_matricula_id` | bigint | Sí |  | Matrícula del delegado que confirmó u observó la clase. Referencia a `mat_matriculas`. |
 | 15 | `confirmada_en` | timestamptz | Sí |  | Fecha y hora de la confirmación u observación. |
@@ -1216,12 +1217,11 @@ Clases dictadas por grupo: fecha, horas, tema, llamados de asistencia y confirma
 
 **Reglas de validación:**
 
-- `doc_clases_dictadas_cierre_tras_inicio_check`: `CHECK (((llamado_cierre_en IS NULL) OR (llamado_inicio_en IS NOT NULL)))`
 - `doc_clases_dictadas_cierre_y_confirmacion_check`: `CHECK (((llamado_cierre_en IS NULL) = (confirmacion IS NULL)))`
 - `doc_clases_dictadas_confirmacion_check`: `CHECK (((confirmacion) = ANY ((ARRAY['pendiente', 'confirmada', 'observada']))))`
 - `doc_clases_dictadas_horas_check`: `CHECK ((hora_fin > hora_inicio))`
 - `doc_clases_dictadas_observacion_requerida_check`: `CHECK ((((confirmacion) IS DISTINCT FROM 'observada') OR (btrim(COALESCE(observacion, '')) <> '')))`
-- `doc_clases_dictadas_posterior_sin_llamados_check`: `CHECK (((NOT registro_posterior) OR ((llamado_inicio_en IS NULL) AND (llamado_cierre_en IS NULL))))`
+- `doc_clases_dictadas_posterior_sin_cierre_check`: `CHECK (((NOT registro_posterior) OR (llamado_cierre_en IS NULL)))`
 - `doc_clases_dictadas_revision_del_delegado_check`: `CHECK ((((COALESCE(confirmacion, 'pendiente')) = ANY ((ARRAY['confirmada', 'observada']))) = ((confirmada_por_matricula_id IS NOT NULL) AND (confirmada_en IS NOT NULL))))`
 
 **Triggers:**
@@ -1310,6 +1310,7 @@ Delegado de cada grupo, que confirma las clases dictadas.
 | 4 | `designado_por` | bigint | No |  | Cuenta que designó al delegado. Referencia a `users`. |
 | 5 | `created_at` | timestamptz | Sí |  | Fecha y hora de creación del registro. |
 | 6 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
+| 7 | `alterno_matricula_id` | bigint | Sí |  | Matrícula del estudiante alterno, que confirma las clases cuando el delegado no estuvo presente en el llamado de cierre. Referencia a `mat_matriculas`. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -1318,9 +1319,14 @@ Delegado de cada grupo, que confirma las clases dictadas.
 
 **Llaves foráneas:**
 
+- `doc_delegados_alterno_matricula_id_foreign`: `FOREIGN KEY (alterno_matricula_id) REFERENCES mat_matriculas(id) ON DELETE RESTRICT`
 - `doc_delegados_designado_por_foreign`: `FOREIGN KEY (designado_por) REFERENCES users(id) ON DELETE RESTRICT`
 - `doc_delegados_grupo_id_foreign`: `FOREIGN KEY (grupo_id) REFERENCES aca_grupos(id) ON DELETE RESTRICT`
 - `doc_delegados_matricula_id_foreign`: `FOREIGN KEY (matricula_id) REFERENCES mat_matriculas(id) ON DELETE RESTRICT`
+
+**Reglas de validación:**
+
+- `doc_delegados_alterno_distinto_check`: `CHECK (((alterno_matricula_id IS NULL) OR (alterno_matricula_id <> matricula_id)))`
 
 **Triggers:**
 
@@ -1399,7 +1405,7 @@ Legajo del docente: datos laborales, académicos y bancarios.
 | 2 | `ulid` | char(26) | No |  | Identificador público no secuencial (ULID) usado en URL y en la API. |
 | 3 | `persona_id` | bigint | No |  | Persona del docente. Referencia a `per_personas`. |
 | 4 | `codigo` | varchar(12) | No | Calculada | Código del docente (DOC-NNNN), generado a partir del identificador. |
-| 5 | `correo_institucional` | varchar(120) | No |  | Correo institucional. |
+| 5 | `correo_institucional` | varchar(120) | Sí |  | Correo institucional; opcional, los locadores de servicio no lo tienen. |
 | 6 | `ruc` | char(11) | No |  | RUC de 11 dígitos. |
 | 7 | `banco` | varchar(40) | No |  | Banco de la cuenta de abono. Referencia a `doc_bancos` por su código. Referencia a `doc_bancos`. |
 | 8 | `cuenta_bancaria` | text | No |  | Cuenta bancaria de abono, cifrada. |
@@ -2342,6 +2348,7 @@ Parámetros operativos del sistema que el personal edita en «Parámetros del si
 | 14 | `umbral_pocas_vacantes` | smallint | No | `'5'` | El portal público avisa pocas vacantes cuando a un grupo le quedan estas o menos. |
 | 15 | `created_at` | timestamptz | Sí |  | Fecha y hora de creación de la fila. |
 | 16 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación. |
+| 17 | `posterior_horas_despues` | smallint | No | `'48'` | Horas después del fin de la clase hasta las que el docente puede hacer el registro posterior de la asistencia. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -2350,6 +2357,8 @@ Parámetros operativos del sistema que el personal edita en «Parámetros del si
 **Reglas de validación:**
 
 - `sis_parametros_confirmacion_check`: `CHECK ((asistencia_confirmacion_minutos_despues_del_fin >= asistencia_cierre_cierra_minutos_despues_del_fin))`
+- `sis_parametros_posterior_check`: `CHECK (((posterior_horas_despues * 60) > asistencia_cierre_cierra_minutos_despues_del_fin))`
+- `sis_parametros_posterior_rango_check`: `CHECK (((posterior_horas_despues >= 1) AND (posterior_horas_despues <= 720)))`
 - `sis_parametros_rangos_check`: `CHECK ((((dias_vigencia_clasificacion >= 1) AND (dias_vigencia_clasificacion <= 365)) AND ((puntaje_maximo_clasificacion >= 10) AND (puntaje_maximo_clasificacion <= 100)) AND ((asistencia_inicio_abre_minutos_antes >= 0) AND (asistencia_inicio_abre_minutos_antes <= 60)) AND ((asistencia_cierre_abre_minutos_antes_del_fin >= 0) AND (asistencia_cierre_abre_minutos_antes_del_fin <= 60)) AND ((asistencia_cierre_cierra_minutos_despues_del_fin >= 0) AND (asistencia_cierre_cierra_minutos_despues_del_fin <= 240)) AND ((asistencia_confirmacion_minutos_despues_del_fin >= 30) AND (asistencia_confirmacion_minutos_despues_del_fin <= 1440)) AND ((maximo_adjuntos_tramite >= 1) AND (maximo_adjuntos_tramite <= 10)) AND ((adjunto_maximo_mb >= 1) AND (adjunto_maximo_mb <= 10)) AND ((recibo_maximo_mb >= 1) AND (recibo_maximo_mb <= 10)) AND ((foto_maximo_mb >= 1) AND (foto_maximo_mb <= 10)) AND ((foto_lado_minimo_px >= 100) AND (foto_lado_minimo_px <= 1000)) AND ((foto_lado_maximo_px >= 1000) AND (foto_lado_maximo_px <= 8000)) AND ((umbral_pocas_vacantes >= 0) AND (umbral_pocas_vacantes <= 50))))`
 - `sis_parametros_unica_check`: `CHECK ((id = 1))`
 

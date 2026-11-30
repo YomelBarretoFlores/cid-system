@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Estudiante
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.5
+version: 1.6
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -18,6 +18,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.3 | 26/11/2026 | Actualización para la versión v1.3.0 del sistema: registro sin verificación del correo, cuenta habilitada al validarse el primer pago y cuentas creadas en la oficina para quienes ya figuran en el CILN | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.4 | 27/11/2026 | Las notas siguen el sistema de evaluación configurado por el CILN; en un grupo acelerado, cada ciclo puede tener su propia nota | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.5 | 29/11/2026 | Mensaje «Crea tu contraseña del CILN» para cuentas creadas en la oficina, aviso «Recibimos tu trámite» y nuevo texto al guardar la contraseña | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.6 | 30/11/2026 | Confirmación de clases por el alterno del delegado; el porcentaje de asistencia se calcula sobre las clases dictadas y las clases no dictadas se informan aparte | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -157,7 +158,7 @@ El portal del estudiante tiene un menú lateral organizado en cuatro grupos. Mie
 | Procesos | Registro de pagos | Registrar recibos de pago y ver su estado. |
 | Procesos | Clasificación | Solicitar el examen de clasificación. |
 | Procesos | Trámites | Iniciar trámites y seguir su avance. |
-| Procesos | Confirmar clases | Solo para delegados de grupo (la opción no aparece a los demás estudiantes): confirmar las clases dictadas. |
+| Procesos | Confirmar clases | Solo para delegados y alternos de grupo (la opción no aparece a los demás estudiantes): confirmar las clases dictadas. |
 | Enlaces | Verificar un documento | Comprobar la autenticidad de un documento del CILN. |
 | Enlaces | Web del CILN | Volver a la web pública. |
 
@@ -374,16 +375,26 @@ Para seguir el avance de un trámite, presione **Ver etapas** en la lista **Mis 
 | Finalizado | El trámite concluyó. Si emite un documento, aparece el enlace **Descargar**; el retiro y el traslado terminan sin documento. |
 | Cerrado sin atender | El trámite se cerró sin emitir documento. |
 
-## 4.6. Confirmar clases (solo delegados)
+## 4.6. Confirmar clases (solo delegados y alternos)
 
-Esta opción solo la usa el delegado de cada grupo, designado por el docente desde su panel; si usted no es delegado, la opción no aparece en el menú. Al final de cada clase, el delegado confirma que el docente la dictó o la observa con un comentario.
+Esta opción solo la usan el delegado de cada grupo y su alterno, designados por el docente desde su panel; si usted no es ninguno de los dos, la opción no aparece en el menú. Al final de cada clase, el delegado confirma que el docente la dictó o la observa con un comentario. El alterno confirma solo cuando el delegado no estuvo en el llamado de cierre.
+
+*Tabla 8a. Quién confirma la clase*
+
+| Situación en el llamado de cierre | Quién confirma |
+|---|---|
+| El delegado figura presente | El delegado. |
+| El delegado no figura presente y el alterno sí | El alterno. En su lista, la clase indica «El delegado no estuvo en el llamado de cierre; como alterno, puedes confirmarla.». |
+| Ninguno figura presente | Nadie; la clase queda sin confirmar al vencer la hora límite. |
 
 1. En el menú, presione **Confirmar clases**.
-2. En **Por confirmar**, ubique la clase. Aparece cuando el docente guarda el llamado de cierre y muestra el **Tema dictado**, cuántos estudiantes estuvieron presentes al cierre y la hora límite: «Puedes responder hasta las …» (120 minutos después del fin de la clase).
+2. En **Por confirmar**, ubique la clase. Aparece cuando el docente guarda el llamado de cierre (si usted es alterno, solo cuando el delegado no estuvo presente en él) y muestra el **Tema dictado**, cuántos estudiantes estuvieron presentes al cierre y la hora límite: «Puedes responder hasta las …» (120 minutos después del fin de la clase).
 3. Si la clase se dictó correctamente, presione **Sí, se dictó**.
 4. Si la clase no se dictó o algo no estuvo bien, presione **No se dictó / observar**, describa lo ocurrido en **¿Qué pasó en la clase?** (entre 5 y 500 caracteres) y presione **Enviar observación**; para volver sin enviar, presione **Cancelar**.
 
-**Resultado:** se muestra «Confirmaste la clase del …» u «Observaste la clase del … La coordinación del CILN revisará tu comentario.». La clase pasa a **Revisadas recientemente** como **Confirmada** u **Observada**. Solo puede confirmar una clase si figura presente en el llamado de cierre; de lo contrario, se muestra «No figuras presente en el llamado de cierre, así que no puedes confirmar esta clase.». Vencida la hora límite, la clase ya no puede confirmarse.
+**Resultado:** se muestra «Confirmaste la clase del …» u «Observaste la clase del … La coordinación del CILN revisará tu comentario.». La clase pasa a **Revisadas recientemente** como **Confirmada** u **Observada**. Solo puede confirmar una clase si figura presente en el llamado de cierre; de lo contrario, se muestra «No figuras presente en el llamado de cierre, así que no puedes confirmar esta clase.». Si el delegado estuvo presente, el alterno no puede confirmarla: «El delegado estuvo presente en el llamado de cierre; él confirma esta clase.». Quien no es delegado ni alterno del grupo recibe «Solo el delegado o el alterno del grupo … pueden confirmar sus clases.». Vencida la hora límite, la clase ya no puede confirmarse.
+
+Si usted no es delegado ni alterno de ningún grupo, la pantalla indica «No eres delegado ni alterno de ningún grupo.».
 
 ![Figura 22. Pantalla «Clases por confirmar»](figuras/confirmar-clases.png)
 
@@ -429,7 +440,7 @@ Una nota en blanco cuenta como cero, y quien no tiene ninguna nota registrada fi
 
 En un grupo acelerado, que cubre dos ciclos en un mes, cada ciclo puede tener su propia nota: el récord y la constancia de notas muestran cada ciclo con su nota, y la constancia de un nivel estudiado en grupos acelerados lleva la indicación **NIVEL ACELERADO**. Si aprueba solo el primero de los dos ciclos, queda habilitado para matricularse en el segundo.
 
-En **Asistencia** verá cuántas clases se dictaron de las programadas («X de Y clases dictadas»), su porcentaje de asistencia, el número de faltas y una barra con el detalle clase por clase.
+En **Asistencia** verá cuántas clases se dictaron de las programadas («X de Y clases dictadas»), su porcentaje de asistencia, el número de faltas y una barra con el detalle clase por clase. El porcentaje se calcula sobre las clases dictadas: una clase en la que el docente no registró asistencia dentro del plazo no se cuenta como falta del estudiante y se informa aparte como «Clases no dictadas». Para cada clase vale lo marcado en el llamado de cierre; si el docente tomó solo un llamado, vale ese.
 
 ![Figura 25. Avance de notas y asistencia](figuras/avance-notas.png)
 
@@ -498,7 +509,7 @@ Los documentos que el CILN emite por trámite (constancia de matrícula, constan
 | Soy estudiante o trabajador de la UNASAM y el sistema me propone la tarifa de público general. | Toda cuenta creada desde la web queda como **Público general**. Pida al CILN que actualice su vínculo con la UNASAM antes de registrar el pago. |
 | ¿Dónde descargo mi constancia de matrícula? | En **Mis matrículas**, con **Constancia (PDF)**. Para un documento con firma de Dirección, inicie el trámite **Constancia de matrícula**. |
 | ¿Cómo sé en qué etapa está mi trámite? | En **Trámites**, presione **Ver etapas**. Además, recibirá un correo al registrar su solicitud («Recibimos tu trámite») y en cada cambio de estado. |
-| No veo la opción para confirmar clases. | La opción solo aparece a los delegados de grupo. El docente designa al delegado desde su panel. |
+| No veo la opción para confirmar clases. | La opción solo aparece al delegado y al alterno del grupo. El docente los designa desde su panel. |
 | ¿Cómo salgo del portal? | Presione su nombre en la parte inferior del menú lateral y elija **Cerrar sesión** (numeral 3.6). |
 | ¿Cómo compruebo que un certificado es auténtico? | En **Verificar un documento**, escriba el código CILN-XXXXXXXXXX o escanee el código QR del documento. |
 

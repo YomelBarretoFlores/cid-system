@@ -33,3 +33,23 @@ Hasta ahora el sistema guardaba un solo llamado por clase, que el docente podía
 - Confirmadas y no confirmadas son informativas en el expediente de horas: no cambian las horas ni el monto. Los descuentos al docente por clases no dictadas se definirán más adelante y fuera del sistema, porque el Anexo deja la planilla a la DGF.
 - Cambiar una ventana se hace en «Parámetros del sistema» (antes, editando `config/ciln.php`); las reglas, la página del docente, la del delegado y el filtro de coordinación leen los mismos valores.
 - Nota (2026-11-17): el sílabo se retiró porque el CILN no lo usa. La clase ya no se enlaza con una semana del sílabo ni se sugiere su contenido: el docente escribe el tema dictado.
+
+## Actualización (30/11/2026)
+
+Se ajustan las reglas de los llamados para que sean justas con estudiantes y docentes y para evitar el registro masivo de asistencia a fin de mes. El texto de la decisión original no cambia; lo siguiente la modifica en los puntos indicados.
+
+| Tema | Decisión | Reemplaza |
+|---|---|---|
+| Llamado de cierre con todos los estudiantes; vale el cierre | El llamado de cierre incluye a todos los estudiantes matriculados en la fecha de la clase. La asistencia final es la del cierre; si no hay cierre, la del inicio. Ausente al inicio y presente al cierre (llegó tarde) cuenta como presente; presente al inicio y ausente al cierre (se retiró) cuenta como falta | «Asistencia efectiva» y el cierre «solo para quienes estuvieron presentes al inicio» |
+| Solo llamado de cierre | Si no se tomó el llamado de inicio y la ventana del cierre sigue abierta, el docente puede tomar solo el cierre, con todos los estudiantes; el delegado o el alterno lo confirma. La clase queda marcada como «sin llamado de inicio» | El cierre «solo después del primer llamado» |
+| Alterno | El docente designa además un alterno (distinto del delegado, con matrícula activa). El alterno confirma solo cuando el delegado no estuvo presente en el llamado de cierre y el alterno sí; el sistema guarda quién confirmó | Confirmación «solo por el delegado» |
+| Plazo del registro posterior | El registro posterior se permite hasta 48 horas después del fin de la clase, valor configurable en «Parámetros del sistema» (1 a 720 horas) que debe vencer después de que cierre el llamado de cierre. Con el plazo vigente, el registro posterior también completa una clase con solo llamado de inicio, sin delegado; lo que marca vale sobre el inicio | Registro posterior sin plazo y sin completar clases con solo inicio |
+| Clases no dictadas | Una clase del horario sin registro y con el plazo vencido se muestra como «No dictada» al docente y a la coordinación. No suma horas y no cuenta en el porcentaje de asistencia del estudiante, que se calcula sobre las clases dictadas | Porcentaje sobre las clases programadas |
+
+Motivos:
+
+- **Equidad con el estudiante:** quien llega tarde no pierde la clase, y una clase que el docente no dictó no se convierte en falta del estudiante.
+- **Equidad con el docente:** si el delegado falta al cierre, la clase no queda por confirmar; la confirma el alterno.
+- **Orden en el registro:** el plazo de 48 horas evita que la asistencia de todo el mes se registre al final y acerca el registro a la fecha real de la clase.
+
+Alternativas descartadas: dejar que valga el llamado de inicio cuando existe (penaliza al que llegó tarde y no distingue a quien se retiró antes); registro posterior sin plazo (permite el registro masivo a fin de mes); contar la clase no dictada como falta de todos los estudiantes (los perjudica por una causa ajena).
