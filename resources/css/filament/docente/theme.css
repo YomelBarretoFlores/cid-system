@@ -1,1 +1,6 @@
 @import '../admin/theme.css';
+
+/* A section whose only content is a bordered table: the table sits flush against the card, with no second frame. */
+.fi-section.seccion-plana > .fi-section-content-ctn > .fi-section-content {
+    padding: 0;
+}

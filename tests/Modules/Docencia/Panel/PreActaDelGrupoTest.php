@@ -200,3 +200,11 @@ it('clears the previous rejection once the corrected grades are saved', function
         ->assertSee('Notas parciales guardadas.')
         ->assertDontSee('La nota 25 no es válida');
 });
+
+it('lays the grades out as a table with the progress of each component under its name', function (): void {
+    $this->actingAs($this->usuario)
+        ->get(route('filament.docente.pages.grupos.notas', $this->grupo->id))
+        ->assertOk()
+        ->assertSeeTextInOrder(['N.º', 'Apellidos y nombres', 'Expresión oral', '0 de 2', 'Examen parcial', '0 de 2', '1', 'Álvarez Mejía, Luis', '2', 'Quispe Rojas, Ana'])
+        ->assertDontSeeText('Camino al acta final');
+});

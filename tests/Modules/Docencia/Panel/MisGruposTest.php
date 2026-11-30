@@ -101,3 +101,13 @@ it('counts the classes not given next to the classes held, and shows nothing whe
 
     $this->actingAs($this->usuario)->get(route('filament.docente.pages.mis-grupos'))->assertOk()->assertDontSee('no dictada');
 });
+
+it('shows a code that already starts with Grupo as it is, without repeating the word', function (): void {
+    PortalDocente::asignar(grupoDelPortal('Grupo A'), $this->docente);
+
+    $this->actingAs($this->usuario)
+        ->get(route('filament.docente.pages.mis-grupos'))
+        ->assertOk()
+        ->assertSeeText('Grupo A')
+        ->assertDontSeeText('Grupo Grupo A');
+});

@@ -56,20 +56,27 @@ final class MisActasFinales extends Page implements HasTable
                 ->withCount(['notas', 'notas as aprobados_count' => fn (Builder $consulta): Builder => $consulta->where('estado_final', EstadoFinal::Aprobado)]))
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('validada_en')->orderBy('grupo_codigo'))
             ->columns([
+                TextColumn::make('numero')
+                    ->label('N.º')
+                    ->rowIndex()
+                    ->alignCenter(),
                 TextColumn::make('grupo_codigo')
                     ->label('Grupo')
                     ->weight(FontWeight::SemiBold)
                     ->description(fn (Acta $record): string => "{$record->idioma} {$record->ciclo_nombre} · {$record->getAttribute('aprobados_count')} de {$record->notas_count} aprobados"),
                 TextColumn::make('periodo')
                     ->label('Periodo')
+                    ->alignCenter()
                     ->visibleFrom('md'),
                 TextColumn::make('estado')
                     ->label('Estado')
+                    ->alignCenter()
                     ->badge()
                     ->formatStateUsing(fn (EstadoActa $state): string => $state->etiqueta())
                     ->color(fn (EstadoActa $state): string => $state === EstadoActa::Cerrada ? 'success' : 'warning'),
                 TextColumn::make('validada_en')
                     ->label('Validada')
+                    ->alignCenter()
                     ->formatStateUsing(fn (CarbonInterface $state): string => Formato::fechaCorta($state->setTimezone('America/Lima')))
                     ->placeholder('—')
                     ->visibleFrom('md'),

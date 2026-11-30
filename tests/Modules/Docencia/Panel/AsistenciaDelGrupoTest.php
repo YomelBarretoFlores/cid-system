@@ -61,7 +61,7 @@ it('lists every class of the period, oldest first, and the students in alphabeti
     $this->actingAs($this->usuario)
         ->get(route('filament.docente.pages.grupos.asistencia', $this->grupo->id))
         ->assertOk()
-        ->assertSeeInOrder(['Asistencia del grupo ING-01-A', 'Álvarez Mejía, Luis', 'Quispe Rojas, Ana']);
+        ->assertSeeInOrder(['Asistencia del grupo ING-01-A', 'N.º', 'Apellidos y nombres', 'Inicio', 'Cierre', 'Álvarez Mejía, Luis', 'Quispe Rojas, Ana']);
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])

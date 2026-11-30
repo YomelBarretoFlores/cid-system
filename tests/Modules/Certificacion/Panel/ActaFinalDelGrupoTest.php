@@ -56,11 +56,11 @@ it('previews the acta from the pre-acta with the course, teacher, averages and f
         ->get(route('filament.docente.pages.grupos.acta', $this->grupo->id))
         ->assertOk()
         ->assertSeeInOrder([
-            'Acta final del grupo ING-1-M', 'Vista previa', 'Fechas para validar: del 29 mar 2027 al 5 abr 2027.',
+            'Acta final del grupo ING-1-M', 'Vista previa', 'Se valida del 29 mar 2027 al 5 abr 2027.',
             'Inglés', 'Básico · Básico I', 'Marzo 2027', 'Vega Ríos, Carlos', $this->curso['docente']->refresh()->codigo,
             'Expresión oral', 'Examen parcial', 'Examen final', 'Promedio de habilidades', 'Promedio de exámenes', 'Promedio',
-            'Alva Prueba, Ana', 'DNI 70000001', '18', '15', '12', '18.00', '13.50', '16.00', 'Aprobado',
-            'Bravo Prueba, Ana', 'DNI 70000002', '—', '8', '10', '0.00', '9.00', '5.00', 'Desaprobado',
+            'Alva Prueba, Ana', '70000001', '18', '15', '12', '18.00', '13.50', '16.00', 'Aprobado',
+            'Bravo Prueba, Ana', '70000002', '—', '8', '10', '0.00', '9.00', '5.00', 'Desaprobado',
         ])
         ->assertSee('Validar y cerrar acta')
         ->assertDontSee('Descargar acta (PDF)')
@@ -69,16 +69,18 @@ it('previews the acta from the pre-acta with the course, teacher, averages and f
     expect(Acta::query()->count())->toBe(0);
 });
 
-it('shows the stages of the acta, from the grades still missing to the closed acta', function (): void {
+it('shows one status line instead of the stages, from the preview to the closed acta', function (): void {
     $this->actingAs($this->usuario)
         ->get(route('filament.docente.pages.grupos.acta', $this->grupo->id))
-        ->assertSeeInOrder(['Registra las notas', '5 de 6 notas', 'Revisa el acta', 'Cuando completes las notas', 'Valida y cierra', 'Hasta el 5 abr', 'Vista previa']);
+        ->assertSeeTextInOrder(['Vista previa', 'Se valida del 29 mar 2027 al 5 abr 2027.'])
+        ->assertDontSeeText(['Registra las notas', 'Valida y cierra']);
 
     cerrarActaDelCurso();
 
     $this->actingAs($this->usuario)
         ->get(route('filament.docente.pages.grupos.acta', $this->grupo->id))
-        ->assertSeeInOrder(['Registra las notas', '5 de 6 notas', 'Revisa el acta', 'Revisada', 'Valida y cierra', 'Cerrada', 'Validada el 30 mar 2027.']);
+        ->assertSeeTextInOrder(['Cerrada', 'Cerrada el 30 mar 2027.'])
+        ->assertDontSeeText(['Registra las notas', 'Vista previa']);
 });
 
 it('closes the acta when the teacher validates it and then shows it read-only with its PDF', function (): void {
@@ -87,7 +89,7 @@ it('closes the acta when the teacher validates it and then shows it read-only wi
         ->call('validar')
         ->assertHasNoErrors()
         ->assertSee('Acta final validada y cerrada.')
-        ->assertSee('Validada el 30 mar 2027.')
+        ->assertSee('Cerrada el 30 mar 2027.')
         ->assertSee(route('docente.acta.pdf', $this->grupo->id))
         ->assertDontSee('Validar y cerrar acta');
 
@@ -285,6 +287,16 @@ it('shows the validation day in Lima time, also late at night', function (): voi
     $this->travelTo(CarbonImmutable::parse('2027-03-30 23:30', 'America/Lima'));
     cerrarActaDelCurso();
 
-    $this->actingAs($this->usuario)->get(route('filament.docente.pages.grupos.acta', $this->grupo->id))->assertSee('Validada el 30 mar 2027.');
+    $this->actingAs($this->usuario)->get(route('filament.docente.pages.grupos.acta', $this->grupo->id))->assertSee('Cerrada el 30 mar 2027.');
     Livewire::actingAs($this->usuario)->test(MisActasFinales::class)->assertSee('30 mar 2027')->assertDontSee('31 mar 2027');
+});
+
+it('summarizes the acta in one line and lays the course data and the grades out as formal tables', function (): void {
+    $this->actingAs($this->usuario)
+        ->get(route('filament.docente.pages.grupos.acta', $this->grupo->id))
+        ->assertOk()
+        ->assertSeeTextInOrder(['1 aprobado', '1 desaprobado', '0 NSP', 'nota mínima'])
+        ->assertSeeTextInOrder(['Idioma', 'Inglés', 'Nivel y ciclo', 'Periodo académico', 'Docente'])
+        ->assertSeeTextInOrder(['N.º', 'Apellidos y nombres', 'DNI', 'Expresión oral', 'Promedio', 'Estado final', '1', 'Alva Prueba, Ana', '70000001'])
+        ->assertDontSeeText('Registra las notas');
 });

@@ -27,6 +27,7 @@ use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\AccionDeNegocio;
 use App\Shared\Support\Filament\PestanasDelGrupo;
+use App\Shared\Support\RotuloDeGrupo;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -102,7 +103,7 @@ final class AsistenciaDelGrupo extends Page
 
     public function getTitle(): string
     {
-        return "Asistencia del grupo {$this->grupo()->codigo}";
+        return 'Asistencia '.RotuloDeGrupo::delGrupo($this->grupo()->codigo);
     }
 
     public function getSubheading(): string
@@ -132,6 +133,7 @@ final class AsistenciaDelGrupo extends Page
                 ->visible(fn (): bool => $this->estudiantesDelLlamado() !== []),
             Section::make('Estudiantes')
                 ->key('estudiantes')
+                ->extraAttributes(['class' => 'seccion-plana'])
                 ->description(fn (): string => $this->descripcionDelLlamado())
                 ->afterHeader([
                     Action::make('todosPresentes')

@@ -15,12 +15,12 @@ use App\Modules\Certificacion\Data\FilaDelActa;
 use App\Modules\Certificacion\Enums\EstadoFinal;
 use App\Modules\Certificacion\Models\Rectificacion;
 use App\Modules\Certificacion\Support\AccesoDelDocente;
-use App\Modules\Docencia\Data\EtapasDelActa;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\PestanasDelGrupo;
 use App\Shared\Support\Logging\RegistroDeRechazos;
-use Carbon\CarbonImmutable;
+use App\Shared\Support\RotuloDeGrupo;
+use App\Shared\Ui\Formato;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -69,7 +69,7 @@ final class ActaFinalDelGrupo extends Page
 
     public function getTitle(): string
     {
-        return "Acta final del grupo {$this->curso()->codigo}";
+        return 'Acta final '.RotuloDeGrupo::delGrupo($this->curso()->codigo);
     }
 
     public function getSubheading(): string
@@ -102,6 +102,15 @@ final class ActaFinalDelGrupo extends Page
             'desaprobados' => $conteo[EstadoFinal::Desaprobado->value] ?? 0,
             'nsp' => $conteo[EstadoFinal::Nsp->value] ?? 0,
         ];
+    }
+
+    public static function lineaDeResumen(ActaDelGrupo $acta): string
+    {
+        $conteo = self::resumen($acta->filas);
+        $aprobados = $conteo['aprobados'].($conteo['aprobados'] === 1 ? ' aprobado' : ' aprobados');
+        $desaprobados = $conteo['desaprobados'].($conteo['desaprobados'] === 1 ? ' desaprobado' : ' desaprobados');
+
+        return "{$aprobados} · {$desaprobados} · {$conteo['nsp']} NSP · nota mínima ".Formato::nota($acta->notaMinimaAprobatoria);
     }
 
     /**
@@ -143,18 +152,7 @@ final class ActaFinalDelGrupo extends Page
             'problema' => $acta instanceof ActaDelGrupo ? null : $acta,
             'editable' => $this->esEditable(),
             'motivo' => $acta instanceof ActaDelGrupo && $acta->admiteRectificacion() ? $this->motivoDeRectificacion($acta) : null,
-            'etapas' => $acta instanceof ActaDelGrupo ? $this->etapas($acta, $curso) : [],
         ];
-    }
-
-    /**
-     * @return list<array{int, string, string, 'hecho'|'actual'|'pendiente'}>
-     */
-    private function etapas(ActaDelGrupo $acta, DatosDelCurso $curso): array
-    {
-        $registradas = array_sum(array_map(fn (FilaDelActa $fila): int => count($fila->notas), $acta->filas));
-
-        return EtapasDelActa::de($registradas, count($acta->filas) * count($acta->columnasIngresadas()), $acta->estado, $curso->actasInicio, $curso->actasFin, CarbonImmutable::now('America/Lima'));
     }
 
     protected function pestana(): string

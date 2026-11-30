@@ -1,17 +1,17 @@
 @use('App\Shared\Ui\PaletaCiln')
 <x-filament-panels::page>
     @forelse ($horarios as $horario)
-        <section aria-label="Horario de {{ $horario->periodo }}">
+        <section aria-label="Horario de {{ $horario->periodo }}" class="flex min-w-0 flex-col gap-3">
             <h2 class="titulo-formal">{{ $horario->periodo }} ({{ $horario->desde->format('d/m/Y') }} al {{ $horario->hasta->format('d/m/Y') }})</h2>
             <div class="overflow-x-auto">
-                <table class="tabla-formal min-w-[720px]">
+                <table class="tabla-formal compacta min-w-[720px]">
                     <thead>
                         <tr>
-                            <th style="width: 48px;">N.º</th>
-                            <th>GRUPO</th>
-                            <th>IDIOMA Y CICLO</th>
-                            <th>AULA</th>
-                            <th>HORARIO</th>
+                            <th scope="col" class="w-12 centro">N.º</th>
+                            <th scope="col">Grupo</th>
+                            <th scope="col">Idioma y ciclo</th>
+                            <th scope="col" class="centro">Aula</th>
+                            <th scope="col">Horario</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -20,7 +20,7 @@
                                 <td class="centro" style="background: {{ PaletaCiln::variable($grupo->color) }}; font-weight: bold;">[{{ $grupo->numero }}]</td>
                                 <td>{{ $grupo->codigo }}</td>
                                 <td>{{ $grupo->curso }}</td>
-                                <td>{{ $grupo->aula }}</td>
+                                <td class="centro">{{ $grupo->aula }}</td>
                                 <td>{{ $grupo->horario === [] ? 'Sin horario' : implode(' / ', $grupo->horario) }}</td>
                             </tr>
                         @endforeach

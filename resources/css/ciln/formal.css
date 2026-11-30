@@ -19,6 +19,15 @@
         text-transform: uppercase;
     }
 
+    /* Dense on-screen variant: rows as short as their content, every cell vertically centred. */
+    &.compacta {
+        & th,
+        & td {
+            padding-block: 0.25rem;
+            vertical-align: middle;
+        }
+    }
+
     & td.etiqueta {
         width: 30%;
         font-weight: 700;

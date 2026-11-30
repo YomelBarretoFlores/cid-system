@@ -26,6 +26,7 @@ use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\PestanasDelGrupo;
 use App\Shared\Support\Logging\RegistroDeRechazos;
+use App\Shared\Support\RotuloDeGrupo;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -76,7 +77,7 @@ final class PreActaDelGrupo extends Page
 
     public function getTitle(): string
     {
-        return "Pre-acta del grupo {$this->grupo()->codigo}";
+        return 'Pre-acta '.RotuloDeGrupo::delGrupo($this->grupo()->codigo);
     }
 
     public function getSubheading(): string

@@ -1,12 +1,12 @@
 @php($editable = $columna !== null)
 @if ($editable)
-    <p class="mb-2 text-xs text-terciario">P: presente · A: ausente. Toca la letra de un estudiante para cambiarla.</p>
+    <p class="px-3 py-2 text-xs text-terciario">P: presente · A: ausente. Toca la letra para cambiarla.</p>
 @endif
 <div class="overflow-x-auto">
-    <table class="tabla-formal min-w-[420px]">
+    <table class="tabla-formal compacta min-w-[420px]">
         <thead>
             <tr>
-                <th scope="col" class="w-12">N.º</th>
+                <th scope="col" class="w-12 centro">N.º</th>
                 <th scope="col">Apellidos y nombres</th>
                 <th scope="col" class="w-24 centro">Inicio</th>
                 <th scope="col" class="w-24 centro">Cierre</th>
@@ -22,7 +22,7 @@
                         <td class="centro">
                             @if ($columna === $llamado)
                                 <button type="button" wire:click="alternar({{ $estudiante->matriculaId }})" data-marca="{{ $estudiante->matriculaId }}" aria-pressed="{{ $presente ? 'true' : 'false' }}" aria-label="{{ $estudiante->nombreCompleto }}: presente" title="{{ $presente ? 'Presente' : 'Ausente' }}"
-                                    @class(['inline-flex size-10 items-center justify-center rounded-control text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta', 'bg-positivo' => $presente, 'bg-peligro' => ! $presente])>
+                                    @class(['relative inline-flex size-7 items-center justify-center rounded-control text-sm font-semibold leading-none text-white before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta', 'bg-positivo' => $presente, 'bg-peligro' => ! $presente])>
                                     {{ $presente ? 'P' : 'A' }}
                                 </button>
                             @else

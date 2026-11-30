@@ -22,7 +22,7 @@
                                 <div class="flex items-center gap-3">
                                     <x-ciln.hoja-bandera :idioma="$grupo->idioma" size="40" rot="-8" />
                                     <div class="flex flex-col">
-                                        <h2 id="grupo-{{ $grupo->grupoId }}-titulo" class="text-[17px] font-semibold text-tinta">Grupo {{ $grupo->codigo }}</h2>
+                                        <h2 id="grupo-{{ $grupo->grupoId }}-titulo" class="text-[17px] font-semibold text-tinta">{{ \App\Shared\Support\RotuloDeGrupo::de($grupo->codigo) }}</h2>
                                         <span class="text-sm text-terciario">{{ $grupo->idioma }} · Ciclo {{ $grupo->cicloNumero }} · {{ $grupo->nivel->etiqueta() }}</span>
                                     </div>
                                 </div>
