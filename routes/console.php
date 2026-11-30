@@ -29,7 +29,7 @@ Artisan::command('clasificacion:expirar', function (ExpirarSolicitudesDeClasific
 Artisan::command('academico:iniciar-clases', function (IniciarClasesPendientes $iniciar): void {
     $iniciados = $iniciar();
     $this->info('Periodos iniciados: '.($iniciados === [] ? 'ninguno' : implode(', ', $iniciados)));
-})->purpose('Start the classes of the periods whose start date arrived, closing the groups that reached their minimum');
+})->purpose('Start the classes of the periods that begin today, closing the groups that reached their minimum');
 
 Artisan::command('matricula:recalcular-habilitaciones', function (MatriculasAprobadas $aprobadas, HabilitarCiclosSiguientes $habilitar): void {
     $this->info('Habilitaciones actualizadas: '.$habilitar($aprobadas()));

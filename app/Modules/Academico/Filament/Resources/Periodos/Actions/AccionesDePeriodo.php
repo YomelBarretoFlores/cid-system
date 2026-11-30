@@ -27,7 +27,8 @@ final class AccionesDePeriodo
             self::transicion('abrirMatricula', EstadoPeriodo::MatriculaAbierta, 'Abrir matrícula', 'Matrícula abierta')
                 ->icon(Heroicon::OutlinedLockOpen)
                 ->color('success')
-                ->modalDescription('Los estudiantes podrán matricularse en los grupos abiertos de este periodo.'),
+                ->modalDescription('Los estudiantes podrán matricularse en los grupos abiertos de este periodo.')
+                ->visible(fn (Periodo $record): bool => $record->estado === EstadoPeriodo::Planificado),
             self::transicion('iniciarClases', EstadoPeriodo::EnCurso, 'Iniciar clases', 'Periodo en curso')
                 ->icon(Heroicon::OutlinedPlay)
                 ->color('info')
@@ -35,6 +36,11 @@ final class AccionesDePeriodo
                     ? self::AL_INICIAR." Las clases de este periodo empiezan el {$record->fecha_inicio->format('d/m/Y')}: se iniciarán antes de esa fecha."
                     : self::AL_INICIAR)
                 ->after(fn (Periodo $record) => self::avisarGruposAbiertos($record)),
+            self::transicion('volverAMatricula', EstadoPeriodo::MatriculaAbierta, 'Volver a matrícula abierta', 'Matrícula abierta otra vez')
+                ->icon(Heroicon::OutlinedArrowUturnLeft)
+                ->color('gray')
+                ->visible(fn (Periodo $record): bool => $record->estado === EstadoPeriodo::EnCurso)
+                ->modalDescription('Deshace el inicio de clases: la matrícula se abre otra vez y los grupos cerrados vuelven a recibir matrículas. Solo se puede mientras ningún grupo del periodo tenga clases registradas. La tarea automática no lo vuelve a iniciar después de su fecha de inicio: inícielo con «Iniciar clases».'),
             self::transicion('cerrar', EstadoPeriodo::Cerrado, 'Cerrar periodo', 'Periodo cerrado')
                 ->icon(Heroicon::OutlinedLockClosed)
                 ->color('warning')

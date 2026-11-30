@@ -194,20 +194,32 @@ it('edits a period keeping its number and state, without deleting it', function 
         ->estado->toBe(EstadoPeriodo::Planificado);
 });
 
-it('offers only the action that moves a period to its next state', function (EstadoPeriodo $estado, ?string $siguiente): void {
+it('offers only the actions that move a period to its next state, or back to enrollment while in progress', function (EstadoPeriodo $estado, array $visibles): void {
     $this->periodo->update(['estado' => $estado]);
     $this->actingAs($this->gestor);
     $pagina = Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()]);
 
-    foreach (['abrirMatricula', 'iniciarClases', 'cerrar'] as $accion) {
-        $accion === $siguiente ? $pagina->assertActionVisible($accion) : $pagina->assertActionHidden($accion);
+    foreach (['abrirMatricula', 'iniciarClases', 'volverAMatricula', 'cerrar'] as $accion) {
+        in_array($accion, $visibles, true) ? $pagina->assertActionVisible($accion) : $pagina->assertActionHidden($accion);
     }
 })->with([
-    'planned' => [EstadoPeriodo::Planificado, 'abrirMatricula'],
-    'enrollment open' => [EstadoPeriodo::MatriculaAbierta, 'iniciarClases'],
-    'in progress' => [EstadoPeriodo::EnCurso, 'cerrar'],
-    'closed' => [EstadoPeriodo::Cerrado, null],
+    'planned' => [EstadoPeriodo::Planificado, ['abrirMatricula']],
+    'enrollment open' => [EstadoPeriodo::MatriculaAbierta, ['iniciarClases']],
+    'in progress' => [EstadoPeriodo::EnCurso, ['volverAMatricula', 'cerrar']],
+    'closed' => [EstadoPeriodo::Cerrado, []],
 ]);
+
+it('goes back to enrollment open from the period page', function (): void {
+    $this->periodo->update(['estado' => EstadoPeriodo::EnCurso]);
+    $this->actingAs($this->gestor);
+
+    Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
+        ->assertActionExists('volverAMatricula', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'Solo se puede mientras ningún grupo del periodo tenga clases registradas'))
+        ->callAction('volverAMatricula')
+        ->assertNotified('Matrícula abierta otra vez');
+
+    expect($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::MatriculaAbierta);
+});
 
 it('moves a period forward from the list and from its page', function (): void {
     $this->actingAs($this->gestor);

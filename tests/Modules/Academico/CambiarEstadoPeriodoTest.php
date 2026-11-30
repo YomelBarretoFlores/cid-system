@@ -10,7 +10,7 @@ use App\Modules\Academico\Models\Periodo;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 
-it('moves a period forward one state at a time', function (EstadoPeriodo $origen, EstadoPeriodo $destino, bool $permitida): void {
+it('moves a period forward one state at a time, or back from in progress to enrollment open', function (EstadoPeriodo $origen, EstadoPeriodo $destino, bool $permitida): void {
     expect($origen->puedeTransitarA($destino))->toBe($permitida);
 })->with([
     'planned to enrollment open' => [EstadoPeriodo::Planificado, EstadoPeriodo::MatriculaAbierta, true],
@@ -21,7 +21,7 @@ it('moves a period forward one state at a time', function (EstadoPeriodo $origen
     'enrollment open to planned' => [EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::Planificado, false],
     'enrollment open to closed' => [EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::Cerrado, false],
     'in progress to planned' => [EstadoPeriodo::EnCurso, EstadoPeriodo::Planificado, false],
-    'in progress to enrollment open' => [EstadoPeriodo::EnCurso, EstadoPeriodo::MatriculaAbierta, false],
+    'in progress to enrollment open' => [EstadoPeriodo::EnCurso, EstadoPeriodo::MatriculaAbierta, true],
     'closed to planned' => [EstadoPeriodo::Cerrado, EstadoPeriodo::Planificado, false],
     'closed to enrollment open' => [EstadoPeriodo::Cerrado, EstadoPeriodo::MatriculaAbierta, false],
     'closed to in progress' => [EstadoPeriodo::Cerrado, EstadoPeriodo::EnCurso, false],
@@ -73,7 +73,7 @@ it('refuses to skip or go back a state, explaining why', function (EstadoPeriodo
     expect($periodo->refresh()->estado)->toBe($origen);
 })->with([
     'skip enrollment' => [EstadoPeriodo::Planificado, EstadoPeriodo::EnCurso, 'Un periodo Planificado no puede pasar a En curso.'],
-    'reopen enrollment' => [EstadoPeriodo::EnCurso, EstadoPeriodo::MatriculaAbierta, 'Un periodo En curso no puede pasar a Matrícula abierta.'],
+    'reopen enrollment of a closed period' => [EstadoPeriodo::Cerrado, EstadoPeriodo::MatriculaAbierta, 'Un periodo Cerrado no puede pasar a Matrícula abierta.'],
     'reopen a closed period' => [EstadoPeriodo::Cerrado, EstadoPeriodo::Planificado, 'Un periodo Cerrado no puede pasar a Planificado.'],
 ]);
 

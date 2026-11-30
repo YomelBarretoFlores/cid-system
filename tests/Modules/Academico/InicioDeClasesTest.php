@@ -7,9 +7,11 @@ use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Periodo;
+use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Tests\Support\OfertaAcademica;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2027-03-01 00:05', 'America/Lima'));
@@ -31,7 +33,7 @@ it('closes the open groups that reached their minimum when classes start and lea
         ->and($ajeno->refresh()->estado)->toBe(EstadoGrupo::Abierto);
 });
 
-it('starts on their start date the periods nobody started, leaving the future ones', function (): void {
+it('starts on its start date a period nobody started, leaving the earlier and future ones', function (): void {
     $hoy = Periodo::factory()->create(['nombre' => 'Marzo 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-03-01', 'fecha_fin' => '2027-03-31', 'matricula_inicio' => '2027-02-20', 'matricula_fin' => '2027-03-05']);
     $atrasado = Periodo::factory()->create(['nombre' => 'Febrero 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-02-01', 'fecha_fin' => '2027-02-28', 'matricula_inicio' => '2027-01-20', 'matricula_fin' => '2027-02-05']);
     $futuro = Periodo::factory()->create(['nombre' => 'Abril 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-04-01', 'fecha_fin' => '2027-04-30', 'matricula_inicio' => '2027-02-25', 'matricula_fin' => '2027-04-05']);
@@ -39,11 +41,11 @@ it('starts on their start date the periods nobody started, leaving the future on
     $grupo = Grupo::factory()->for($hoy)->create(['cupo_minimo' => 0]);
 
     $this->artisan('academico:iniciar-clases')
-        ->expectsOutput('Periodos iniciados: Febrero 2027, Marzo 2027')
+        ->expectsOutput('Periodos iniciados: Marzo 2027')
         ->assertSuccessful();
 
     expect([$hoy->refresh()->estado, $atrasado->refresh()->estado, $futuro->refresh()->estado, $planificado->refresh()->estado])
-        ->toBe([EstadoPeriodo::EnCurso, EstadoPeriodo::EnCurso, EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::Planificado])
+        ->toBe([EstadoPeriodo::EnCurso, EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::Planificado])
         ->and($grupo->refresh()->estado)->toBe(EstadoGrupo::Cerrado);
 });
 
@@ -52,4 +54,31 @@ it('runs the start of classes every day shortly after midnight in Lima', functio
 
     expect($tarea)->not->toBeNull()
         ->and([$tarea->expression, $tarea->timezone])->toBe(['5 0 * * *', 'America/Lima']);
+});
+
+it('goes back to enrollment open while no class was recorded, reopening its closed groups', function (): void {
+    $periodo = Periodo::factory()->create(['estado' => EstadoPeriodo::EnCurso]);
+    $cerrado = Grupo::factory()->for($periodo)->create(['estado' => EstadoGrupo::Cerrado]);
+    OfertaAcademica::prepararParaAbrir($cerrado);
+    $abierto = Grupo::factory()->for($periodo)->create(['estado' => EstadoGrupo::Abierto]);
+    $cancelado = Grupo::factory()->for($periodo)->create(['estado' => EstadoGrupo::Cancelado]);
+
+    app(CambiarEstadoPeriodo::class)($periodo->id, EstadoPeriodo::MatriculaAbierta);
+
+    expect($periodo->refresh()->estado)->toBe(EstadoPeriodo::MatriculaAbierta)
+        ->and($cerrado->refresh()->estado)->toBe(EstadoGrupo::Abierto)
+        ->and($abierto->refresh()->estado)->toBe(EstadoGrupo::Abierto)
+        ->and($cancelado->refresh()->estado)->toBe(EstadoGrupo::Cancelado);
+});
+
+it('refuses to go back to enrollment once a group of the period recorded a class, changing nothing', function (): void {
+    $periodo = Periodo::factory()->create(['nombre' => 'Marzo 2027', 'estado' => EstadoPeriodo::EnCurso]);
+    $dictado = Grupo::factory()->for($periodo)->create(['codigo' => 'Grupo A', 'estado' => EstadoGrupo::Cerrado]);
+    $otro = Grupo::factory()->for($periodo)->create(['estado' => EstadoGrupo::Cerrado]);
+    OfertaAcademica::registrarClase($dictado);
+
+    expect(fn () => app(CambiarEstadoPeriodo::class)($periodo->id, EstadoPeriodo::MatriculaAbierta))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'No se puede volver a matrícula abierta en el periodo Marzo 2027: el grupo Grupo A ya tiene clases registradas.')
+        ->and($periodo->refresh()->estado)->toBe(EstadoPeriodo::EnCurso)
+        ->and($otro->refresh()->estado)->toBe(EstadoGrupo::Cerrado);
 });

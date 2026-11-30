@@ -64,7 +64,8 @@ enum EstadoPeriodo: string
         return match ($this) {
             self::Planificado => [self::MatriculaAbierta],
             self::MatriculaAbierta => [self::EnCurso],
-            self::EnCurso => [self::Cerrado],
+            // Back to enrollment only to undo an early start; CambiarEstadoPeriodo refuses it once a class was recorded.
+            self::EnCurso => [self::Cerrado, self::MatriculaAbierta],
             self::Cerrado => [],
         };
     }

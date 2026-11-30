@@ -8,6 +8,7 @@ use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Periodo;
+use App\Modules\Docencia\Contracts\ClasesDictadasDelGrupo;
 use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 final readonly class CambiarEstadoPeriodo
 {
-    public function __construct(private CambiarEstadoGrupo $cambiarEstadoGrupo) {}
+    public function __construct(private CambiarEstadoGrupo $cambiarEstadoGrupo, private ClasesDictadasDelGrupo $clasesDictadasDelGrupo) {}
 
     /**
      * @param  bool  $antesDelInicio  the user confirmed starting classes before the period start date
@@ -31,9 +32,10 @@ final readonly class CambiarEstadoPeriodo
 
             $periodo->estado->asegurarTransicionA($destino);
 
-            match ($destino) {
-                EstadoPeriodo::EnCurso => $this->iniciarClases($periodo, $antesDelInicio),
-                EstadoPeriodo::Cerrado => $this->cerrarGrupos($periodo),
+            match (true) {
+                $destino === EstadoPeriodo::EnCurso => $this->iniciarClases($periodo, $antesDelInicio),
+                $destino === EstadoPeriodo::Cerrado => $this->cerrarGrupos($periodo),
+                $periodo->estado === EstadoPeriodo::EnCurso => $this->volverAMatricula($periodo),
                 default => null,
             };
 
@@ -62,6 +64,23 @@ final readonly class CambiarEstadoPeriodo
         }
 
         $this->cerrarGruposCompletos($periodo);
+    }
+
+    // Undoes an early start: with the groups locked (the lock class recording takes) no class may exist yet; the period reopens first, since a group only reopens in a period with enrollment open.
+    private function volverAMatricula(Periodo $periodo): void
+    {
+        /** @var Collection<int, Grupo> $grupos */
+        $grupos = Grupo::query()->where('periodo_id', $periodo->id)->orderBy('id')->lockForUpdate()->get();
+        $conClases = $grupos->filter(fn (Grupo $grupo): bool => ($this->clasesDictadasDelGrupo)($grupo->id))->sortBy('codigo')->pluck('codigo');
+
+        if ($conClases->isNotEmpty()) {
+            $sujeto = $conClases->count() === 1 ? "el grupo {$conClases->first()} ya tiene" : "los grupos {$conClases->implode(', ')} ya tienen";
+
+            throw new ReglaDeNegocioIncumplida("No se puede volver a matrícula abierta en el periodo {$periodo->nombre}: {$sujeto} clases registradas.");
+        }
+
+        $periodo->update(['estado' => EstadoPeriodo::MatriculaAbierta]);
+        $grupos->where('estado', EstadoGrupo::Cerrado)->each(fn (Grupo $grupo): Grupo => ($this->cambiarEstadoGrupo)($grupo->id, EstadoGrupo::Abierto));
     }
 
     // Starting classes closes enrollment in the groups that reached their minimum; the others stay open for someone to start them anyway or cancel them.
