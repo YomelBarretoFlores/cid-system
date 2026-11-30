@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Academico\Enums\EstadoGrupo;
+use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Academico\Enums\PermisoAcademico;
 use App\Modules\Academico\Filament\Resources\Grupos\GrupoResource;
@@ -258,6 +259,18 @@ it('offers each state change only where the transition is allowed', function ():
         ->assertActionVisible(TestAction::make('finalizar')->table($cerrado))
         ->assertActionHidden(TestAction::make('abrir')->table($finalizado))
         ->assertActionHidden(TestAction::make('cancelar')->table($finalizado));
+});
+
+it('hides open and reopen while the period of the group no longer takes enrollments', function (): void {
+    $this->periodo->update(['estado' => EstadoPeriodo::EnCurso]);
+    $programado = Grupo::factory()->create(['periodo_id' => $this->periodo->id, 'estado' => EstadoGrupo::Programado]);
+    $cerrado = Grupo::factory()->create(['periodo_id' => $this->periodo->id, 'estado' => EstadoGrupo::Cerrado]);
+    $this->actingAs($this->gestor);
+
+    Livewire::test(ListGrupos::class)
+        ->assertActionHidden(TestAction::make('abrir')->table($programado))
+        ->assertActionHidden(TestAction::make('abrir')->table($cerrado))
+        ->assertActionVisible(TestAction::make('finalizar')->table($cerrado));
 });
 
 it('changes the state from the group page and explains a refused cancellation', function (): void {
