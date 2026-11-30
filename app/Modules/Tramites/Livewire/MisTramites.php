@@ -110,6 +110,7 @@ final class MisTramites extends Component
             ? "Registramos tu trámite {$tramite->codigo}. Paga la tasa y registra tu recibo en Registro de pagos: el trámite continúa cuando el CILN valide el pago."
             : "Registramos tu trámite {$tramite->codigo}. Te avisaremos por correo cada vez que cambie de estado.");
 
+        session()->flash('tramiteRegistrado', $tramite->codigo);
         $this->redirectRoute('estudiante.tramites');
     }
 

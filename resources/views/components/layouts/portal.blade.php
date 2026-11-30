@@ -127,7 +127,7 @@
     </aside>
 
     <main id="contenido" class="flex min-w-0 flex-col gap-2 sm:gap-3.5">
-        @if (session('estado'))
+        @if (session('estado') && ! session('tramiteRegistrado'))
             <x-portal.alerta tipo="exito">{{ session('estado') }}</x-portal.alerta>
         @endif
         @if (session('error'))

@@ -34,6 +34,24 @@ enum AccionFinal: string
     }
 
     /**
+     * @return array{string, string} the portal icon and its colour, after the SGA report accesses
+     */
+    public function icono(): array
+    {
+        return match ($this) {
+            self::ConstanciaMatricula => ['heroicon-o-identification', 'marino'],
+            self::ConstanciaNotas => ['heroicon-o-clipboard-document-list', 'verde'],
+            self::CertificadoNivel => ['heroicon-o-academic-cap', 'rojo'],
+            self::Traslado => ['heroicon-o-arrows-right-left', 'lila'],
+            self::Retiro => ['heroicon-o-arrow-right-start-on-rectangle', 'rosa'],
+            self::Suficiencia => ['heroicon-o-pencil-square', 'ambar'],
+            self::Reclasificacion => ['heroicon-o-adjustments-horizontal', 'celeste'],
+            self::Acreditacion => ['heroicon-o-check-badge', 'marino'],
+            self::Ninguna, self::Resolucion => ['heroicon-o-document-text', 'celeste'],
+        };
+    }
+
+    /**
      * @return list<CampoFut> the fields this final action reads, so a type can never drop them or make them optional
      */
     public function camposRequeridos(): array

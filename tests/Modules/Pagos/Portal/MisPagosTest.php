@@ -161,13 +161,12 @@ it('heads the page like the SGA payment record with the register receipt action'
         ->assertSeeInOrder(['Registro de pagos', 'Ve todos los pagos que has registrado y registra tus recibos.', 'Registrar recibo', 'Recibos registrados', 'lleva la boleta original al CILN para validarla']);
 });
 
-it('shows the payments in a formal table with one row per payment', function (): void {
+it('shows one receipt line per payment with its concept, operation, channel, date, amount, state and receipt link', function (): void {
     $pago = Pago::factory()->validado()->create(['persona_id' => $this->persona->id, 'concepto_id' => $this->concepto->id, 'medio_pago_id' => MedioDePago::idDe('banco_nacion'), 'numero_operacion' => 'OP-TABLA-1', 'monto' => '150.00', 'fecha_pago' => '2027-02-20']);
 
     $this->actingAs($this->estudiante)->get(route('estudiante.pagos'))
         ->assertOk()
-        ->assertSeeInOrder(['<table class="tabla-portal">', 'N°', 'Concepto', 'N.° de operación', 'Medio', 'Fecha', 'Monto', 'Recibo', 'Estado', '</thead>'], false)
-        ->assertSeeInOrder(['<td', '1', 'Derecho de matrícula', 'OP-TABLA-1', 'Banco de la Nación', '20/02/2027', 'S/ 150.00', 'href="'.route('estudiante.pagos.recibo', $pago).'" target="_blank"', 'Ver', 'Validado', '</tbody>'], false);
+        ->assertSeeInOrder(['Recibos registrados', 'Derecho de matrícula', 'OP-TABLA-1', 'Banco de la Nación', '20/02/2027', 'S/ 150.00', 'Validado', 'href="'.route('estudiante.pagos.recibo', $pago).'" target="_blank"', 'Ver recibo'], false);
 });
 
 it('sums the registered payments by state in the summary', function (): void {
@@ -180,16 +179,16 @@ it('sums the registered payments by state in the summary', function (): void {
 
     $this->actingAs($this->estudiante)->get(route('estudiante.pagos'))
         ->assertOk()
-        ->assertSee('Has registrado pagos por S/ 250.75. Validados: S/ 170.50 · Por validar: S/ 80.25 · Recibos rechazados: 2')
+        ->assertSeeInOrder(['Total registrado', 'S/ 250.75', 'Validado', 'S/ 170.50', 'Por validar', 'S/ 80.25', 'Recibos rechazados', '2'])
         ->assertDontSee('S/ 300.75');
 });
 
-it('shows the rejection reason in the row of the rejected payment', function (): void {
+it('shows the rejection reason in the line of the rejected payment', function (): void {
     Pago::factory()->rechazado()->create(['persona_id' => $this->persona->id, 'concepto_id' => $this->concepto->id, 'numero_operacion' => 'OP-RECHAZO-1', 'motivo_rechazo' => 'El recibo está borroso.']);
 
     $this->actingAs($this->estudiante)->get(route('estudiante.pagos'))
         ->assertOk()
-        ->assertSeeInOrder(['<tbody>', 'Derecho de matrícula', 'Motivo del rechazo: El recibo está borroso.', 'OP-RECHAZO-1', 'Rechazado', '</tbody>'], false);
+        ->assertSeeInOrder(['Recibos registrados', 'Derecho de matrícula', 'OP-RECHAZO-1', 'Motivo del rechazo: El recibo está borroso.', 'Rechazado'], false);
 });
 
 it('keeps the register form hidden until the student asks to register a receipt', function (): void {

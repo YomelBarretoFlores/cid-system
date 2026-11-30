@@ -28,16 +28,17 @@ beforeEach(function (): void {
     $this->constancia = TipoTramite::query()->where('codigo', 'CONSTANCIA-MATRICULA')->sole();
 });
 
-it('lists the student\'s trámites in a table with their code, stage, state and observation, and badges the observed ones in the menu', function (): void {
+it('lists the student\'s trámites as cards with their number, stage tracker, state and observation, and badges the observed ones in the menu', function (): void {
     $observado = Tramite::factory()->for($this->constancia)->create(['persona_id' => $this->persona->id, 'etapa_actual' => 1]);
     DB::table('tra_tramites')->where('id', $observado->id)->update(['estado' => 'observado', 'observacion' => 'El recibo no se lee. Sube una foto más nítida.']);
     $ajeno = Tramite::factory()->for($this->constancia)->create();
 
     $this->actingAs($this->user)->get(route('estudiante.tramites'))
         ->assertOk()
-        ->assertSeeTextInOrder(['Mis trámites', 'Código', 'Trámite', 'Iniciado el', 'Etapa actual', 'Estado', 'Documento',
-            $observado->refresh()->codigo, 'Constancia de matrícula', $observado->created_at->timezone('America/Lima')->format('d/m/Y'), 'Pago validado', 'Observado', '—',
-            'El recibo no se lee. Sube una foto más nítida.', 'Ver etapas', 'Nuevo trámite'])
+        ->assertSeeTextInOrder(['Mis trámites',
+            'N.º '.$observado->refresh()->codigo, 'Constancia de matrícula', 'Iniciado el '.$observado->created_at->timezone('America/Lima')->format('d/m/Y'), 'Observado', 'Pago validado',
+            'Observación: El recibo no se lee. Sube una foto más nítida.', 'Imprimir cargo', 'Nuevo trámite'])
+        ->assertDontSeeText('Descargar documento')
         ->assertSeeText('Etapa 2 de 4: Pago validado')
         ->assertSeeText('33 % de avance')
         ->assertSeeTextInOrder(['Trámites', '1'])
@@ -48,7 +49,7 @@ it('starts a trámite chosen from the list of types with the data its final acti
     $this->actingAs($this->user);
 
     Livewire::test(MisTramites::class)
-        ->assertSeeTextInOrder(['Nuevo trámite', 'Trámite', 'Tasa', 'Constancia de matrícula', 'Constancia', 'Elegir'])
+        ->assertSeeTextInOrder(['Nuevo trámite', 'Constancia de matrícula', 'Tasa: Constancia', 'Elegir', '¿Cómo funciona?'])
         ->assertSeeHtml('wire:click="elegir('.$this->constancia->id.')"')
         ->assertDontSeeText('Elige tu matrícula')
         ->call('elegir', $this->constancia->id)
@@ -180,4 +181,14 @@ it('prints the receipt of the student\'s own trámite only', function (): void {
             'Y expongo que', 'Solicito una constancia de estudios para mi trabajo.', 'Adjuntos', '1']);
 
     $this->get(route('estudiante.tramites.cargo', $ajeno->codigo))->assertNotFound();
+});
+
+it('confirms a new trámite with its number in a panel instead of the plain notice', function (): void {
+    $tramite = Tramite::factory()->for($this->constancia)->create(['persona_id' => $this->persona->id])->refresh();
+
+    $this->actingAs($this->user)->withSession(['estado' => "Registramos tu trámite {$tramite->codigo}.", 'tramiteRegistrado' => $tramite->codigo])
+        ->get(route('estudiante.tramites'))
+        ->assertOk()
+        ->assertSeeTextInOrder(['Trámite registrado', 'Tu número de trámite', $tramite->codigo, "Registramos tu trámite {$tramite->codigo}.", 'Imprimir cargo', 'Mis trámites'])
+        ->assertSee(route('estudiante.tramites.cargo', $tramite->codigo));
 });
