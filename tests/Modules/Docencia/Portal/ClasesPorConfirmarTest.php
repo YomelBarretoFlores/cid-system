@@ -213,6 +213,8 @@ it('does not list for the alternate a class the delegate can confirm, but keeps 
         ->assertSee('No tienes clases por confirmar.')
         ->assertDontSee('Clase del 10/03/2027');
 
+    expect(app(ClasesPorConfirmarDelDelegado::class)($this->luis->persona_id))->toBe(0);
+
     $this->actingAs(usuarioDeLaMatricula($this->luis))->get(route('estudiante.inicio'))
         ->assertSee('href="'.route('estudiante.clases').'" wire:navigate.hover', false);
 });
