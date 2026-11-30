@@ -8,6 +8,7 @@ use App\Modules\Matricula\Contracts\ActividadDeEstudiante;
 use App\Modules\Matricula\Models\Matricula;
 use App\Modules\Matricula\Models\SolicitudClasificacion;
 use App\Modules\Pagos\Contracts\ResumenDePagosDePersona;
+use App\Modules\Pagos\Data\PagoRechazado;
 
 final readonly class ActividadDeEstudianteDePersona implements ActividadDeEstudiante
 {
@@ -21,6 +22,6 @@ final readonly class ActividadDeEstudianteDePersona implements ActividadDeEstudi
 
         $pagos = ($this->pagos)($personaId);
 
-        return $pagos->porValidar + $pagos->validados > 0 || $pagos->ultimoRechazo instanceof \App\Modules\Pagos\Data\PagoRechazado;
+        return $pagos->porValidar + $pagos->validados > 0 || $pagos->ultimoRechazo instanceof PagoRechazado;
     }
 }
