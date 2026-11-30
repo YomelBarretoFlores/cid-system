@@ -103,7 +103,7 @@ En la parte inferior del menú aparece el nombre del docente; al presionarlo se 
 **Propósito:** cambiar su contraseña, pasar al portal de estudiante (cuando corresponda) o salir del sistema de forma segura.
 
 1. Presione su nombre en la parte inferior del menú lateral.
-2. Presione **Perfil** para cambiar su contraseña: su nombre y su correo se muestran sin poder editarse, porque los registra el CILN. Escriba la nueva contraseña, confírmela, escriba su contraseña actual y presione **Guardar cambios**.
+2. Elija el perfil para cambiar su contraseña: su nombre y su correo se muestran sin poder editarse, porque los registra el CILN. Escriba la **Nueva contraseña**, repítala en **Confirmar nueva contraseña**, escriba su **Contraseña actual** y pulse **Guardar cambios**.
 3. Si también estudia en el CILN (tiene alguna matrícula, una solicitud de examen de clasificación o un pago registrado), aparece la opción **Mi portal de estudiante**; al presionarla se abre el portal del estudiante con la misma sesión. Para empezar a estudiar sin haber registrado aún un pago, ingrese a la dirección del portal del estudiante (/estudiante) o acérquese a la oficina del CILN.
 4. Para terminar la sesión, presione **Salir**.
 
