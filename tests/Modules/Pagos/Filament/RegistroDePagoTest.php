@@ -193,3 +193,19 @@ it('keeps an amount the cashier typed when the payment date changes', function (
         ->fillForm(['monto' => '20.00', 'fecha_pago' => now('America/Lima')->subDay()->toDateString()])
         ->assertSchemaStateSet(['monto' => '20.00']);
 });
+
+it('leaves pending a payment registered with validate now when its operation number is already used with another channel', function (): void {
+    Pago::factory()->create(['numero_operacion' => 'RC-000123', 'medio_pago_id' => MedioDePago::idDe('pagalo_pe')]);
+    $this->cajero->givePermissionTo([PermisoPago::Validar->value, PermisoPago::ValidarPropios->value]);
+    $this->actingAs($this->cajero);
+
+    Livewire::test(CreatePago::class)
+        ->fillForm(datosDelRegistro(['validar_ahora' => true]))
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified('El pago quedó pendiente');
+
+    expect(Pago::query()->where('medio_pago_id', MedioDePago::idDe('caja_presencial'))->sole())
+        ->estado->toBe(EstadoPago::Pendiente)
+        ->validado_por->toBeNull();
+});

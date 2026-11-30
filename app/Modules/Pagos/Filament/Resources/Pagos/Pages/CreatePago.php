@@ -10,6 +10,7 @@ use App\Modules\Pagos\Actions\ValidarPago;
 use App\Modules\Pagos\Data\RegistroDePago;
 use App\Modules\Pagos\Filament\Resources\Pagos\PagoResource;
 use App\Modules\Pagos\Models\Pago;
+use App\Modules\Pagos\Support\AlertasDePago;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\AccionDeNegocio;
 use Carbon\CarbonImmutable;
@@ -69,19 +70,32 @@ final class CreatePago extends CreateRecord
         return ($data['validar_ahora'] ?? false) === true ? $this->validarAhora($pago) : $pago;
     }
 
-    // The payment is already saved; if validating it fails (for example, an amount that needs a justification) it stays pending and the reason is shown.
+    // The payment is already saved; with a warning to review (the alerts the payment page shows) or a failed validation it stays pending and the reason is shown.
     private function validarAhora(Pago $pago): Pago
     {
+        $alertas = AlertasDePago::de($pago);
+
+        if ($alertas !== []) {
+            $this->avisarPendiente(implode(' ', $alertas).' Revísalo y valídalo desde su ficha.');
+
+            return $pago;
+        }
+
         try {
             $validado = app(ValidarPago::class)($pago->id, AccionDeNegocio::usuario(), boletaOriginalVerificada: true);
             $this->validado = true;
 
             return $validado;
         } catch (ReglaDeNegocioIncumplida $error) {
-            Notification::make()->warning()->title('El pago quedó pendiente')->body($error->getMessage().' Valídalo desde su ficha.')->persistent()->send();
+            $this->avisarPendiente($error->getMessage().' Valídalo desde su ficha.');
 
             return $pago;
         }
+    }
+
+    private function avisarPendiente(string $motivo): void
+    {
+        Notification::make()->warning()->title('El pago quedó pendiente')->body($motivo)->persistent()->send();
     }
 
     protected function getCreatedNotificationTitle(): string
