@@ -54,6 +54,11 @@ final class PreActaDelGrupo extends Page
     /** @var array<int, array<int, string>> */
     public array $notas = [];
 
+    // What was saved when the page loaded; the page compares it with `notas` to mark unsaved changes.
+    /** @var array<int, array<int, string>> */
+    #[Locked]
+    public array $notasGuardadas = [];
+
     public static function getRelativeRouteName(Panel $panel): string
     {
         return 'grupos.notas';
@@ -185,6 +190,7 @@ final class PreActaDelGrupo extends Page
                 ->mapWithKeys(fn (ComponenteDeEvaluacion $componente): array => [$componente->id => $guardadas["{$estudiante->matriculaId}.{$componente->id}"] ?? ''])
                 ->all()])
             ->all() : [];
+        $this->notasGuardadas = $this->notas;
     }
 
     private function esquema(): ?EsquemaDeEvaluacion

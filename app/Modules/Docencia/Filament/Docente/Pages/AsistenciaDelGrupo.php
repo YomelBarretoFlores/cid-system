@@ -63,6 +63,11 @@ final class AsistenciaDelGrupo extends Page
     /** @var array<int, string> */
     public array $estados = [];
 
+    // What was saved when the class loaded; the page compares it with `estados` to mark unsaved changes.
+    /** @var array<int, string> */
+    #[Locked]
+    public array $estadosBase = [];
+
     public ?string $tema = null;
 
     // The call shown when the class was loaded, so a save near a window edge goes to the call the teacher filled in.
@@ -361,6 +366,7 @@ final class AsistenciaDelGrupo extends Page
         $this->estados = collect($this->estudiantes())
             ->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $this->estadoGuardado($this->guardadas[$estudiante->matriculaId] ?? null)])
             ->all();
+        $this->estadosBase = $this->estados;
     }
 
     /**

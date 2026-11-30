@@ -210,3 +210,23 @@ it('lays the grades out as a table with the progress of each component under its
         ->assertSeeTextInOrder(['N.º', 'Apellidos y nombres', 'Expresión oral', '0 de 2', 'Examen parcial', '0 de 2', '1', 'Álvarez Mejía, Luis', '2', 'Quispe Rojas, Ana'])
         ->assertDontSeeText('Camino al acta final');
 });
+
+it('renders the unsaved-changes guard with an empty counter and the saved grades as baseline', function (): void {
+    NotaParcial::query()->create(['grupo_id' => $this->grupo->id, 'matricula_id' => $this->ana->id, 'componente_id' => $this->parcial->id, 'nota' => '14.50', 'registrado_por' => $this->usuario->id]);
+
+    Livewire::actingAs($this->usuario)
+        ->test(PreActaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSet("notasGuardadas.{$this->ana->id}.{$this->parcial->id}", '14.50')
+        ->assertSet("notasGuardadas.{$this->luis->id}.{$this->oral->id}", '')
+        ->assertSeeHtml('data-cambios x-text="texto"></p>');
+});
+
+it('keeps the saved grades as baseline while typing and moves it after saving', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(PreActaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->set("notas.{$this->ana->id}.{$this->oral->id}", '12,5')
+        ->assertSet("notasGuardadas.{$this->ana->id}.{$this->oral->id}", '')
+        ->call('guardar')
+        ->assertSet("notasGuardadas.{$this->ana->id}.{$this->oral->id}", '12.50')
+        ->assertSet("notas.{$this->ana->id}.{$this->oral->id}", '12.50');
+});

@@ -503,7 +503,7 @@ it('edits only the closing column during the closing window and shows the start 
 it('edits only the start column during the start window and shows the closing column empty', function (): void {
     $html = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->html();
 
-    expect(filaDe($html, 'Quispe Rojas, Ana'))->toMatch('/<td class="centro"><button[^>]*> ?P ?<\/button><\/td><td class="centro"><span[^>]*aria-label="Sin llamado">—<\/span>/')
+    expect(filaDe($html, 'Quispe Rojas, Ana'))->toMatch('/<td class="centro"><button[^>]*> ?P ?(?:<span class="sr-only"[^>]*>[^<]*<\/span>)?<\/button><\/td><td class="centro"><span[^>]*aria-label="Sin llamado">—<\/span>/')
         ->and(substr_count($html, 'data-marca='))->toBe(2);
 });
 
@@ -539,4 +539,31 @@ it('shows a rejected rule as a danger notification and no callout', function ():
     $pagina->call('guardar')
         ->assertNotified(Notification::make()->danger()->title('El grupo ING-01-A está Finalizado; la asistencia solo se registra en grupos abiertos o cerrados.'))
         ->assertDontSeeHtml('fi-callout');
+});
+
+it('renders the unsaved-changes guard with an empty counter and the saved states as baseline', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSet('estadosBase', [$this->luis->id => 'presente', $this->ana->id => 'presente'])
+        ->assertSeeHtml('data-cambios x-text="texto"></p>')
+        ->assertSeeHtml('x-bind:data-sin-guardar="cambiada('.$this->ana->id.')"');
+});
+
+it('keeps the baseline while the teacher edits and moves it to the saved states after saving', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->set("estados.{$this->ana->id}", 'falta')
+        ->assertSet('estadosBase', [$this->luis->id => 'presente', $this->ana->id => 'presente'])
+        ->call('guardar')
+        ->assertSet('estadosBase', [$this->luis->id => 'presente', $this->ana->id => 'falta'])
+        ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'falta']);
+});
+
+it('loads the baseline of the selected class, not the previous one', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->set("estados.{$this->ana->id}", 'falta')
+        ->call('seleccionar', '2027-03-08|18:00')
+        ->assertSet('estadosBase', [$this->luis->id => 'presente', $this->ana->id => 'presente'])
+        ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'presente']);
 });

@@ -10,9 +10,9 @@
     @if (! $hayClases)
         <x-filament::empty-state heading="Este grupo todavía no tiene clases para registrar." description="Solo se registran clases del horario cuyo llamado de inicio ya abrió." icon="heroicon-o-calendar-days" />
     @else
-        <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <x-ciln.cambios-sin-guardar actual="estados" base="estadosBase" class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
             <nav aria-label="Clases del grupo">
-                <ul class="flex gap-2 overflow-x-auto pb-1 lg:max-h-[70vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible"
+                <ul x-on:click.capture="if ($event.target.closest('[data-clase]') && ! confirmar()) { $event.stopPropagation(); }" class="flex gap-2 overflow-x-auto pb-1 lg:max-h-[70vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible"
                     x-data x-init="$nextTick(() => $el.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))">
                     @foreach ($clases as $clase)
                         <li class="shrink-0 lg:shrink">
@@ -35,11 +35,12 @@
                 @if (! $hayEstudiantes)
                     <x-filament::empty-state heading="El grupo no tiene estudiantes matriculados." icon="heroicon-o-user-group" />
                 @elseif ($boton)
-                    <div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <x-filament::button type="submit">{{ $boton }}</x-filament::button>
+                        <x-ciln.contador-de-cambios />
                     </div>
                 @endif
             </form>
-        </div>
+        </x-ciln.cambios-sin-guardar>
     @endif
 </x-filament-panels::page>

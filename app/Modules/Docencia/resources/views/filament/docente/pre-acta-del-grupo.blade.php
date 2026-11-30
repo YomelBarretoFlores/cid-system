@@ -17,6 +17,7 @@
         @endif
 
         @php($columnas = $esquema->ingresadas())
+        <x-ciln.cambios-sin-guardar actual="notas" base="notasGuardadas" :numerico="true" class="min-w-0">
         <form wire:submit="guardar" novalidate class="flex min-w-0 flex-col gap-3">
             <p class="text-sm text-secundario">{{ $esquema->nombre }} · notas de 0 a {{ PreActaDelGrupo::numero($esquema->notaMaxima) }}, con hasta dos decimales. Deja en blanco lo que aún no evalúas; al cerrar, una nota en blanco cuenta como cero.</p>
 
@@ -44,9 +45,10 @@
                                         @if ($cerradas)
                                             {{ ($notas[$estudiante->matriculaId][$componente->id] ?? '') ?: '—' }}
                                         @else
-                                            <x-filament::input.wrapper class="mx-auto w-[4.5rem]">
+                                            <x-filament::input.wrapper class="mx-auto w-[4.5rem]" x-bind:class="cambiada('{{ $estudiante->matriculaId }}', '{{ $componente->id }}') && 'ring-2! ring-acento!'">
                                                 <x-filament::input type="text" inputmode="decimal" placeholder="—" class="px-1.5! py-1! text-center text-sm!" wire:model="notas.{{ $estudiante->matriculaId }}.{{ $componente->id }}" aria-label="{{ $componente->nombre }} de {{ $estudiante->nombreCompleto }}" />
                                             </x-filament::input.wrapper>
+                                            <span class="sr-only" x-show="cambiada('{{ $estudiante->matriculaId }}', '{{ $componente->id }}')" x-cloak>sin guardar</span>
                                         @endif
                                     </td>
                                 @endforeach
@@ -57,10 +59,12 @@
             </div>
 
             @unless ($cerradas)
-                <div class="sticky bottom-0 z-10 border-t border-borde bg-tarjeta py-3">
+                <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-borde bg-tarjeta py-3">
                     <x-filament::button type="submit">Guardar notas</x-filament::button>
+                    <x-ciln.contador-de-cambios />
                 </div>
             @endunless
         </form>
+    </x-ciln.cambios-sin-guardar>
     @endif
 </x-filament-panels::page>
