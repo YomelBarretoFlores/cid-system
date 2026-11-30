@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Modules\Docencia\Http\Middleware\AutenticarAlPanelDocente;
+use App\Modules\Matricula\Contracts\ActividadDeEstudiante;
 use App\Modules\Personas\Contracts\FichaDelUsuario;
 use App\Shared\Audit\Http\Middleware\EstablecerContextoAuditoria;
 use App\Shared\Auth\Filament\EditarPerfil;
@@ -26,7 +27,7 @@ final class DocentePanelProvider extends PanelProvider
                     ->label('Mi portal de estudiante')
                     ->icon(Heroicon::OutlinedAcademicCap)
                     ->url(fn (): string => route('estudiante.inicio'))
-                    ->visible(fn (): bool => app(FichaDelUsuario::class)((int) auth()->id()) !== null),
+                    ->visible(fn (): bool => $this->estudiaEnElCiln()),
             ])
             ->authMiddleware([
                 AutenticarAlPanelDocente::class,
@@ -34,5 +35,13 @@ final class DocentePanelProvider extends PanelProvider
             ], isPersistent: true);
 
         return AparienciaDelPanel::descubrir($panel, '/Docente');
+    }
+
+    // Every teacher has a person record, so the student portal is offered only to one who also studies.
+    private function estudiaEnElCiln(): bool
+    {
+        $ficha = app(FichaDelUsuario::class)((int) auth()->id());
+
+        return $ficha !== null && app(ActividadDeEstudiante::class)($ficha->personaId);
     }
 }

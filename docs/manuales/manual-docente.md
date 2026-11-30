@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Docente
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.8
+version: 1.9
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -21,6 +21,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.6 | 27/11/2026 | La pre-acta en PDF sigue el formato del registro de evaluación, con la leyenda y los recuadros de firma | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.7 | 30/11/2026 | Nueva opción **Mi horario** con la semana de clases de los grupos a cargo | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.8 | 30/11/2026 | Asistencia: el llamado de cierre incluye a todos los estudiantes y su resultado prevalece; llamado de cierre sin llamado de inicio; registro posterior con plazo de 48 horas, que completa una clase con solo llamado de inicio; clases «No dictada»; alterno del delegado; nueva pantalla con la lista de clases a la izquierda y botones P y A | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.9 | 30/11/2026 | Perfil del docente para cambiar la contraseña; la opción Mi portal de estudiante solo aparece si el docente también estudia en el CILN | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -97,13 +98,14 @@ El menú lateral del Portal Docente tiene tres opciones:
 
 En la parte inferior del menú aparece el nombre del docente; al presionarlo se despliega el menú de usuario. En pantallas grandes, la opción **Contraer el menú** (atajo Ctrl o ⌘ + B) reduce el menú lateral a sus iconos para ganar espacio, y **Expandir el menú** lo devuelve a su tamaño. En teléfonos, el menú se abre con el botón de menú de la parte superior.
 
-## 2.5. Mi portal de estudiante y cerrar sesión
+## 2.5. Perfil, mi portal de estudiante y cerrar sesión
 
-**Propósito:** cambiar al portal de estudiante (cuando corresponda) o salir del sistema de forma segura.
+**Propósito:** cambiar su contraseña, pasar al portal de estudiante (cuando corresponda) o salir del sistema de forma segura.
 
 1. Presione su nombre en la parte inferior del menú lateral.
-2. Aparece la opción **Mi portal de estudiante**, porque la cuenta del docente está vinculada a su ficha de persona; al presionarla se abre el portal del estudiante con la misma sesión, donde puede modificar sus datos y su contraseña y, si también estudia en el CILN, realizar sus procesos de estudiante.
-3. Para terminar la sesión, presione **Salir**.
+2. Presione **Perfil** para cambiar su contraseña: su nombre y su correo se muestran sin poder editarse, porque los registra el CILN. Escriba la nueva contraseña, confírmela, escriba su contraseña actual y presione **Guardar cambios**.
+3. Si también estudia en el CILN (tiene alguna matrícula, una solicitud de examen de clasificación o un pago registrado), aparece la opción **Mi portal de estudiante**; al presionarla se abre el portal del estudiante con la misma sesión. Para empezar a estudiar sin haber registrado aún un pago, ingrese a la dirección del portal del estudiante (/estudiante) o acérquese a la oficina del CILN.
+4. Para terminar la sesión, presione **Salir**.
 
 **Resultado esperado:** con **Salir**, el sistema cierra la sesión y ya no permite ver el portal sin volver a ingresar. Se recomienda cerrar sesión siempre al terminar, en especial en equipos compartidos.
 

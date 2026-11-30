@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Modules\Docencia\Models\Docente;
+use App\Modules\Matricula\Models\Matricula;
+use App\Modules\Matricula\Models\SolicitudClasificacion;
+use App\Modules\Pagos\Models\Pago;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
 use Tests\Support\PortalDocente;
@@ -43,14 +46,28 @@ it('opens the teacher panel without the staff sign-in or a second factor', funct
         ->assertSee('PORTAL DOCENTE');
 });
 
-it('links every teacher to the student portal from the user menu', function (): void {
+it('links the student portal from the user menu only for a teacher who also studies', function (): void {
     [$usuario] = PortalDocente::docente();
+
+    $this->actingAs($usuario)->get('/docente')->assertOk()->assertDontSee('Mi portal de estudiante');
+
+    Pago::factory()->create(['persona_id' => Persona::query()->where('user_id', $usuario->id)->value('id')]);
 
     $this->actingAs($usuario)
         ->get('/docente')
         ->assertSee('Mi portal de estudiante')
         ->assertSee(route('estudiante.inicio'));
 });
+
+it('links the student portal to a teacher with an enrollment or a placement request', function (string $actividad): void {
+    [$usuario] = PortalDocente::docente();
+    $personaId = (int) Persona::query()->where('user_id', $usuario->id)->value('id');
+    $actividad === 'matricula'
+        ? Matricula::factory()->create(['persona_id' => $personaId])
+        : SolicitudClasificacion::factory()->create(['persona_id' => $personaId]);
+
+    $this->actingAs($usuario)->get('/docente')->assertSee('Mi portal de estudiante');
+})->with(['matricula', 'clasificacion']);
 
 it('signs the teacher out to the portal sign-in', function (): void {
     [$usuario] = PortalDocente::docente();
