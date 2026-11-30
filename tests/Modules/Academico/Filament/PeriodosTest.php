@@ -214,7 +214,7 @@ it('goes back to enrollment open from the period page', function (): void {
     $this->actingAs($this->gestor);
 
     Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
-        ->assertActionExists('volverAMatricula', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'Solo se puede mientras ningún grupo del periodo tenga clases registradas'))
+        ->assertActionExists('volverAMatricula', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'Solo si ningún grupo tiene clases registradas.'))
         ->callAction('volverAMatricula')
         ->assertNotified('Matrícula abierta otra vez');
 
@@ -278,7 +278,7 @@ it('names the start action after the period and, ahead of the start date, says t
     Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
         ->assertActionHasLabel('iniciarClases', 'Iniciar periodo')
         ->mountAction('iniciarClases')
-        ->assertMountedActionModalSee('Las clases siguen empezando el 01/03/2027, según el calendario del periodo; para adelantarlas, cambie la fecha de inicio de clases.');
+        ->assertMountedActionModalSee('Las clases siguen empezando el 01/03/2027.');
 });
 
 it('explains why a period with open groups cannot be closed', function (): void {
@@ -318,7 +318,7 @@ it('starts classes closing the groups that reached their minimum and names the o
     $this->actingAs($this->gestor);
 
     Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
-        ->assertActionExists('iniciarClases', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'los grupos que llegaron a su cupo mínimo dejan de recibir matrículas'))
+        ->assertActionExists('iniciarClases', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'Se cierra la matrícula y los grupos que llegaron a su cupo mínimo pasan a Cerrado.'))
         ->callAction('iniciarClases')
         ->assertNotified('Quedaron abiertos por no llegar a su cupo mínimo: Grupo B (3 de 10). Ciérralos para iniciarlos de todas formas, o cancélalos.');
 
