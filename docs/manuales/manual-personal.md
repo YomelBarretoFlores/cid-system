@@ -395,7 +395,7 @@ Matrícula extemporánea: si el periodo la tiene, los grupos siguen abiertos a l
 |---|---|---|
 | Planificado | (al crear) | Se preparan grupos y horarios; aún no hay matrícula. |
 | Matrícula abierta | **Abrir matrícula** | Los estudiantes pueden matricularse en los grupos abiertos del periodo. |
-| En curso | **Iniciar clases** | Se cierra la matrícula del periodo y comienzan las clases. Si la fecha de inicio de clases aún no llega, la confirmación advierte que se iniciarán antes. |
+| En curso | **Iniciar clases** | Se cierra la matrícula del periodo y comienzan las clases. Los grupos abiertos que llegaron a su cupo mínimo pasan a **Cerrado**; los que no llegaron quedan abiertos y un aviso los lista con sus matriculados (por ejemplo «Grupo B (3 de 10)») para cerrarlos de todas formas o cancelarlos. Si la fecha de inicio de clases aún no llega, la confirmación advierte que se iniciarán antes. Si nadie lo pulsa, el sistema inicia las clases solo en la fecha de inicio, a las 00:05, de la misma forma. |
 | Cerrado | **Cerrar periodo** | Los grupos cerrados pasan a Finalizado y los programados se cancelan. No se puede cerrar mientras algún grupo esté **Abierto**. |
 
 Resultado esperado: el estado del periodo se actualiza en el listado.

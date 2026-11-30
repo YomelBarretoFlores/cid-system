@@ -31,13 +31,11 @@ final readonly class CambiarEstadoPeriodo
 
             $periodo->estado->asegurarTransicionA($destino);
 
-            if ($destino === EstadoPeriodo::EnCurso && ! $antesDelInicio) {
-                $this->asegurarFechaDeInicio($periodo);
-            }
-
-            if ($destino === EstadoPeriodo::Cerrado) {
-                $this->cerrarGrupos($periodo);
-            }
+            match ($destino) {
+                EstadoPeriodo::EnCurso => $this->iniciarClases($periodo, $antesDelInicio),
+                EstadoPeriodo::Cerrado => $this->cerrarGrupos($periodo),
+                default => null,
+            };
 
             $periodo->update(['estado' => $destino]);
 
@@ -55,6 +53,25 @@ final readonly class CambiarEstadoPeriodo
         if (self::empiezaDespuesDeHoy($periodo)) {
             throw new ReglaDeNegocioIncumplida("Las clases del periodo {$periodo->nombre} empiezan el {$periodo->fecha_inicio->format('d/m/Y')}. Para iniciarlas antes hay que confirmarlo.");
         }
+    }
+
+    private function iniciarClases(Periodo $periodo, bool $antesDelInicio): void
+    {
+        if (! $antesDelInicio) {
+            $this->asegurarFechaDeInicio($periodo);
+        }
+
+        $this->cerrarGruposCompletos($periodo);
+    }
+
+    // Starting classes closes enrollment in the groups that reached their minimum; the others stay open for someone to start them anyway or cancel them.
+    private function cerrarGruposCompletos(Periodo $periodo): void
+    {
+        /** @var Collection<int, Grupo> $grupos */
+        $grupos = Grupo::query()->where('periodo_id', $periodo->id)->orderBy('id')->lockForUpdate()->get();
+
+        $grupos->filter(fn (Grupo $grupo): bool => $grupo->estado === EstadoGrupo::Abierto && $grupo->matriculados >= $grupo->cupo_minimo)
+            ->each(fn (Grupo $grupo): Grupo => ($this->cambiarEstadoGrupo)($grupo->id, EstadoGrupo::Cerrado));
     }
 
     private function cerrarGrupos(Periodo $periodo): void

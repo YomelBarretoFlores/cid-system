@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Academico\Actions\IniciarClasesPendientes;
 use App\Modules\Certificacion\Contracts\MatriculasAprobadas;
 use App\Modules\Matricula\Actions\ExpirarSolicitudesDeClasificacion;
 use App\Modules\Matricula\Actions\HabilitarCiclosSiguientes;
@@ -24,6 +25,11 @@ Artisan::command('inspire', function (): void {
 Artisan::command('clasificacion:expirar', function (ExpirarSolicitudesDeClasificacion $expirar): void {
     $this->info('Solicitudes de clasificación vencidas: '.$expirar());
 })->purpose('Mark placement test requests past their date as expired');
+
+Artisan::command('academico:iniciar-clases', function (IniciarClasesPendientes $iniciar): void {
+    $iniciados = $iniciar();
+    $this->info('Periodos iniciados: '.($iniciados === [] ? 'ninguno' : implode(', ', $iniciados)));
+})->purpose('Start the classes of the periods whose start date arrived, closing the groups that reached their minimum');
 
 Artisan::command('matricula:recalcular-habilitaciones', function (MatriculasAprobadas $aprobadas, HabilitarCiclosSiguientes $habilitar): void {
     $this->info('Habilitaciones actualizadas: '.$habilitar($aprobadas()));
@@ -83,6 +89,9 @@ Artisan::command('docs:diccionario-de-datos {--ruta=docs/manuales/diccionario-de
     File::put($ruta, $diccionario());
     $this->info("Diccionario de datos generado en {$ruta}");
 })->purpose('Write the data dictionary from the PostgreSQL catalog and its table and column comments');
+
+// A period starts on its date even if nobody pressed "Iniciar clases"; pressing it earlier still works.
+Schedule::command('academico:iniciar-clases')->dailyAt('00:05')->timezone('America/Lima');
 
 Schedule::command('clasificacion:expirar')->dailyAt('00:10')->timezone('America/Lima');
 

@@ -297,3 +297,18 @@ it('sets a late enrollment window after the regular one and lists its end', func
         ->assertTableColumnFormattedStateSet('matricula_extemporanea_fin', '12/04/2027', $periodo)
         ->assertTableColumnExists('matricula_extemporanea_fin', fn ($columna): bool => $columna->getLabel() === 'Matrícula extemporánea hasta');
 });
+
+it('starts classes closing the groups that reached their minimum and names the ones left open', function (): void {
+    $this->periodo->update(['estado' => EstadoPeriodo::MatriculaAbierta]);
+    $completo = Grupo::factory()->for($this->periodo)->create(['codigo' => 'Grupo A', 'cupo_minimo' => 1, 'matriculados' => 1]);
+    Grupo::factory()->for($this->periodo)->create(['codigo' => 'Grupo B', 'cupo_minimo' => 10, 'matriculados' => 3]);
+    $this->actingAs($this->gestor);
+
+    Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
+        ->assertActionExists('iniciarClases', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'los grupos que llegaron a su cupo mínimo dejan de recibir matrículas'))
+        ->callAction('iniciarClases')
+        ->assertNotified('Quedaron abiertos por no llegar a su cupo mínimo: Grupo B (3 de 10). Ciérralos para iniciarlos de todas formas, o cancélalos.');
+
+    expect($completo->refresh()->estado)->toBe(EstadoGrupo::Cerrado)
+        ->and($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::EnCurso);
+});

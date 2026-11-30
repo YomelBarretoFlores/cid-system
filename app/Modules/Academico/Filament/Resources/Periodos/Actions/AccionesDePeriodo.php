@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Modules\Academico\Filament\Resources\Periodos\Actions;
 
 use App\Modules\Academico\Actions\CambiarEstadoPeriodo;
+use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
+use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Periodo;
 use App\Shared\Support\Filament\AccionDeNegocio;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 
 final class AccionesDePeriodo
 {
+    private const string AL_INICIAR = 'La matrícula del periodo se cerrará y los grupos que llegaron a su cupo mínimo dejan de recibir matrículas (pasan a Cerrado). Si nadie lo pulsa, el sistema inicia las clases solo en la fecha de inicio.';
+
     /**
      * @return list<Action>
      */
@@ -27,8 +32,9 @@ final class AccionesDePeriodo
                 ->icon(Heroicon::OutlinedPlay)
                 ->color('info')
                 ->modalDescription(fn (Periodo $record): string => CambiarEstadoPeriodo::empiezaDespuesDeHoy($record)
-                    ? "La matrícula del periodo se cerrará. Las clases de este periodo empiezan el {$record->fecha_inicio->format('d/m/Y')}: se iniciarán antes de esa fecha."
-                    : 'La matrícula del periodo se cerrará.'),
+                    ? self::AL_INICIAR." Las clases de este periodo empiezan el {$record->fecha_inicio->format('d/m/Y')}: se iniciarán antes de esa fecha."
+                    : self::AL_INICIAR)
+                ->after(fn (Periodo $record) => self::avisarGruposAbiertos($record)),
             self::transicion('cerrar', EstadoPeriodo::Cerrado, 'Cerrar periodo', 'Periodo cerrado')
                 ->icon(Heroicon::OutlinedLockClosed)
                 ->color('warning')
@@ -49,5 +55,24 @@ final class AccionesDePeriodo
                 $exito,
             ))
             ->after(fn (Periodo $record): Periodo => $record->refresh());
+    }
+
+    // A group below its minimum is a decision for staff: start it anyway or cancel it.
+    private static function avisarGruposAbiertos(Periodo $periodo): void
+    {
+        if ($periodo->refresh()->estado !== EstadoPeriodo::EnCurso) {
+            return;
+        }
+
+        $abiertos = Grupo::query()->where('periodo_id', $periodo->id)->where('estado', EstadoGrupo::Abierto)->orderBy('codigo')->get(['codigo', 'matriculados', 'cupo_minimo']);
+
+        if ($abiertos->isEmpty()) {
+            return;
+        }
+
+        $lista = $abiertos->map(fn (Grupo $grupo): string => "{$grupo->codigo} ({$grupo->matriculados} de {$grupo->cupo_minimo})")->implode(', ');
+        Notification::make()->warning()->persistent()
+            ->title("Quedaron abiertos por no llegar a su cupo mínimo: {$lista}. Ciérralos para iniciarlos de todas formas, o cancélalos.")
+            ->send();
     }
 }
