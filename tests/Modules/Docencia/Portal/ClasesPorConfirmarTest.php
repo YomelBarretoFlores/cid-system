@@ -245,3 +245,20 @@ it('keeps showing the delegate their own classes when an alternate is designated
         ->assertSeeInOrder(['Clase del 10/03/2027', 'Sí, se dictó'])
         ->assertDontSee('como alterno');
 });
+
+it('refuses the alternate through the page when the delegate was present at the closing call, and lets them confirm when the delegate was absent', function (): void {
+    claseSinElDelegado();
+    enElPortalALas('20:10');
+    $pagina = Livewire::actingAs(usuarioDeLaMatricula($this->luis))->test(ClasesPorConfirmar::class);
+
+    $pagina->call('confirmar', $this->clase->id)
+        ->assertHasErrors('confirmacion')
+        ->assertSee('El delegado estuvo presente en el llamado de cierre; él confirma esta clase.');
+
+    expect($this->clase->refresh()->only(['confirmacion', 'confirmada_por_matricula_id']))->toBe(['confirmacion' => ConfirmacionDeClase::Pendiente, 'confirmada_por_matricula_id' => null]);
+
+    $this->travelTo(CarbonImmutable::parse('2027-03-15 20:10', 'America/Lima'));
+    $pagina->call('confirmar', $this->claseSinDelegado->id)->assertSee('Confirmaste la clase del 15/03/2027.');
+
+    expect($this->claseSinDelegado->refresh()->only(['confirmacion', 'confirmada_por_matricula_id']))->toBe(['confirmacion' => ConfirmacionDeClase::Confirmada, 'confirmada_por_matricula_id' => $this->luis->id]);
+});

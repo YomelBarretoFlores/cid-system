@@ -8,6 +8,7 @@ use App\Modules\Academico\Models\Periodo;
 use App\Modules\Certificacion\Enums\PermisoCertificacion;
 use App\Modules\Docencia\Contracts\AsistenciaDeMatricula;
 use App\Modules\Docencia\Enums\PermisoDocencia;
+use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\CargaAcademica;
 use App\Modules\Docencia\Models\Docente;
 use App\Modules\Matricula\Enums\PermisoMatricula;
@@ -121,6 +122,24 @@ it('counts a late arrival as present, one who left early as absent and a class w
     Carbon::setTestNow(CarbonImmutable::parse('2027-03-30 10:00', 'America/Lima'));
 
     expect(filasDe(app(GenerarReporteDeAsistencia::class)($this->filtros), 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 6, 4, 2, 67, 2]]);
+});
+
+it('counts rows written under the old rules the same in the report and in the attendance contract', function (): void {
+    $matriculaId = $this->escenario['matricula']->id;
+    $reglasViejas = [['presente', 'falta'], ['falta', null], ['presente', 'presente']];
+    $asistencias = Asistencia::query()->where('matricula_id', $matriculaId)->orderBy('clase_id')->get();
+
+    foreach ($asistencias as $posicion => $asistencia) {
+        [$inicio, $cierre] = $reglasViejas[$posicion];
+        $asistencia->update(['estado' => $inicio, 'estado_cierre' => $cierre]);
+    }
+
+    $contrato = app(AsistenciaDeMatricula::class)($matriculaId, $this->grupo->id);
+    $fila = filasDe(app(GenerarReporteDeAsistencia::class)($this->filtros), 'Asistencia por estudiante')[0];
+
+    expect($asistencias)->toHaveCount(3)
+        ->and([$fila[3], $fila[4], $fila[5]])->toBe([3, 1, 2])
+        ->and([$contrato->dictadas, $contrato->presentes, $contrato->faltas])->toBe([3, 1, 2]);
 });
 
 it('summarises the grades of each group with its acta state', function (): void {
