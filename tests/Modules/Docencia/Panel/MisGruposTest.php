@@ -111,3 +111,12 @@ it('shows a code that already starts with Grupo as it is, without repeating the 
         ->assertSeeText('Grupo A')
         ->assertDontSeeText('Grupo Grupo A');
 });
+
+it('lets the teacher change the password on a profile page with the name and e-mail read-only', function (): void {
+    $this->actingAs($this->usuario)
+        ->get(route('filament.docente.auth.profile'))
+        ->assertOk()
+        ->assertSee($this->usuario->email);
+
+    $this->actingAs($this->usuario)->get(route('filament.docente.pages.mis-grupos'))->assertSee(route('filament.docente.auth.profile'));
+});

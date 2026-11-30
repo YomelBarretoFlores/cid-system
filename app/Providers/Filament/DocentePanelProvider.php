@@ -7,6 +7,7 @@ namespace App\Providers\Filament;
 use App\Modules\Docencia\Http\Middleware\AutenticarAlPanelDocente;
 use App\Modules\Personas\Contracts\FichaDelUsuario;
 use App\Shared\Audit\Http\Middleware\EstablecerContextoAuditoria;
+use App\Shared\Auth\Filament\EditarPerfil;
 use Filament\Actions\Action;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -19,6 +20,7 @@ final class DocentePanelProvider extends PanelProvider
     {
         $panel = AparienciaDelPanel::aplicar($panel->id('docente')->path('docente'), 'PORTAL DOCENTE', 'docente')
             ->spaUrlExceptions(['*/admin*', '*/estudiante*', '*/ingresar*'])
+            ->profile(EditarPerfil::class, isSimple: false)
             ->userMenuItems([
                 Action::make('portalDelEstudiante')
                     ->label('Mi portal de estudiante')
