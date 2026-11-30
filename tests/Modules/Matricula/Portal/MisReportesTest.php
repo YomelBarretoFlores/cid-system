@@ -46,7 +46,18 @@ it('offers only the periods of the student, newest first, and opens on every rep
         ->assertSee(route('estudiante.reportes.boleta', $this->periodo->id))
         ->assertSee(route('estudiante.reportes.record'))
         ->assertSee(route('estudiante.reportes', ['ver' => 'avance']), false)
+        ->assertSee(route('estudiante.reportes', ['ver' => 'asistencia']), false)
         ->assertDontSee(['Promedio parcial', 'FRA-2-T']);
+
+    $this->get(route('estudiante.reportes', ['ver' => 'asistencia']))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Leyenda', 'Presente', 'Ausente', 'Clase no dictada', 'Por dictar', 'Definiciones', 'Clases efectivas', 'Clases lectivas',
+            'INGLÉS · CICLO 1', 'ING-1-M', 'Semanas', 'Clases efectivas', 'Clases lectivas', 'Sesiones', 'Asistencias',
+            '67 %', '33 %', '20 %', '10 %',
+        ])
+        ->assertSee('title="01/03/2027 · Presente"', false)
+        ->assertSee('title="03/03/2027 · Ausente"', false);
 
     $this->get(route('estudiante.reportes', ['ver' => 'avance']))
         ->assertOk()
@@ -54,7 +65,6 @@ it('offers only the periods of the student, newest first, and opens on every rep
             'Todos los reportes',
             'Inglés · Ciclo 1', 'ING-1-M · Prof. Vega Ríos, Carlos', 'Acta abierta',
             'Notas', 'Expresión oral', 'Examen parcial', '15.00', 'Promedio de habilidades', '0.00', 'Promedio de exámenes', '13.50', 'Promedio parcial', '7.00',
-            'Asistencia', '67 %', '3 de 10 clases dictadas · 1 falta', 'Clases no dictadas: 5',
             'Descargar en PDF', 'Boleta de notas', 'Todos tus cursos del periodo', 'Avance de notas', 'Inglés 1 · por componente',
             'Asistencia', 'Inglés 1 · clase por clase', 'Horario', 'Récord de Quechua', 'Todos los ciclos', 'Récord completo',
         ])
@@ -194,7 +204,7 @@ describe('PDF reports', function (): void {
 
         Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => collect(['15/03/2027', '—', 'Llamado de inicio', 'Llamado de cierre'])->every(fn (string $texto): bool => $pdf->contains($texto)));
 
-        $this->get(route('estudiante.reportes', ['ver' => 'avance']))->assertOk()->assertSeeInOrder(['75 %', '4 de 10 clases dictadas · 1 falta', 'Clases no dictadas: 4']);
+        $this->get(route('estudiante.reportes', ['ver' => 'asistencia']))->assertOk()->assertSeeInOrder(['Asistencias', '75 %', '25 %'])->assertSee('title="15/03/2027 · Presente"', false);
     });
 
     it('gives the weekly schedule of the period as PDF and as printable page', function (): void {

@@ -17,11 +17,13 @@ final readonly class AsistenciaDelEstudiante
 
     /**
      * @param  list<AsistenciaDeClase>  $clases
+     * @param  list<SesionDeAsistencia>  $sesiones  every class of the period since the enrollment, oldest first
      */
     public function __construct(
         public array $clases,
         public int $programadas,
         public int $noDictadas,
+        public array $sesiones = [],
     ) {
         $this->dictadas = count($clases);
         $this->presentes = $this->contar(EstadoAsistencia::Presente);
@@ -30,12 +32,22 @@ final readonly class AsistenciaDelEstudiante
 
     public function porcentajeSobreDictadas(): ?int
     {
-        return $this->porcentaje($this->dictadas);
+        return $this->porcentajeDePresentes($this->dictadas);
     }
 
-    private function porcentaje(int $total): ?int
+    public function porcentajeDePresentes(int $total): ?int
     {
-        return $total === 0 ? null : intdiv($this->presentes * 200 + $total, $total * 2);
+        return $this->porcentaje($this->presentes, $total);
+    }
+
+    public function porcentajeDeFaltas(int $total): ?int
+    {
+        return $this->porcentaje($this->faltas, $total);
+    }
+
+    private function porcentaje(int $cantidad, int $total): ?int
+    {
+        return $total === 0 ? null : intdiv($cantidad * 200 + $total, $total * 2);
     }
 
     private function contar(EstadoAsistencia $estado): int

@@ -2,6 +2,15 @@
 @theme {
     /* Text on a tinta or acento fill: white on the light themes, the dark surface on the portal dark theme. */
     --color-invertido: #ffffff;
+
+    /* SGA-style access icons: a solid circle per report with a white glyph, the same in both themes. */
+    --color-icono-celeste: #22a39a;
+    --color-icono-marino: #24406b;
+    --color-icono-lila: #a347c2;
+    --color-icono-rojo: #e0533f;
+    --color-icono-ambar: #f2a01f;
+    --color-icono-verde: #8cc63f;
+    --color-icono-rosa: #ec5f86;
 }
 
 .tema-portal,
@@ -31,6 +40,8 @@
     --color-separador: #e8ecf1;
     --color-fila-hover: #f1f5fa;
     --color-hover-suave: #f1f4f8;
+    --color-gris-fondo: #e6ebf1;
+    --color-gris-texto: #34465a;
     --shadow-foco: 0 0 0 3px rgb(0 88 164 / 0.25);
     --shadow-dropdown: 0 10px 30px rgb(3 43 69 / 0.12), 0 0 0 1px #e4e8ee;
 }
@@ -131,5 +142,29 @@ html.oscuro:has(> body.tema-portal) {
 
     & tbody tr:hover {
         background-color: var(--color-fila-hover);
+    }
+}
+
+/* SGA attendance sheet: compact bordered cells, a tinted header and a rule before the totals. */
+@utility tabla-sesiones {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    & th,
+    & td {
+        padding: 0.375rem 0.5rem;
+        border: 1px solid var(--color-borde-interno);
+        white-space: nowrap;
+    }
+
+    & thead th {
+        background-color: var(--color-lienzo);
+        color: var(--color-secundario);
+        font-weight: 600;
+    }
+
+    & .borde-resumen {
+        border-left: 2px solid var(--color-acento);
     }
 }

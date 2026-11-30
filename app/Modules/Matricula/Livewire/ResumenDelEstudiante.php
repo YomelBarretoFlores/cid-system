@@ -67,15 +67,15 @@ final class ResumenDelEstudiante extends Component
         $documentos = [];
 
         if ($matricula !== null && $grupo instanceof FichaDeGrupo) {
-            $documentos[] = ['titulo' => 'Ficha de matrícula', 'detalle' => "Periodo {$grupo->periodo}", 'href' => route('estudiante.matriculas.ficha', $matricula), 'color' => 'celeste', 'icono' => 'heroicon-o-identification'];
-            $documentos[] = ['titulo' => 'Constancia de inscripción', 'detalle' => 'De tu matrícula vigente', 'href' => route('estudiante.matriculas.constancia', $matricula), 'color' => 'verde', 'icono' => 'heroicon-o-document-check'];
+            $documentos[] = ['titulo' => 'Ficha de matrícula', 'detalle' => "Periodo {$grupo->periodo}", 'href' => route('estudiante.matriculas.ficha', $matricula), 'color' => 'marino', 'icono' => 'heroicon-o-identification'];
+            $documentos[] = ['titulo' => 'Constancia de inscripción', 'detalle' => 'De tu matrícula vigente', 'href' => route('estudiante.matriculas.constancia', $matricula), 'color' => 'celeste', 'icono' => 'heroicon-o-document-check'];
             $documentos[] = ['titulo' => 'Horario personalizado', 'detalle' => 'Tus clases de la semana', 'href' => route('estudiante.reportes.horario', $grupo->periodoId), 'color' => 'lila', 'icono' => 'heroicon-o-calendar-days'];
-            $documentos[] = ['titulo' => 'Boleta de notas', 'detalle' => "Periodo {$grupo->periodo}", 'href' => route('estudiante.reportes.boleta', $grupo->periodoId), 'color' => 'rojo', 'icono' => 'heroicon-o-clipboard-document-list'];
+            $documentos[] = ['titulo' => 'Boleta de notas', 'detalle' => "Periodo {$grupo->periodo}", 'href' => route('estudiante.reportes.boleta', $grupo->periodoId), 'color' => 'verde', 'icono' => 'heroicon-o-clipboard-document-list'];
             $documentos[] = ['titulo' => 'Asistencia', 'detalle' => 'Sesión por sesión', 'href' => route('estudiante.reportes.asistencia', $matricula), 'color' => 'ambar', 'icono' => 'heroicon-o-check-circle'];
         }
 
         if ($tieneRecord) {
-            $documentos[] = ['titulo' => 'Récord de notas', 'detalle' => 'Todos tus idiomas', 'href' => route('estudiante.reportes.record'), 'color' => 'celeste', 'icono' => 'heroicon-o-academic-cap'];
+            $documentos[] = ['titulo' => 'Récord de notas', 'detalle' => 'Todos tus idiomas', 'href' => route('estudiante.reportes.record'), 'color' => 'rojo', 'icono' => 'heroicon-o-academic-cap'];
         }
 
         return $documentos;

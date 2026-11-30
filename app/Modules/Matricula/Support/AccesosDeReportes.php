@@ -35,10 +35,10 @@ final readonly class AccesosDeReportes
         $varias = $reportes instanceof ReportesDelPeriodo ? "{$reportes->datos->matriculas->count()} cursos: ver en Mis matrículas" : null;
 
         return [
-            $this->documentoDeMatricula('Ficha de matrícula', 'estudiante.matriculas.ficha', $unica, $varias, 'celeste', 'heroicon-o-identification'),
-            $this->documentoDeMatricula('Constancia de inscripción', 'estudiante.matriculas.constancia', $unica, $varias, 'verde', 'heroicon-o-document-check'),
+            $this->documentoDeMatricula('Ficha de matrícula', 'estudiante.matriculas.ficha', $unica, $varias, 'marino', 'heroicon-o-identification'),
+            $this->documentoDeMatricula('Constancia de inscripción', 'estudiante.matriculas.constancia', $unica, $varias, 'celeste', 'heroicon-o-document-check'),
             $this->acceso('Horario personalizado', 'Ver cruces de horarios', $reportes instanceof ReportesDelPeriodo ? route('estudiante.reportes', ['ver' => 'horario', 'periodo' => $reportes->periodoId]) : null, $reportes instanceof ReportesDelPeriodo ? null : self::SIN_MATRICULA, 'lila', 'heroicon-o-calendar-days'),
-            $this->acceso('Boleta de notas', 'Notas del acta final', $reportes instanceof ReportesDelPeriodo ? route('estudiante.reportes.boleta', $reportes->periodoId) : null, $reportes instanceof ReportesDelPeriodo ? null : self::SIN_MATRICULA, 'rojo', 'heroicon-o-clipboard-document-list', pdf: true),
+            $this->acceso('Boleta de notas', 'Notas del acta final', $reportes instanceof ReportesDelPeriodo ? route('estudiante.reportes.boleta', $reportes->periodoId) : null, $reportes instanceof ReportesDelPeriodo ? null : self::SIN_MATRICULA, 'verde', 'heroicon-o-clipboard-document-list', pdf: true),
         ];
     }
 
@@ -50,7 +50,7 @@ final readonly class AccesosDeReportes
         return [
             $this->acceso('Récord de notas', 'Récord de todos tus idiomas', $this->hayRecord ? route('estudiante.reportes.record') : null, $this->hayRecord ? null : 'Aún no apruebas ningún ciclo', 'celeste', 'heroicon-o-academic-cap', pdf: true),
             $this->acceso('Historial de matrículas', 'Todas tus matrículas', route('estudiante.matriculas'), null, 'rojo', 'heroicon-o-rectangle-stack'),
-            $this->acceso('Documentos emitidos', 'Constancias y certificados', route('estudiante.tramites'), null, 'verde', 'heroicon-o-document-text'),
+            $this->acceso('Documentos emitidos', 'Constancias y certificados', route('estudiante.tramites'), null, 'marino', 'heroicon-o-document-text'),
         ];
     }
 
@@ -60,13 +60,14 @@ final readonly class AccesosDeReportes
     private function seguimiento(): array
     {
         $avance = $this->reportes instanceof ReportesDelPeriodo ? route('estudiante.reportes', ['ver' => 'avance', 'periodo' => $this->reportes->periodoId]) : null;
+        $asistencia = $this->reportes instanceof ReportesDelPeriodo ? route('estudiante.reportes', ['ver' => 'asistencia', 'periodo' => $this->reportes->periodoId]) : null;
         $motivo = $this->reportes instanceof ReportesDelPeriodo ? null : self::SIN_MATRICULA;
 
         return [
-            $this->acceso('Avance de notas', 'Notas registradas por el docente', $avance, $motivo, 'lila', 'heroicon-o-chart-bar'),
-            $this->acceso('Asistencia', 'Clases y faltas', $avance, $motivo, 'ambar', 'heroicon-o-check-circle'),
-            $this->acceso('Avance por idioma', 'Ciclos aprobados de 12', route('estudiante.reportes', ['ver' => 'aprobado']), null, 'celeste', 'heroicon-o-language'),
-            $this->acceso('Registro de pagos', 'Recibos registrados', route('estudiante.pagos'), null, 'verde', 'heroicon-o-banknotes'),
+            $this->acceso('Avance de notas', 'Notas registradas por el docente', $avance, $motivo, 'rosa', 'heroicon-o-chart-bar'),
+            $this->acceso('Asistencia', 'Sesiones y semanas', $asistencia, $motivo, 'ambar', 'heroicon-o-check-circle'),
+            $this->acceso('Avance por idioma', 'Ciclos aprobados de 12', route('estudiante.reportes', ['ver' => 'aprobado']), null, 'lila', 'heroicon-o-language'),
+            $this->acceso('Registro de pagos', 'Recibos registrados', route('estudiante.pagos'), null, 'celeste', 'heroicon-o-banknotes'),
         ];
     }
 

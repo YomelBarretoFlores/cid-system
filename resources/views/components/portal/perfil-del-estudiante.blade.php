@@ -1,50 +1,59 @@
 @props(['ficha', 'lateral' => true, 'esDocente' => false])
-<div class="flex flex-col gap-2 sm:gap-3.5">
-    <section aria-labelledby="titulo-perfil" class="flex flex-col gap-5 rounded-tarjeta bg-tarjeta p-5 sm:flex-row sm:items-center sm:px-7 sm:py-7">
-        <x-portal.avatar :nombre="strtok($ficha->nombres, ' ').' '.strtok($ficha->nombreCompleto, ' ')"
-            :foto="$ficha->versionDeFoto === null ? null : route('estudiante.perfil.foto.ver', ['v' => $ficha->versionDeFoto])" class="size-24 text-[28px] ring-4 sm:size-28" />
-        <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <h1 id="titulo-perfil" class="text-[clamp(22px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.01em] text-balance">{{ mb_strtoupper(str_replace(',', '', $ficha->nombreCompleto)) }}</h1>
-            <span class="text-secundario">{{ $ficha->documento }}</span>
-            <span class="text-[14px] text-apagado">Centro de Idiomas y Lenguas Nativas · UNASAM</span>
-        </div>
-        @isset($acciones)
-            <div class="flex flex-wrap gap-2 sm:self-start">{{ $acciones }}</div>
-        @endisset
+{{-- SGA profile: one sheet with the photo and name on top, personal data on the left, the page content in the centre and, when given, documents on the right. --}}
+<div @class(['grid items-start gap-2 sm:gap-3.5', '2xl:grid-cols-[minmax(0,1fr)_300px]' => isset($aside)])>
+    <section aria-labelledby="titulo-perfil" class="flex min-w-0 flex-col gap-7 rounded-tarjeta bg-tarjeta p-5 sm:px-8 sm:py-8">
+        <header class="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <x-portal.avatar :nombre="strtok($ficha->nombres, ' ').' '.strtok($ficha->nombreCompleto, ' ')"
+                :foto="$ficha->versionDeFoto === null ? null : route('estudiante.perfil.foto.ver', ['v' => $ficha->versionDeFoto])" class="size-24 text-[28px] ring-4 sm:size-[120px] sm:text-[34px]" />
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <h1 id="titulo-perfil" class="text-[clamp(21px,2.2vw,27px)] leading-tight font-semibold text-balance">{{ mb_strtoupper(str_replace(',', '', $ficha->nombreCompleto)) }}</h1>
+                <span class="text-[14px] text-apagado">{{ $ficha->documento }}</span>
+                <span class="mt-2 text-[14px] font-medium tracking-[0.02em] text-secundario uppercase">Centro de Idiomas y Lenguas Nativas</span>
+                <span class="text-[12.5px] text-apagado">— Universidad Nacional Santiago Antúnez de Mayolo</span>
+            </div>
+            @isset($acciones)
+                <div class="flex flex-wrap gap-2 sm:self-start">{{ $acciones }}</div>
+            @endisset
+        </header>
+
+        @if ($lateral)
+            <div class="grid items-start gap-7 xl:grid-cols-[230px_minmax(0,1fr)]">
+                <div class="flex min-w-0 flex-col gap-7">
+                    <section aria-labelledby="titulo-datos" class="flex flex-col gap-3">
+                        <h2 id="titulo-datos" class="text-[15.5px] font-semibold">Datos personales</h2>
+                        <dl class="flex flex-col gap-2.5 text-[13.5px] text-secundario">
+                            @foreach ([['Documento', $ficha->documento, 'heroicon-o-identification'], ['Correo', $ficha->correo, 'heroicon-o-envelope'], ['Celular', $ficha->celular, 'heroicon-o-device-phone-mobile'], ['Dirección', $ficha->direccion, 'heroicon-o-map-pin'], ['Fecha de nacimiento', $ficha->fechaNacimiento, 'heroicon-o-cake']] as [$etiqueta, $valor, $icono])
+                                <div class="flex items-start gap-2.5">
+                                    <dt class="shrink-0 pt-px text-apagado"><x-dynamic-component :component="$icono" aria-hidden="true" class="size-[18px]" /><span class="sr-only">{{ $etiqueta }}</span></dt>
+                                    <dd class="min-w-0 break-words">{{ $valor ?? 'Sin registrar' }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </section>
+                    <section aria-labelledby="titulo-estado" class="flex flex-col gap-3">
+                        <h2 id="titulo-estado" class="text-[15.5px] font-semibold">Estado</h2>
+                        <div class="flex flex-wrap gap-1.5">
+                            <x-portal.insignia color="success">Activo</x-portal.insignia>
+                            @if ($ficha->vinculo)
+                                <x-portal.insignia color="info">{{ $ficha->vinculo }}</x-portal.insignia>
+                            @endif
+                            @if ($esDocente)
+                                <x-portal.insignia>Docente</x-portal.insignia>
+                            @endif
+                        </div>
+                        @if ($esDocente)
+                            <a href="{{ route('filament.docente.pages.mis-grupos') }}" class="enlace text-[14px]">Ir a mis grupos</a>
+                        @endif
+                    </section>
+                </div>
+                <div class="flex min-w-0 flex-col gap-5">{{ $slot }}</div>
+            </div>
+        @else
+            {{ $slot }}
+        @endif
     </section>
 
-    @if ($lateral)
-        <div class="grid items-start gap-2 sm:gap-3.5 xl:grid-cols-[280px_minmax(0,1fr)]">
-            <div class="flex min-w-0 flex-col gap-2 sm:gap-3.5">
-                <x-portal.tarjeta titulo="Datos personales">
-                    <dl class="flex flex-col gap-3 text-[14.5px]">
-                        @foreach ([['Documento', $ficha->documento], ['Correo', $ficha->correo], ['Celular', $ficha->celular], ['Dirección', $ficha->direccion], ['Fecha de nacimiento', $ficha->fechaNacimiento]] as [$etiqueta, $valor])
-                            <div class="flex flex-col">
-                                <dt class="text-[13px] text-apagado">{{ $etiqueta }}</dt>
-                                <dd class="break-words">{{ $valor ?? 'Sin registrar' }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                </x-portal.tarjeta>
-                <x-portal.tarjeta titulo="Estado">
-                    <div class="flex flex-wrap gap-2">
-                        <x-portal.insignia color="success">Activo</x-portal.insignia>
-                        @if ($ficha->vinculo)
-                            <x-portal.insignia color="info">{{ $ficha->vinculo }}</x-portal.insignia>
-                        @endif
-                        @if ($esDocente)
-                            <x-portal.insignia>Docente</x-portal.insignia>
-                        @endif
-                    </div>
-                    @if ($esDocente)
-                        <p class="text-[14.5px] text-secundario">Registra la asistencia y las notas parciales de tus grupos.</p>
-                        <a href="{{ route('filament.docente.pages.mis-grupos') }}" class="enlace text-[14.5px]">Ir a mis grupos</a>
-                    @endif
-                </x-portal.tarjeta>
-            </div>
-            <div class="flex min-w-0 flex-col gap-2 sm:gap-3.5">{{ $slot }}</div>
-        </div>
-    @else
-        {{ $slot }}
-    @endif
+    @isset($aside)
+        <aside class="flex min-w-0 flex-col gap-8 rounded-tarjeta bg-tarjeta p-5 sm:px-7 sm:py-7">{{ $aside }}</aside>
+    @endisset
 </div>

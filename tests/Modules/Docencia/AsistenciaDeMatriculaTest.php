@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Modules\Docencia\Contracts\AsistenciaDeMatricula;
 use App\Modules\Docencia\Data\AsistenciaDeClase;
+use App\Modules\Docencia\Data\SesionDeAsistencia;
+use App\Modules\Docencia\Enums\EstadoDeSesion;
 use App\Modules\Docencia\Models\ClaseDictada;
 use Carbon\CarbonImmutable;
 use Tests\Support\PortalDocente;
@@ -74,4 +76,29 @@ it('counts for a late enrollee only the classes not given since the enrollment d
 
     expect(app(AsistenciaDeMatricula::class)($ana->id, $grupo->id)->noDictadas)->toBe(3)
         ->and(app(AsistenciaDeMatricula::class)($beto->id, $grupo->id)->noDictadas)->toBe(1);
+});
+
+it('lists every session of the period by week, with the effective state of held classes, classes not given and classes still to come', function (): void {
+    $escenario = ReportesDelEstudiante::escenario();
+
+    $asistencia = app(AsistenciaDeMatricula::class)($escenario['matricula']->id, $escenario['matricula']->grupo_id);
+    $sesiones = array_map(fn (SesionDeAsistencia $sesion): array => [$sesion->fecha->toDateString(), $sesion->semana, $sesion->estado], $asistencia->sesiones);
+
+    expect($sesiones)->toHaveCount(10)
+        ->and(array_slice($sesiones, 0, 3))->toBe([
+            ['2027-03-01', 1, EstadoDeSesion::Presente],
+            ['2027-03-03', 1, EstadoDeSesion::Ausente],
+            ['2027-03-08', 2, EstadoDeSesion::Presente],
+        ])
+        ->and(array_count_values(array_map(fn (array $sesion): string => $sesion[2]->value, $sesiones)))->toBe(['presente' => 2, 'ausente' => 1, 'no_dictada' => 5, 'pendiente' => 2])
+        ->and(end($sesiones)[1])->toBe(5);
+});
+
+it('leaves out of the sessions the classes before a late enrollment', function (): void {
+    [, $docente] = PortalDocente::docente();
+    [$grupo, [$ana, $beto]] = PortalDocente::grupoConEstudiantes($docente, 'Alva', 'Bravo');
+    $beto->update(['matriculado_en' => CarbonImmutable::parse('2027-03-08 10:00', 'America/Lima')]);
+
+    expect(app(AsistenciaDeMatricula::class)($ana->id, $grupo->id)->sesiones)->toHaveCount(16)
+        ->and(app(AsistenciaDeMatricula::class)($beto->id, $grupo->id)->sesiones[0]->fecha->toDateString())->toBe('2027-03-08');
 });

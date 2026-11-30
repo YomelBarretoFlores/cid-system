@@ -17,20 +17,24 @@
         <x-portal.boton :href="route('estudiante.perfil.datos')" variante="secundario" tamano="compacto" wire:navigate>Editar perfil</x-portal.boton>
     </x-slot:acciones>
 
-    <x-portal.tarjeta titulo="Reportes">
-        <x-portal.alerta>Aquí encuentras todos tus reportes académicos. Elige el periodo y abre el reporte que necesites; los PDF se abren en una pestaña nueva.</x-portal.alerta>
+    <section aria-labelledby="titulo-reportes" class="flex flex-col gap-5 rounded-interna border border-borde-interno p-5 sm:p-6">
+        <h2 id="titulo-reportes" class="text-[15.5px] font-semibold">Reportes</h2>
+        <div class="flex flex-col gap-2 rounded-interna bg-lienzo px-4 py-3.5 text-[13.5px] text-secundario">
+            <p>Aquí encuentras todos tus reportes académicos y otros. Selecciona el periodo y elige el reporte que necesites; los PDF se abren en una pestaña nueva.</p>
+            <p>El récord de notas y el historial de matrículas reúnen todos tus periodos, sin importar el periodo elegido.</p>
+        </div>
         @if ($periodos === [])
             <p class="text-secundario">Aún no tienes reportes. Aparecen cuando te matriculas en un periodo.</p>
         @else
-            <div class="sm:max-w-[280px]">
+            <div class="sm:max-w-[260px]">
                 <x-portal.seleccion nombre="periodo" etiqueta="Periodo" :opciones="$periodos" vivo />
             </div>
         @endif
-        <div class="grid gap-x-8 gap-y-6 pt-2 md:grid-cols-2 2xl:grid-cols-3">
+        <div class="grid gap-x-8 gap-y-7 pt-1 md:grid-cols-2 2xl:grid-cols-3">
             @foreach ($columnas as $titulo => $accesos)
-                <section aria-label="{{ $titulo }}" class="flex flex-col gap-2">
-                    <h2 class="text-[12.5px] font-semibold tracking-[0.12em] text-apagado uppercase">{{ $titulo }}</h2>
-                    <ul class="flex flex-col gap-1">
+                <section aria-label="{{ $titulo }}" class="flex flex-col gap-3">
+                    <h3 class="text-[12px] font-semibold tracking-[0.1em] text-apagado uppercase">{{ $titulo }}</h3>
+                    <ul class="flex flex-col gap-3">
                         @foreach ($accesos as $acceso)
                             <x-portal.acceso-documento :titulo="$acceso['titulo']" :detalle="$acceso['detalle']" :href="$acceso['href']" :motivo="$acceso['motivo']" :color="$acceso['color']" :icono="$acceso['icono']" :pdf="$acceso['pdf']" />
                         @endforeach
@@ -38,25 +42,20 @@
                 </section>
             @endforeach
         </div>
-    </x-portal.tarjeta>
+    </section>
 
-    <div class="grid gap-2 sm:gap-3.5 md:grid-cols-2">
-        <x-portal.tarjeta class="items-center text-center">
-            <span aria-hidden="true" class="flex size-14 items-center justify-center rounded-full bg-acento-claro"><x-heroicon-o-user-circle class="size-7 text-acento" /></span>
-            <div class="flex flex-col gap-1">
-                <h2 class="text-[19px] font-semibold">Perfil</h2>
-                <p class="text-secundario">Tus datos, tu matrícula del periodo y tus documentos a la mano.</p>
-            </div>
-            <x-portal.boton :href="route('estudiante.inicio')" tamano="compacto" wire:navigate>Ir a mi perfil</x-portal.boton>
-        </x-portal.tarjeta>
-        <x-portal.tarjeta class="items-center text-center">
-            <span aria-hidden="true" class="flex size-14 items-center justify-center rounded-full bg-acento-claro"><x-heroicon-o-pencil-square class="size-7 text-acento" /></span>
-            <div class="flex flex-col gap-1">
-                <h2 class="text-[19px] font-semibold">Editar datos</h2>
-                <p class="text-secundario">Cambia tu celular, tu dirección, tu fotografía y tu contraseña.</p>
-            </div>
-            <x-portal.boton :href="route('estudiante.perfil.datos')" tamano="compacto" wire:navigate>Modificar datos</x-portal.boton>
-        </x-portal.tarjeta>
+    <div class="grid gap-3.5 md:grid-cols-2">
+        @foreach ([['Perfil', 'Estudiante', 'Tus datos, tu matrícula del periodo y tus documentos a la mano.', 'Ir a mi perfil', 'estudiante.inicio', 'heroicon-o-user-circle'], ['Editar datos', 'Estudiante', 'Cambia tu celular, tu dirección, tu fotografía y tu contraseña.', 'Modificar datos', 'estudiante.perfil.datos', 'heroicon-o-pencil-square']] as [$titulo, $antetitulo, $texto, $accion, $ruta, $icono])
+            <section class="flex flex-col items-center gap-3 rounded-interna border border-borde-interno px-5 py-7 text-center">
+                <x-dynamic-component :component="$icono" aria-hidden="true" class="size-14 text-piedra-300" />
+                <div class="flex flex-col">
+                    <h2 class="text-[17px] font-semibold">{{ $titulo }}</h2>
+                    <span class="text-[13px] text-apagado">{{ $antetitulo }}</span>
+                </div>
+                <p class="text-[13.5px] text-secundario">{{ $texto }}</p>
+                <x-portal.boton :href="route($ruta)" tamano="compacto" wire:navigate>{{ $accion }}</x-portal.boton>
+            </section>
+        @endforeach
     </div>
 </x-portal.perfil-del-estudiante>
 @else
@@ -125,11 +124,12 @@
                             @include('matricula::documentos.horario', ['horario' => $reportes->horario, 'pdf' => false])
                         @endif
                     </x-portal.hoja>
+                @elseif ($pestana === 'asistencia')
+                    @include('matricula::livewire.partes.asistencia-por-sesiones')
                 @else
                     @foreach ($reportes->datos->matriculas as $matricula)
                         @php($grupo = $reportes->datos->grupos[$matricula->grupo_id])
                         @php($avance = $reportes->avances[$matricula->id])
-                        @php($asistencia = $reportes->asistencias[$matricula->id])
                         <x-portal.tarjeta wire:key="avance-{{ $matricula->id }}">
                             <header class="flex flex-wrap items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
@@ -142,54 +142,43 @@
                                 <x-portal.insignia :color="$colorDelEstado($avance->estadoFinal)">{{ $avance->estadoFinal?->etiqueta() ?? 'Acta abierta' }}</x-portal.insignia>
                             </header>
 
-                            <div class="grid gap-3 md:grid-cols-2">
-                                <section aria-label="Notas de {{ $grupo->codigo }}" class="flex flex-col gap-3 rounded-interna bg-lienzo p-4">
-                                    <h3 class="text-secundario">Notas</h3>
-                                    @if (! $avance->disponible)
-                                        <p class="text-secundario">{{ $avance->aviso }}</p>
-                                    @else
-                                        <ul role="list" class="flex flex-col gap-3">
-                                            @foreach ($avance->componentes as $componente)
-                                                <li wire:key="componente-{{ $matricula->id }}-{{ $componente->codigo }}" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5">
-                                                    <span>{{ $componente->nombre }}</span>
-                                                    <span class="row-span-2 text-right font-semibold tabular-nums">{{ $componente->nota ?? '—' }}</span>
-                                                    <span aria-hidden="true" class="h-1.5 overflow-hidden rounded-full bg-piedra-200">
-                                                        <span class="block h-full rounded-full bg-acento" style="width: {{ $componente->nota === null ? 0 : min(100, round((float) $componente->nota * 5)) }}%"></span>
-                                                    </span>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                        @if ($avance->calculadas !== [])
-                                            <dl class="grid grid-cols-2 gap-2 border-t border-separador pt-3 text-secundario">
-                                                @foreach ($avance->calculadas as $calculada)
-                                                    <div wire:key="calculada-{{ $matricula->id }}-{{ $calculada->codigo }}"><dt>{{ $calculada->nombre }}</dt><dd class="font-semibold text-tinta tabular-nums">{{ $calculada->nota ?? '—' }}</dd></div>
+                            <section aria-label="Notas de {{ $grupo->codigo }}" class="flex flex-col gap-3">
+                                @if (! $avance->disponible)
+                                    <p class="text-secundario">{{ $avance->aviso }}</p>
+                                @else
+                                    <div class="overflow-x-auto">
+                                        <table class="tabla-sesiones">
+                                            <thead>
+                                                <tr><th class="w-12">N.º</th><th class="w-24 text-left">Criterio</th><th class="text-left">Descripción</th><th class="w-24 text-right">Nota</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($avance->componentes as $componente)
+                                                    <tr wire:key="componente-{{ $matricula->id }}-{{ $componente->codigo }}">
+                                                        <td class="text-center">{{ $loop->iteration }}</td>
+                                                        <td>{{ mb_strtoupper($componente->codigo) }}</td>
+                                                        <td>{{ $componente->nombre }}</td>
+                                                        <td class="text-right font-semibold tabular-nums">{{ $componente->nota ?? '—' }}</td>
+                                                    </tr>
                                                 @endforeach
-                                            </dl>
-                                        @endif
-                                        <p class="mt-auto flex items-baseline justify-between gap-2 border-t border-separador pt-3">
-                                            <span class="text-secundario">{{ $avance->actaCerrada ? 'Promedio final' : 'Promedio parcial' }}</span>
-                                            <span class="text-[28px] leading-none font-semibold tabular-nums">{{ $avance->promedio ?? '—' }}</span>
-                                        </p>
-                                    @endif
-                                </section>
-
-                                <section aria-label="Asistencia de {{ $grupo->codigo }}" class="flex flex-col gap-3 rounded-interna bg-lienzo p-4">
-                                    <h3 class="text-secundario">Asistencia</h3>
-                                    <p class="text-[44px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{{ $asistencia->porcentajeSobreDictadas() === null ? '—' : $asistencia->porcentajeSobreDictadas().' %' }}</p>
-                                    <p class="text-secundario">{{ $asistencia->dictadas }} de {{ $asistencia->programadas }} clases dictadas · {{ $asistencia->faltas }} {{ $asistencia->faltas === 1 ? 'falta' : 'faltas' }}</p>
-                                    @if (max($asistencia->programadas, $asistencia->dictadas) > 0)
-                                        <ol aria-hidden="true" class="grid grid-cols-[repeat(auto-fill,minmax(22px,1fr))] gap-1">
-                                            @foreach ($asistencia->clases as $clase)
-                                                <li title="{{ $clase->fecha->format('d/m/Y') }} · {{ $clase->efectivo->etiqueta() }}" @class(['h-3.5 rounded-[3px]', 'bg-positivo' => $clase->efectivo === EstadoAsistencia::Presente, 'bg-peligro/50' => $clase->efectivo !== EstadoAsistencia::Presente])></li>
-                                            @endforeach
-                                            @for ($i = $asistencia->dictadas; $i < $asistencia->programadas; $i++)
-                                                <li class="h-3.5 rounded-[3px] bg-piedra-200"></li>
-                                            @endfor
-                                        </ol>
-                                    @endif
-                                    <p class="text-[13px] text-terciario">Clases no dictadas: {{ $asistencia->noDictadas }}</p>
-                                </section>
-                            </div>
+                                                @foreach ($avance->calculadas as $calculada)
+                                                    <tr wire:key="calculada-{{ $matricula->id }}-{{ $calculada->codigo }}" class="bg-lienzo">
+                                                        <td></td>
+                                                        <td>{{ mb_strtoupper($calculada->codigo) }}</td>
+                                                        <td class="font-semibold">{{ $calculada->nombre }}</td>
+                                                        <td class="text-right font-semibold tabular-nums">{{ $calculada->nota ?? '—' }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="3" class="text-right font-semibold">{{ $avance->actaCerrada ? 'Promedio final' : 'Promedio parcial' }}</td>
+                                                    <td class="text-right text-[16px] font-bold tabular-nums">{{ $avance->promedio ?? '—' }}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                @endif
+                            </section>
                         </x-portal.tarjeta>
                     @endforeach
                 @endif

@@ -38,7 +38,7 @@ it('shows an enrolled student the group, the weekly classes and the cycle in pro
 
     $this->actingAs($this->user)->get(route('estudiante.inicio'))
         ->assertOk()
-        ->assertSeeInOrder(['Tu matrícula está validada, todo está en orden.', 'Estás matriculado en Inglés · Ciclo 2', 'Ver ficha de matrícula', 'Cursando el ciclo 2', 'Esta semana', 'Mar', 'Inglés · 07:00 · A-204']);
+        ->assertSeeInOrder(['Tu matrícula ya ha sido validada, todo está en orden.', 'Estás matriculado en Inglés · Ciclo 2', 'Ver ficha de matrícula', 'Cursando el ciclo 2', 'Esta semana', 'Mar', 'Inglés · 07:00 · A-204']);
 });
 
 it('points a teacher without any enrollment to the groups instead of asking for an enrollment payment', function (): void {

@@ -71,7 +71,7 @@ it('links the documents of the current enrollment and the trámites page', funct
 
     $this->actingAs($this->user)->get(route('estudiante.inicio'))
         ->assertOk()
-        ->assertSeeInOrder(['Documentos', 'Ficha de matrícula', 'Constancia de inscripción', 'Horario personalizado', 'Boleta de notas', 'Asistencia', 'Enlaces rápidos', 'Trámites', 'Constancias y certificados'])
+        ->assertSeeInOrder(['Documentos', 'Ficha de matrícula', 'Constancia de inscripción', 'Horario personalizado', 'Boleta de notas', 'Asistencia', 'Enlaces rápidos', 'Trámites', 'Registro de pagos'])
         ->assertSee(route('estudiante.reportes.asistencia', $matricula->ulid))
         ->assertSee(route('estudiante.matriculas.ficha', $matricula->ulid))
         ->assertSee(route('estudiante.matriculas.constancia', $matricula->ulid))
