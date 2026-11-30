@@ -340,3 +340,32 @@ it('corrects a class saved before the two calls as plain attendance, not as regi
     expect($clase->refresh())->registro_posterior->toBeFalse()->llamado_inicio_en->toBeNull()
         ->and(Asistencia::query()->where('matricula_id', $this->luis->id)->value('estado')->value)->toBe('falta');
 });
+
+it('designates an alternate next to the delegate and shows both under the title', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->callAction('designarDelegado', data: ['matricula' => $this->ana->id, 'alterno' => $this->luis->id])
+        ->assertHasNoErrors()
+        ->assertSee('Delegado del grupo: Quispe Rojas, Ana. Alterno: Álvarez Mejía, Luis.')
+        ->assertSee('Alterno:');
+
+    expect(Delegado::query()->sole()->only(['matricula_id', 'alterno_matricula_id']))->toBe(['matricula_id' => $this->ana->id, 'alterno_matricula_id' => $this->luis->id]);
+});
+
+it('shows that the group has no alternate and refuses the delegate as its own alternate', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+
+    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id])->assertSeeInOrder(['Delegado:', 'Quispe Rojas, Ana', 'Sin alterno']);
+    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id, 'alterno' => $this->ana->id])->assertHasErrors(['asistencia' => 'El alterno debe ser distinto del delegado.']);
+});
+
+it('clears the alternate and says so when the delegate becomes the former alternate', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id, 'alterno' => $this->luis->id]);
+
+    $pagina->callAction('designarDelegado', data: ['matricula' => $this->luis->id, 'alterno' => $this->luis->id])
+        ->assertHasNoErrors()
+        ->assertSee('Delegado del grupo: Álvarez Mejía, Luis. El alterno anterior quedó sin designar.');
+
+    expect(Delegado::query()->sole()->only(['matricula_id', 'alterno_matricula_id']))->toBe(['matricula_id' => $this->luis->id, 'alterno_matricula_id' => null]);
+});

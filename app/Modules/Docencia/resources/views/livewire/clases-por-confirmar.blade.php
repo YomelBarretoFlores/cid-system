@@ -1,7 +1,7 @@
 @use('App\Modules\Docencia\Enums\ConfirmacionDeClase')
 <div class="flex flex-col gap-2 sm:gap-3.5">
     <x-portal.encabezado titulo="Clases por confirmar">
-        Como delegado de tu grupo, confirma al final de cada clase que el docente la dictó. Si no se dictó o algo no estuvo bien, obsérvala con un comentario.
+        Como delegado o alterno de tu grupo, confirma al final de cada clase que el docente la dictó. Si no se dictó o algo no estuvo bien, obsérvala con un comentario.
     </x-portal.encabezado>
 
     @if ($aviso)
@@ -10,7 +10,7 @@
 
     @if (! $clases->esDelegado)
         <x-portal.tarjeta>
-            <x-portal.vacio titulo="No eres delegado de ningún grupo." icono="heroicon-o-user-group">El docente de tu grupo designa al delegado desde su panel.</x-portal.vacio>
+            <x-portal.vacio titulo="No eres delegado ni alterno de ningún grupo." icono="heroicon-o-user-group">El docente de tu grupo designa al delegado y al alterno desde su panel.</x-portal.vacio>
         </x-portal.tarjeta>
     @else
         <x-portal.tarjeta titulo="Por confirmar">
@@ -34,6 +34,10 @@
                     </dl>
 
                     <p class="text-[14.5px] text-secundario">{{ $clase->presentes }} de {{ $clase->estudiantes }} estudiantes presentes al cierre. Puedes responder hasta las {{ $clase->vence->format('H:i') }}.</p>
+
+                    @if ($clase->comoAlterno && $clase->puedeConfirmar)
+                        <p class="text-[14.5px] text-secundario">El delegado no estuvo en el llamado de cierre; como alterno, puedes confirmarla.</p>
+                    @endif
 
                     @if (! $clase->puedeConfirmar)
                         <x-portal.alerta tipo="aviso">No figuras presente en el llamado de cierre, así que no puedes confirmar esta clase.</x-portal.alerta>

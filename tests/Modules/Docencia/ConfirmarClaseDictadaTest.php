@@ -70,12 +70,12 @@ it('refuses a confirmation that breaks a rule and leaves the class unchanged', f
     expect(fn (): ClaseDictada => confirmarComo($matricula, $dictada, $observacion, $claseId))->toThrow(ReglaDeNegocioIncumplida::class, $mensaje)
         ->and($this->clase->refresh()->getAttributes())->toBe($antes);
 })->with([
-    'a student who is not the delegate' => [fn (): array => [$this->luis], 'Solo el delegado del grupo ING-01-A puede confirmar sus clases.'],
+    'a student who is not the delegate' => [fn (): array => [$this->luis], 'Solo el delegado o el alterno del grupo ING-01-A pueden confirmar sus clases.'],
     'a delegate whose enrollment is no longer active' => [function (): array {
         $this->ana->update(['estado' => 'retirada', 'retirado_en' => now()]);
 
         return [];
-    }, 'Solo el delegado del grupo ING-01-A puede confirmar sus clases.'],
+    }, 'Solo el delegado o el alterno del grupo ING-01-A pueden confirmar sus clases.'],
     'a delegate who left before the closing call' => [function (): array {
         app(DesignarDelegado::class)($this->grupo->id, $this->docente->id, $this->luis->id, $this->usuario);
 
@@ -125,3 +125,54 @@ it('refuses to confirm a class whose closing call was not taken', function (Clos
         return app(RegistrarAsistencia::class)($this->grupo->id, $this->docente->id, '2027-03-08', '18:00', [$this->ana->id => 'presente', $this->luis->id => 'presente', $this->rosa->id => 'presente'], $this->usuario, 'Saludos y presentaciones')->refresh();
     }, 'Esta clase es un registro posterior; no necesita la confirmación del delegado.'],
 ]);
+
+/**
+ * A class of 15/03 whose closing call marks $cierre, with Ana as delegate and Luis as alternate.
+ *
+ * @param  array<string, string>  $cierre  state per student name: ana, luis, rosa
+ */
+function claseConAlterno(array $cierre): ClaseDictada
+{
+    $t = test();
+    app(DesignarDelegado::class)($t->grupo->id, $t->docente->id, $t->ana->id, $t->usuario, $t->luis->id);
+    $presentes = [$t->ana->id => 'presente', $t->luis->id => 'presente', $t->rosa->id => 'presente'];
+    $clase = PortalDocente::dictarClase($t->grupo, $t->docente, $t->usuario, $presentes, [$t->ana->id => $cierre['ana'], $t->luis->id => $cierre['luis'], $t->rosa->id => 'presente'], '2027-03-15');
+    $t->travelTo(CarbonImmutable::parse('2027-03-15 20:10', 'America/Lima'));
+
+    return $clase;
+}
+
+it('lets the alternate confirm when the delegate was absent from the closing call', function (): void {
+    $clase = claseConAlterno(['ana' => 'falta', 'luis' => 'presente']);
+
+    confirmarComo($this->luis, true, claseId: $clase->id);
+
+    expect(revisionDelDelegado($clase))->toBe([ConfirmacionDeClase::Confirmada, $this->luis->id, '2027-03-15 20:10', null]);
+});
+
+it('lets the alternate observe the class when the delegate was absent from the closing call', function (): void {
+    $clase = claseConAlterno(['ana' => 'falta', 'luis' => 'presente']);
+
+    confirmarComo($this->luis, false, 'El docente no llegó.', $clase->id);
+
+    expect(revisionDelDelegado($clase))->toBe([ConfirmacionDeClase::Observada, $this->luis->id, '2027-03-15 20:10', 'El docente no llegó.']);
+});
+
+it('refuses the alternate who cannot take the delegate place and leaves the class unchanged', function (array $cierre, string $mensaje): void {
+    $clase = claseConAlterno($cierre);
+    $antes = $clase->refresh()->getAttributes();
+
+    expect(fn (): ClaseDictada => confirmarComo($this->luis, claseId: $clase->id))->toThrow(ReglaDeNegocioIncumplida::class, $mensaje)
+        ->and($clase->refresh()->getAttributes())->toBe($antes);
+})->with([
+    'the delegate was present at the closing call' => [['ana' => 'presente', 'luis' => 'presente'], 'El delegado estuvo presente en el llamado de cierre; él confirma esta clase.'],
+    'the alternate was absent from the closing call' => [['ana' => 'falta', 'luis' => 'falta'], 'Solo puedes confirmar una clase en la que figuras presente en el llamado de cierre.'],
+]);
+
+it('keeps the delegate confirming as before when an alternate is designated', function (): void {
+    $clase = claseConAlterno(['ana' => 'presente', 'luis' => 'presente']);
+
+    confirmarComo($this->ana, claseId: $clase->id);
+
+    expect(revisionDelDelegado($clase))->toBe([ConfirmacionDeClase::Confirmada, $this->ana->id, '2027-03-15 20:10', null]);
+});

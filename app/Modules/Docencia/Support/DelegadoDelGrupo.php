@@ -8,14 +8,24 @@ use App\Modules\Docencia\Models\Delegado;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
 
-// A delegate whose enrollment is no longer active is not a delegate, so the row alone is not enough.
+// A delegate or alternate whose enrollment is no longer active holds no role, so the row alone is not enough.
 final readonly class DelegadoDelGrupo
 {
     public function __construct(private EstudiantesDelGrupo $estudiantesDelGrupo) {}
 
     public function __invoke(int $grupoId): ?EstudianteDelGrupo
     {
-        $matriculaId = Delegado::query()->where('grupo_id', $grupoId)->value('matricula_id');
+        return $this->activo($grupoId, 'matricula_id');
+    }
+
+    public function alterno(int $grupoId): ?EstudianteDelGrupo
+    {
+        return $this->activo($grupoId, 'alterno_matricula_id');
+    }
+
+    private function activo(int $grupoId, string $columna): ?EstudianteDelGrupo
+    {
+        $matriculaId = Delegado::query()->where('grupo_id', $grupoId)->value($columna);
 
         if ($matriculaId === null) {
             return null;

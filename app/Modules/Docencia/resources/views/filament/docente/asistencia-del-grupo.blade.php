@@ -8,7 +8,7 @@
 
     <p class="text-sm text-secundario">
         @if ($delegado)
-            Delegado: <span class="font-medium text-tinta">{{ $delegado }}</span>
+            Delegado: <span class="font-medium text-tinta">{{ $delegado }}</span> · @if ($alterno)Alterno: <span class="font-medium text-tinta">{{ $alterno }}</span>@else Sin alterno @endif
         @else
             Este grupo todavía no tiene delegado.
         @endif

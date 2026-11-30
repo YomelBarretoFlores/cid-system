@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Docencia\Actions\ConfirmarClaseDictada;
 use App\Modules\Docencia\Actions\DesignarDelegado;
+use App\Modules\Docencia\Contracts\ClasesPorConfirmarDelDelegado;
 use App\Modules\Docencia\Enums\ConfirmacionDeClase;
 use App\Modules\Docencia\Livewire\ClasesPorConfirmar;
 use App\Modules\Matricula\Models\Matricula;
@@ -112,7 +113,7 @@ it('refuses to confirm a class of another group from the page', function (): voi
     Livewire::actingAs(usuarioDeLaMatricula($this->luis))
         ->test(ClasesPorConfirmar::class)
         ->call('confirmar', $this->clase->id)
-        ->assertHasErrors(['confirmacion' => 'Solo el delegado del grupo ING-01-A puede confirmar sus clases.']);
+        ->assertHasErrors(['confirmacion' => 'Solo el delegado o el alterno del grupo ING-01-A pueden confirmar sus clases.']);
 
     expect($this->clase->refresh()->confirmacion)->toBe(ConfirmacionDeClase::Pendiente);
 });
@@ -123,7 +124,7 @@ it('tells a student who is not a delegate that there is nothing to confirm', fun
     $this->actingAs(usuarioDeLaMatricula($this->luis))
         ->get(route('estudiante.clases'))
         ->assertOk()
-        ->assertSee('No eres delegado de ningún grupo.')
+        ->assertSee('No eres delegado ni alterno de ningún grupo.')
         ->assertDontSee('Clase del 10/03/2027');
 });
 
@@ -182,4 +183,63 @@ it('gives only the delegate a menu entry to confirm classes, with the number pen
     $this->actingAs(usuarioDeLaMatricula($this->luis))->get(route('estudiante.inicio'))
         ->assertOk()
         ->assertDontSee('href="'.route('estudiante.clases').'" wire:navigate.hover', false);
+});
+
+function claseSinElDelegado(): void
+{
+    $t = test();
+    app(DesignarDelegado::class)($t->grupo->id, $t->docente->id, $t->ana->id, $t->usuario, $t->luis->id);
+    $t->claseSinDelegado = PortalDocente::dictarClase($t->grupo, $t->docente, $t->usuario, [$t->ana->id => 'presente', $t->luis->id => 'presente', $t->rosa->id => 'presente'], [$t->ana->id => 'falta', $t->luis->id => 'presente'], '2027-03-15');
+}
+
+it('lists for the alternate only the classes where the delegate was absent from the closing call, and why they can confirm', function (): void {
+    claseSinElDelegado();
+    $this->travelTo(CarbonImmutable::parse('2027-03-15 20:10', 'America/Lima'));
+
+    $this->actingAs(usuarioDeLaMatricula($this->luis))
+        ->get(route('estudiante.clases'))
+        ->assertOk()
+        ->assertSeeInOrder(['Clase del 15/03/2027', 'El delegado no estuvo en el llamado de cierre; como alterno, puedes confirmarla.', 'Sí, se dictó'])
+        ->assertDontSee('No eres delegado ni alterno');
+});
+
+it('does not list for the alternate a class the delegate can confirm, but keeps the menu entry', function (): void {
+    app(DesignarDelegado::class)($this->grupo->id, $this->docente->id, $this->ana->id, $this->usuario, $this->luis->id);
+    enElPortalALas('20:10');
+
+    $this->actingAs(usuarioDeLaMatricula($this->luis))
+        ->get(route('estudiante.clases'))
+        ->assertOk()
+        ->assertSee('No tienes clases por confirmar.')
+        ->assertDontSee('Clase del 10/03/2027');
+
+    $this->actingAs(usuarioDeLaMatricula($this->luis))->get(route('estudiante.inicio'))
+        ->assertSee('href="'.route('estudiante.clases').'" wire:navigate.hover', false);
+});
+
+it('lets the alternate confirm from the page and counts what waits for them', function (): void {
+    claseSinElDelegado();
+    $this->travelTo(CarbonImmutable::parse('2027-03-15 20:10', 'America/Lima'));
+
+    expect(app(ClasesPorConfirmarDelDelegado::class)($this->luis->persona_id))->toBe(1)
+        ->and(app(ClasesPorConfirmarDelDelegado::class)($this->rosa->persona_id))->toBeNull();
+
+    Livewire::actingAs(usuarioDeLaMatricula($this->luis))
+        ->test(ClasesPorConfirmar::class)
+        ->call('confirmar', $this->claseSinDelegado->id)
+        ->assertHasNoErrors()
+        ->assertSee('Confirmaste la clase del 15/03/2027.');
+
+    expect($this->claseSinDelegado->refresh()->only(['confirmacion', 'confirmada_por_matricula_id']))->toBe(['confirmacion' => ConfirmacionDeClase::Confirmada, 'confirmada_por_matricula_id' => $this->luis->id])
+        ->and(app(ClasesPorConfirmarDelDelegado::class)($this->luis->persona_id))->toBe(0);
+});
+
+it('keeps showing the delegate their own classes when an alternate is designated', function (): void {
+    claseSinElDelegado();
+    enElPortalALas('20:10');
+
+    $this->actingAs(usuarioDeLaMatricula($this->ana))
+        ->get(route('estudiante.clases'))
+        ->assertSeeInOrder(['Clase del 10/03/2027', 'Sí, se dictó'])
+        ->assertDontSee('como alterno');
 });

@@ -9,5 +9,5 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('doc_delegados')]
-#[Fillable(['grupo_id', 'matricula_id', 'designado_por'])]
+#[Fillable(['grupo_id', 'matricula_id', 'alterno_matricula_id', 'designado_por'])]
 final class Delegado extends Model {}

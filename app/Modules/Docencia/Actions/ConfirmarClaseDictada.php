@@ -6,12 +6,13 @@ namespace App\Modules\Docencia\Actions;
 
 use App\Modules\Academico\Contracts\BloqueoDeGrupo;
 use App\Modules\Docencia\Enums\ConfirmacionDeClase;
-use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
 use App\Modules\Docencia\Support\DelegadoDelGrupo;
+use App\Modules\Docencia\Support\RolDeConfirmacion;
 use App\Modules\Docencia\Support\VentanasDeLlamado;
+use App\Modules\Matricula\Data\EstudianteDelGrupo;
 use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 
@@ -35,18 +36,14 @@ final readonly class ConfirmarClaseDictada
             // Same lock order as the teacher's roll calls: the group first, then the class.
             $grupo = ($this->bloqueoDeGrupo)((int) $grupoId);
             $clase = ClaseDictada::query()->whereKey($claseId)->lockForUpdate()->firstOrFail();
-            $delegado = ($this->delegadoDelGrupo)($clase->grupo_id);
-
-            if ($delegado?->personaId !== $personaId) {
-                throw new ReglaDeNegocioIncumplida("Solo el delegado del grupo {$grupo->codigo} puede confirmar sus clases.");
-            }
+            $rol = $this->rolDe($clase->grupo_id, $personaId) ?? throw new ReglaDeNegocioIncumplida("Solo el delegado o el alterno del grupo {$grupo->codigo} pueden confirmar sus clases.");
 
             $this->asegurarPorConfirmar($clase);
-            $this->asegurarPresenteAlCierre($clase, $delegado->matriculaId);
+            $this->asegurarPuedeConfirmar($clase, $rol);
 
             $clase->fill([
                 'confirmacion' => $dictada ? ConfirmacionDeClase::Confirmada : ConfirmacionDeClase::Observada,
-                'confirmada_por_matricula_id' => $delegado->matriculaId,
+                'confirmada_por_matricula_id' => $rol->matriculaId,
                 'confirmada_en' => now(),
                 'observacion' => $observacion,
             ])->save();
@@ -94,12 +91,24 @@ final readonly class ConfirmarClaseDictada
         }
     }
 
-    private function asegurarPresenteAlCierre(ClaseDictada $clase, int $matriculaId): void
+    private function rolDe(int $grupoId, int $personaId): ?RolDeConfirmacion
     {
-        $asistencia = Asistencia::query()->where(['clase_id' => $clase->id, 'matricula_id' => $matriculaId])->first();
-        $estado = $asistencia === null ? EstadoAsistencia::Falta : EstadoAsistencia::efectivo($asistencia->estado, $asistencia->estado_cierre);
+        $delegado = ($this->delegadoDelGrupo)($grupoId);
+        $alterno = $this->delegadoDelGrupo->alterno($grupoId);
+        $confirmante = collect([$delegado, $alterno])->first(fn (?EstudianteDelGrupo $estudiante): bool => $estudiante?->personaId === $personaId);
 
-        if ($estado === EstadoAsistencia::Falta) {
+        return $confirmante === null ? null : new RolDeConfirmacion($confirmante->matriculaId, $delegado?->matriculaId, $alterno?->matriculaId);
+    }
+
+    private function asegurarPuedeConfirmar(ClaseDictada $clase, RolDeConfirmacion $rol): void
+    {
+        $presentes = RolDeConfirmacion::presentes(Asistencia::query()->where('clase_id', $clase->id)->get());
+
+        if ($rol->esAlterno() && $rol->delegadoPresente($presentes)) {
+            throw new ReglaDeNegocioIncumplida('El delegado estuvo presente en el llamado de cierre; él confirma esta clase.');
+        }
+
+        if (! $rol->puedeConfirmar($presentes)) {
             throw new ReglaDeNegocioIncumplida('Solo puedes confirmar una clase en la que figuras presente en el llamado de cierre.');
         }
     }

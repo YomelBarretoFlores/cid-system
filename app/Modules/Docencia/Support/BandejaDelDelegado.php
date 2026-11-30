@@ -8,18 +8,19 @@ use App\Modules\Academico\Contracts\DetalleDeGrupos;
 use App\Modules\Docencia\Data\ClaseParaConfirmar;
 use App\Modules\Docencia\Data\ClasesDelDelegado;
 use App\Modules\Docencia\Enums\ConfirmacionDeClase;
-use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Enums\EstadoDeClase;
 use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Models\Delegado;
 use App\Modules\Docencia\Models\Docente;
 use App\Modules\Matricula\Contracts\MatriculasActivasDePersona;
+use App\Modules\Matricula\Data\EstudianteDelGrupo;
 use App\Modules\Personas\Contracts\FichasDePersonas;
 use App\Shared\Parametros\Contracts\ParametrosDelSistema;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
-// What the delegate's portal reads: the classes of the groups where the person is the current delegate.
+// What the portal reads for a delegate or alternate: the classes of the groups where the person currently holds the role.
 final readonly class BandejaDelDelegado
 {
     private const int REVISADAS = 10;
@@ -34,25 +35,27 @@ final readonly class BandejaDelDelegado
 
     public function __invoke(int $personaId): ClasesDelDelegado
     {
-        $delegaciones = $this->delegaciones($personaId);
+        $roles = $this->roles($personaId);
 
-        if ($delegaciones === []) {
+        if ($roles === []) {
             return new ClasesDelDelegado(false, [], []);
         }
 
-        $porConfirmar = $this->porConfirmar(array_keys($delegaciones));
-        $revisadas = $this->revisadas(array_keys($delegaciones));
-        $fichas = $this->fichas($porConfirmar->concat($revisadas), $delegaciones);
+        $revisadas = $this->revisadas(array_keys($roles));
+        $porConfirmar = $this->porConfirmar(array_keys($roles));
+        $asistencias = Asistencia::query()->whereIn('clase_id', $porConfirmar->concat($revisadas)->modelKeys())->get()->groupBy('clase_id');
+        $porConfirmar = $porConfirmar->filter(fn (ClaseDictada $clase): bool => ! $roles[$clase->grupo_id]->esAlterno() || ! $roles[$clase->grupo_id]->delegadoPresente(RolDeConfirmacion::presentes($asistencias[$clase->id] ?? [])));
+        $fichas = $this->fichas($porConfirmar->concat($revisadas), $roles, $asistencias);
 
         return new ClasesDelDelegado(true, array_values($porConfirmar->map($fichas)->all()), array_values($revisadas->map($fichas)->all()));
     }
 
     /**
-     * A person enrolled in a group is its delegate only while that enrollment is the group's current delegate.
+     * A person enrolled in a group is its delegate or alternate only while that enrollment holds the role.
      *
-     * @return array<int, int> group id => enrollment id of the delegate
+     * @return array<int, RolDeConfirmacion> group id => the person's role
      */
-    private function delegaciones(int $personaId): array
+    private function roles(int $personaId): array
     {
         $matriculas = array_keys(($this->matriculasActivasDePersona)($personaId));
 
@@ -60,17 +63,20 @@ final readonly class BandejaDelDelegado
             return [];
         }
 
-        $delegaciones = [];
+        $roles = [];
+        $filas = Delegado::query()->whereIn('matricula_id', $matriculas)->orWhereIn('alterno_matricula_id', $matriculas)->pluck('grupo_id');
 
-        foreach (Delegado::query()->whereIn('matricula_id', $matriculas)->pluck('grupo_id') as $grupoId) {
+        foreach ($filas as $grupoId) {
             $delegado = ($this->delegadoDelGrupo)((int) $grupoId);
+            $alterno = $this->delegadoDelGrupo->alterno((int) $grupoId);
+            $propio = collect([$delegado, $alterno])->first(fn (?EstudianteDelGrupo $estudiante): bool => $estudiante?->personaId === $personaId);
 
-            if ($delegado?->personaId === $personaId) {
-                $delegaciones[(int) $grupoId] = $delegado->matriculaId;
+            if ($propio !== null) {
+                $roles[(int) $grupoId] = new RolDeConfirmacion($propio->matriculaId, $delegado?->matriculaId, $alterno?->matriculaId);
             }
         }
 
-        return $delegaciones;
+        return $roles;
     }
 
     /**
@@ -108,17 +114,18 @@ final readonly class BandejaDelDelegado
 
     /**
      * @param  Collection<int, ClaseDictada>  $clases
-     * @param  array<int, int>  $delegaciones
+     * @param  array<int, RolDeConfirmacion>  $roles
+     * @param  SupportCollection<int, Collection<int, Asistencia>>  $asistencias  by class id
      * @return \Closure(ClaseDictada): ClaseParaConfirmar
      */
-    private function fichas(Collection $clases, array $delegaciones): \Closure
+    private function fichas(Collection $clases, array $roles, SupportCollection $asistencias): \Closure
     {
-        $asistencias = Asistencia::query()->whereIn('clase_id', $clases->modelKeys())->get()->groupBy('clase_id');
-        $grupos = ($this->detalleDeGrupos)(array_keys($delegaciones));
+        $grupos = ($this->detalleDeGrupos)(array_keys($roles));
         $docentes = $this->nombresDeDocentes($clases);
 
-        return function (ClaseDictada $clase) use ($asistencias, $grupos, $docentes, $delegaciones): ClaseParaConfirmar {
-            $presentes = ($asistencias[$clase->id] ?? new Collection)->filter(fn (Asistencia $asistencia): bool => EstadoAsistencia::efectivo($asistencia->estado, $asistencia->estado_cierre) !== EstadoAsistencia::Falta);
+        return function (ClaseDictada $clase) use ($asistencias, $grupos, $docentes, $roles): ClaseParaConfirmar {
+            $presentes = RolDeConfirmacion::presentes($asistencias[$clase->id] ?? []);
+            $rol = $roles[$clase->grupo_id];
             $grupo = $grupos[$clase->grupo_id] ?? null;
 
             return new ClaseParaConfirmar(
@@ -127,10 +134,11 @@ final readonly class BandejaDelDelegado
                 horario: substr($clase->hora_inicio, 0, 5).' – '.substr($clase->hora_fin, 0, 5),
                 grupo: $grupo === null ? '—' : "{$grupo->codigo} · {$grupo->idioma} ciclo {$grupo->cicloNumero}",
                 docente: $docentes[$clase->docente_id] ?? '—',
-                presentes: $presentes->count(),
+                presentes: count($presentes),
                 estudiantes: ($asistencias[$clase->id] ?? new Collection)->count(),
                 vence: VentanasDeLlamado::deLaClase($clase)->venceConfirmacion(),
-                puedeConfirmar: $presentes->contains('matricula_id', $delegaciones[$clase->grupo_id] ?? null),
+                puedeConfirmar: $rol->puedeConfirmar($presentes),
+                comoAlterno: $rol->esAlterno(),
                 confirmacion: $clase->confirmacion ?? ConfirmacionDeClase::Pendiente,
                 observacion: $clase->observacion,
                 tema: $clase->tema,

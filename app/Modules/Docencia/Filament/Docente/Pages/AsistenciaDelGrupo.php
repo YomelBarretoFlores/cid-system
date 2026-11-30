@@ -184,15 +184,22 @@ final class AsistenciaDelGrupo extends Page
             Action::make('designarDelegado')
                 ->label('Designar delegado')
                 ->icon(Heroicon::OutlinedIdentification)
-                ->modalDescription('El delegado confirma desde su celular que la clase se dictó.')
-                ->fillForm(fn (): array => ['matricula' => app(DelegadoDelGrupo::class)($this->grupoId)?->matriculaId])
+                ->modalDescription('El delegado confirma desde su celular que la clase se dictó. El alterno la confirma solo cuando el delegado no estuvo en el llamado de cierre.')
+                ->fillForm(fn (): array => [
+                    'matricula' => app(DelegadoDelGrupo::class)($this->grupoId)?->matriculaId,
+                    'alterno' => app(DelegadoDelGrupo::class)->alterno($this->grupoId)?->matriculaId,
+                ])
                 ->schema([
                     Select::make('matricula')
-                        ->label('Estudiante')
-                        ->options(fn (): array => collect(app(EstudiantesDelGrupo::class)($this->grupoId))->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $estudiante->nombreCompleto])->all())
+                        ->label('Delegado')
+                        ->options(fn (): array => $this->opcionesDeEstudiantes())
                         ->required(),
+                    Select::make('alterno')
+                        ->label('Alterno')
+                        ->options(fn (): array => $this->opcionesDeEstudiantes())
+                        ->placeholder('Sin alterno'),
                 ])
-                ->action(fn (array $data) => $this->designarDelegado(is_numeric($data['matricula'] ?? null) ? (int) $data['matricula'] : 0)),
+                ->action(fn (array $data) => $this->designarDelegado($this->matriculaDe($data['matricula'] ?? null) ?? 0, $this->matriculaDe($data['alterno'] ?? null))),
         ];
     }
 
@@ -206,6 +213,7 @@ final class AsistenciaDelGrupo extends Page
             'hayEstudiantes' => $this->estudiantes() !== [],
             'boton' => $this->llamado->boton(),
             'delegado' => app(DelegadoDelGrupo::class)($this->grupoId)?->nombreCompleto,
+            'alterno' => app(DelegadoDelGrupo::class)->alterno($this->grupoId)?->nombreCompleto,
         ];
     }
 
@@ -219,14 +227,36 @@ final class AsistenciaDelGrupo extends Page
         return $this->grupoId;
     }
 
-    private function designarDelegado(int $matriculaId): void
+    private function designarDelegado(int $matriculaId, ?int $alternoId): void
     {
         $this->guardada = null;
-        $delegado = $this->intentar(fn (): mixed => app(DesignarDelegado::class)($this->grupoId, $this->docenteId(), $matriculaId, $this->usuario()));
+        $aviso = '';
+
+        // The alternate field arrives filled with the former alternate: naming that student delegate leaves the alternate empty.
+        if ($alternoId === $matriculaId && $alternoId === app(DelegadoDelGrupo::class)->alterno($this->grupoId)?->matriculaId) {
+            $alternoId = null;
+            $aviso = ' El alterno anterior quedó sin designar.';
+        }
+
+        $delegado = $this->intentar(fn (): mixed => app(DesignarDelegado::class)($this->grupoId, $this->docenteId(), $matriculaId, $this->usuario(), $alternoId));
 
         if ($delegado !== null) {
-            $this->guardada = 'Delegado del grupo: '.app(DelegadoDelGrupo::class)($this->grupoId)?->nombreCompleto.'.';
+            $alterno = app(DelegadoDelGrupo::class)->alterno($this->grupoId)?->nombreCompleto;
+            $this->guardada = 'Delegado del grupo: '.app(DelegadoDelGrupo::class)($this->grupoId)?->nombreCompleto.'.'.($alterno === null ? '' : " Alterno: {$alterno}.").$aviso;
         }
+    }
+
+    private function matriculaDe(mixed $valor): ?int
+    {
+        return is_numeric($valor) ? (int) $valor : null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function opcionesDeEstudiantes(): array
+    {
+        return collect(app(EstudiantesDelGrupo::class)($this->grupoId))->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $estudiante->nombreCompleto])->all();
     }
 
     /**

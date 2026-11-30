@@ -19,6 +19,7 @@ final readonly class ClaseParaConfirmar
         public int $estudiantes,
         public CarbonImmutable $vence,
         public bool $puedeConfirmar,
+        public bool $comoAlterno,
         public ConfirmacionDeClase $confirmacion,
         public ?string $observacion,
         public ?string $tema,
