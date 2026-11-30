@@ -17,9 +17,10 @@ use App\Modules\Personas\Models\Persona;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Log;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Pest\Expectation;
 use Tests\Support\PortalDocente;
 
 beforeEach(function (): void {
@@ -35,6 +36,13 @@ beforeEach(function (): void {
     $this->luis = Matricula::factory()->create(['grupo_id' => $this->grupo->id, 'persona_id' => Persona::factory()->create(['apellido_paterno' => 'Álvarez', 'apellido_materno' => 'Mejía', 'nombres' => 'Luis'])->id, 'matriculado_en' => '2027-02-20 15:00:00+00']);
 });
 
+function clasesDeLaLista(Testable $pagina): array
+{
+    preg_match_all('/<button[^>]*data-clase="([^"]+)"[^>]*>(.*?)<\/button>/s', $pagina->html(), $items, PREG_SET_ORDER);
+
+    return collect($items)->mapWithKeys(fn (array $item): array => [$item[1] => trim((string) preg_replace('/\s+/', ' ', strip_tags($item[2])))])->all();
+}
+
 it('links the roll call from the list of groups', function (): void {
     $this->actingAs($this->usuario)
         ->get(route('filament.docente.pages.mis-grupos'))
@@ -49,12 +57,14 @@ it('offers the classes held so far, newest first, and the students in alphabetic
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
-        ->assertFormFieldExists('clase', fn (Select $campo): bool => $campo->getOptions() === [
-            '2027-03-10|18:00' => 'Miércoles 10/03/2027 de 18:00 a 20:00',
-            '2027-03-08|18:00' => 'Lunes 08/03/2027 de 18:00 a 20:00',
-            '2027-03-03|18:00' => 'Miércoles 03/03/2027 de 18:00 a 20:00 · No dictada',
-            '2027-03-01|18:00' => 'Lunes 01/03/2027 de 18:00 a 20:00 · No dictada',
-        ]);
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->toBe([
+            '2027-03-10|18:00' => 'Mié 10/03 18:00 a 20:00',
+            '2027-03-08|18:00' => 'Lun 08/03 18:00 a 20:00',
+            '2027-03-03|18:00' => 'Mié 03/03 18:00 a 20:00 No dictada',
+            '2027-03-01|18:00' => 'Lun 01/03 18:00 a 20:00 No dictada',
+        ]))
+        ->assertSeeHtml('data-clase="2027-03-10|18:00" aria-current="true"')
+        ->assertSeeHtml('data-clase="2027-03-08|18:00" aria-current="false"');
 });
 
 it('does not label as not given a recorded class or one still inside its late-registration deadline', function (): void {
@@ -63,8 +73,9 @@ it('does not label as not given a recorded class or one still inside its late-re
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
-        ->assertFormFieldExists('clase', fn (Select $campo): bool => ! str_contains($campo->getOptions()['2027-03-01|18:00'], 'No dictada')
-            && ! str_contains($campo->getOptions()['2027-03-03|18:00'], 'No dictada'));
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))
+            ->toHaveKey('2027-03-01|18:00', 'Lun 01/03 18:00 a 20:00 sin llamado de cierre')
+            ->toHaveKey('2027-03-03|18:00', 'Mié 03/03 18:00 a 20:00'));
 });
 
 it('starts a new roll call with everyone present and saves the marked states', function (): void {
@@ -111,9 +122,12 @@ it('loads the saved states when an earlier class is chosen and marks it as recor
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
-        ->assertFormFieldExists('clase', fn (Select $campo): bool => $campo->getOptions()['2027-03-08|18:00'] === 'Lunes 08/03/2027 de 18:00 a 20:00 · registrada')
-        ->set('clase', '2027-03-08|18:00')
-        ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'falta']);
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina)['2027-03-08|18:00'])->toBe('Lun 08/03 18:00 a 20:00 registrada'))
+        ->call('seleccionar', '2027-03-08|18:00')
+        ->assertSet('clase', '2027-03-08|18:00')
+        ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'falta'])
+        ->assertSeeHtml('data-clase="2027-03-08|18:00" aria-current="true"')
+        ->assertSeeHtml('data-marca="'.$this->ana->id.'" aria-pressed="false"');
 });
 
 it('hides a group the teacher does not have now', function (): void {
@@ -196,7 +210,7 @@ it('does not offer the class of today before its first call opens', function ():
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->assertSet('clase', '2027-03-08|18:00')
-        ->assertFormFieldExists('clase', fn (Select $campo): bool => ! array_key_exists('2027-03-10|18:00', $campo->getOptions()));
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->not->toHaveKey('2027-03-10|18:00'));
 });
 
 it('labels each class with its state', function (): void {
@@ -207,12 +221,12 @@ it('labels each class with its state', function (): void {
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
-        ->assertFormFieldExists('clase', fn (Select $campo): bool => $campo->getOptions() === [
-            '2027-03-10|18:00' => 'Miércoles 10/03/2027 de 18:00 a 20:00 · con llamado de inicio',
-            '2027-03-08|18:00' => 'Lunes 08/03/2027 de 18:00 a 20:00 · registro posterior',
-            '2027-03-03|18:00' => 'Miércoles 03/03/2027 de 18:00 a 20:00 · confirmada',
-            '2027-03-01|18:00' => 'Lunes 01/03/2027 de 18:00 a 20:00 · No dictada',
-        ]);
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->toBe([
+            '2027-03-10|18:00' => 'Mié 10/03 18:00 a 20:00 con llamado de inicio',
+            '2027-03-08|18:00' => 'Lun 08/03 18:00 a 20:00 registro posterior',
+            '2027-03-03|18:00' => 'Mié 03/03 18:00 a 20:00 confirmada',
+            '2027-03-01|18:00' => 'Lun 01/03 18:00 a 20:00 No dictada',
+        ]));
 });
 
 it('takes the second call for every student, so one absent at the start can be marked present', function (): void {
@@ -252,7 +266,7 @@ it('takes the closing call alone when the first call was missed and marks the cl
         ->call('guardar')
         ->assertHasNoErrors()
         ->assertSee('Llamado de cierre del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
-        ->assertFormFieldExists('clase', fn (Select $campo): bool => $campo->getOptions()['2027-03-10|18:00'] === 'Miércoles 10/03/2027 de 18:00 a 20:00 · por confirmar · sin llamado de inicio');
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina)['2027-03-10|18:00'])->toBe('Mié 10/03 18:00 a 20:00 por confirmar · sin llamado de inicio'));
 
     $clase = ClaseDictada::query()->sole();
 
@@ -368,4 +382,64 @@ it('clears the alternate and says so when the delegate becomes the former altern
         ->assertSee('Delegado del grupo: Álvarez Mejía, Luis. El alterno anterior quedó sin designar.');
 
     expect(Delegado::query()->sole()->only(['matricula_id', 'alterno_matricula_id']))->toBe(['matricula_id' => $this->luis->id, 'alterno_matricula_id' => null]);
+});
+
+it('shows one P or A toggle per student that flips with a click and saves what is shown', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+
+    $pagina->assertSeeHtml('data-marca="'.$this->ana->id.'" aria-pressed="true"')
+        ->call('alternar', $this->ana->id)
+        ->assertSet("estados.{$this->ana->id}", 'falta')
+        ->assertSet("estados.{$this->luis->id}", 'presente')
+        ->assertSeeHtml('data-marca="'.$this->ana->id.'" aria-pressed="false"')
+        ->assertSeeHtml('data-marca="'.$this->luis->id.'" aria-pressed="true"')
+        ->call('guardar')
+        ->assertHasNoErrors()
+        ->assertSee('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
+        ->call('alternar', $this->ana->id)
+        ->assertSet("estados.{$this->ana->id}", 'presente');
+
+    expect(Asistencia::query()->where('matricula_id', $this->ana->id)->value('estado')->value)->toBe('falta');
+});
+
+it('flips a student in the closing call and saves it', function (): void {
+    Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->call('guardar');
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 19:50', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->call('alternar', $this->luis->id)
+        ->assertSet("estados.{$this->luis->id}", 'falta')
+        ->set('tema', 'Saludos')
+        ->call('guardar')
+        ->assertHasNoErrors();
+
+    expect(Asistencia::query()->where('matricula_id', $this->luis->id)->value('estado_cierre')->value)->toBe('falta');
+});
+
+it('renders a closed class without toggles and ignores a flip', function (): void {
+    Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->call('guardar');
+    $this->travelTo(CarbonImmutable::parse('2027-03-12 20:01', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertDontSeeHtml('data-marca=')
+        ->assertSee(['Quispe Rojas, Ana', 'Presente'])
+        ->call('alternar', $this->ana->id)
+        ->assertSet("estados.{$this->ana->id}", 'presente');
+});
+
+it('selects a class from the list, resets the saved message and keeps the topic of that class', function (): void {
+    $clase = ClaseDictada::query()->create(['grupo_id' => $this->grupo->id, 'fecha' => '2027-03-08', 'hora_inicio' => '18:00', 'hora_fin' => '20:00', 'docente_id' => $this->docente->id, 'registrado_por' => $this->usuario->id, 'tema' => 'El alfabeto', 'registro_posterior' => true]);
+    Asistencia::query()->create(['clase_id' => $clase->id, 'matricula_id' => $this->ana->id, 'estado_cierre' => 'falta']);
+    Asistencia::query()->create(['clase_id' => $clase->id, 'matricula_id' => $this->luis->id, 'estado_cierre' => 'presente']);
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->call('guardar')
+        ->assertSet('guardada', fn (?string $mensaje): bool => $mensaje !== null)
+        ->call('seleccionar', '2027-03-08|18:00')
+        ->assertSet('guardada', null)
+        ->assertSet('tema', 'El alfabeto')
+        ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'falta']);
 });

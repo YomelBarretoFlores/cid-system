@@ -13,14 +13,13 @@ use App\Modules\Docencia\Contracts\DocenteDelUsuario;
 use App\Modules\Docencia\Data\ClaseProgramada;
 use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Enums\Llamado;
-use App\Modules\Docencia\Enums\LlamadosTomados;
 use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
-use App\Modules\Docencia\Support\ClasesNoDictadas;
 use App\Modules\Docencia\Support\DelegadoDelGrupo;
 use App\Modules\Docencia\Support\EstadoDeLaClase;
 use App\Modules\Docencia\Support\GrupoACargo;
+use App\Modules\Docencia\Support\ListaDeClases;
 use App\Modules\Docencia\Support\VentanasDeLlamado;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
@@ -32,7 +31,6 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\ToggleButtons;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Schemas\Components\Section;
@@ -114,12 +112,6 @@ final class AsistenciaDelGrupo extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Select::make('clase')
-                ->label('Clase')
-                ->options(fn (): array => $this->opcionesDeClase())
-                ->selectablePlaceholder(false)
-                ->helperText('Solo clases del horario cuyo llamado de inicio ya abrió. Nunca una clase futura.')
-                ->live(),
             Textarea::make('tema')
                 ->label('Tema dictado en la sesión')
                 ->helperText(fn (): ?string => match ($this->llamado) {
@@ -147,9 +139,27 @@ final class AsistenciaDelGrupo extends Page
                         ->action(fn () => $this->marcarTodosPresentes())
                         ->visible(fn (): bool => $this->llamado === Llamado::Inicio),
                 ])
-                ->schema(fn (): array => array_map($this->marcaDe(...), $this->estudiantesDelLlamado()))
+                ->schema([
+                    View::make('docencia::filament.docente.marcas-de-asistencia')
+                        ->viewData(fn (): array => ['estudiantes' => $this->estudiantesDelLlamado(), 'estados' => $this->estados, 'cerrado' => $this->llamado === Llamado::Cerrado]),
+                ])
                 ->visible(fn (): bool => $this->estudiantesDelLlamado() !== []),
         ]);
+    }
+
+    public function seleccionar(string $clase): void
+    {
+        $this->clase = $clase;
+        $this->updatedClase();
+    }
+
+    public function alternar(int $matriculaId): void
+    {
+        if ($this->llamado === Llamado::Cerrado || ! array_key_exists($matriculaId, $this->estados)) {
+            return;
+        }
+
+        $this->estados[$matriculaId] = $this->estados[$matriculaId] === EstadoAsistencia::Presente->value ? EstadoAsistencia::Falta->value : EstadoAsistencia::Presente->value;
     }
 
     public function updatedClase(): void
@@ -209,6 +219,7 @@ final class AsistenciaDelGrupo extends Page
     protected function getViewData(): array
     {
         return [
+            'clases' => ListaDeClases::de($this->grupo()),
             'hayClases' => ClasesDelHorario::hastaHoy($this->grupo()) !== [],
             'hayEstudiantes' => $this->estudiantes() !== [],
             'boton' => $this->llamado->boton(),
@@ -285,17 +296,6 @@ final class AsistenciaDelGrupo extends Page
         }
     }
 
-    private function marcaDe(EstudianteDelGrupo $estudiante): ToggleButtons
-    {
-        return ToggleButtons::make("estados.{$estudiante->matriculaId}")
-            ->label($estudiante->nombreCompleto)
-            ->options(collect($this->llamado->estados())->mapWithKeys(fn (EstadoAsistencia $estado): array => [$estado->value => $estado->etiqueta()])->all())
-            ->colors([EstadoAsistencia::Presente->value => 'success', EstadoAsistencia::Falta->value => 'danger'])
-            ->disabled($this->llamado === Llamado::Cerrado)
-            ->inline()
-            ->grouped();
-    }
-
     /**
      * The calls of the chosen class as numbered steps: [number, call, state shown, kind] where kind is actual, hecho or pendiente.
      *
@@ -341,22 +341,6 @@ final class AsistenciaDelGrupo extends Page
         return $this->conInicio
             ? 'Registro posterior: completa la clase sin llamado de cierre, sin confirmación del delegado; lo que marques vale sobre el llamado de inicio.'
             : 'Registro posterior: un solo llamado, sin confirmación del delegado.';
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function opcionesDeClase(): array
-    {
-        $registradas = ClaseDictada::query()->where('grupo_id', $this->grupoId)->get()
-            ->mapWithKeys(fn (ClaseDictada $clase): array => [$clase->fecha->toDateString().'|'.substr($clase->hora_inicio, 0, 5) => ' · '.EstadoDeLaClase::de($clase)->etiqueta().(LlamadosTomados::de($clase) === LlamadosTomados::SoloCierre ? ' · sin llamado de inicio' : '')]);
-
-        $grupo = $this->grupo();
-        $noDictadas = array_map(fn (ClaseProgramada $clase): string => $clase->clave(), ClasesNoDictadas::de([$grupo])[$grupo->grupoId] ?? []);
-
-        return collect(ClasesDelHorario::hastaHoy($grupo))
-            ->mapWithKeys(fn (ClaseProgramada $opcion): array => [$opcion->clave() => $opcion->descripcion().($registradas[$opcion->clave()] ?? (in_array($opcion->clave(), $noDictadas, true) ? ' · No dictada' : ''))])
-            ->all();
     }
 
     private function cargarEstados(): void

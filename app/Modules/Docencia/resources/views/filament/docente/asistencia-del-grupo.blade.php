@@ -17,16 +17,35 @@
     @if (! $hayClases)
         <x-filament::empty-state heading="Este grupo todavía no tiene clases para registrar." description="Solo se registran clases del horario cuyo llamado de inicio ya abrió." icon="heroicon-o-calendar-days" />
     @else
-        <form wire:submit="guardar" class="flex flex-col gap-6" novalidate>
-            {{ $this->form }}
+        <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+            <nav aria-label="Clases del grupo">
+                <ul class="flex gap-2 overflow-x-auto pb-1 lg:max-h-[70vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible">
+                    @foreach ($clases as $clase)
+                        <li class="shrink-0 lg:shrink">
+                            <button type="button" wire:click="seleccionar(@js($clase['clave']))" data-clase="{{ $clase['clave'] }}" aria-current="{{ $clase['clave'] === $this->clase ? 'true' : 'false' }}"
+                                @class(['flex w-full min-w-40 flex-col rounded-interna border px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta lg:min-w-0', 'border-tinta bg-acento-claro' => $clase['clave'] === $this->clase, 'border-borde bg-tarjeta hover:bg-hover-suave' => $clase['clave'] !== $this->clase])>
+                                <span class="text-sm font-semibold text-tinta">{{ $clase['fecha'] }}</span>
+                                <span class="text-xs text-secundario">{{ $clase['horas'] }}</span>
+                                @if ($clase['estado'] !== '')
+                                    <span class="text-xs text-terciario">{{ $clase['estado'] }}</span>
+                                @endif
+                            </button>
+                        </li>
+                    @endforeach
+                </ul>
+            </nav>
 
-            @if (! $hayEstudiantes)
-                <x-filament::empty-state heading="El grupo no tiene estudiantes matriculados." icon="heroicon-o-user-group" />
-            @elseif ($boton)
-                <div>
-                    <x-filament::button type="submit">{{ $boton }}</x-filament::button>
-                </div>
-            @endif
-        </form>
+            <form wire:submit="guardar" class="flex min-w-0 flex-col gap-6" novalidate>
+                {{ $this->form }}
+
+                @if (! $hayEstudiantes)
+                    <x-filament::empty-state heading="El grupo no tiene estudiantes matriculados." icon="heroicon-o-user-group" />
+                @elseif ($boton)
+                    <div>
+                        <x-filament::button type="submit">{{ $boton }}</x-filament::button>
+                    </div>
+                @endif
+            </form>
+        </div>
     @endif
 </x-filament-panels::page>
