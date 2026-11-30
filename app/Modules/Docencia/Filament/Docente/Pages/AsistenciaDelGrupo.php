@@ -13,24 +13,25 @@ use App\Modules\Docencia\Contracts\DocenteDelUsuario;
 use App\Modules\Docencia\Data\ClaseProgramada;
 use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Enums\Llamado;
-use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
 use App\Modules\Docencia\Support\DelegadoDelGrupo;
 use App\Modules\Docencia\Support\EstadoDeLaClase;
 use App\Modules\Docencia\Support\GrupoACargo;
 use App\Modules\Docencia\Support\ListaDeClases;
+use App\Modules\Docencia\Support\MarcasDeLaClase;
 use App\Modules\Docencia\Support\VentanasDeLlamado;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
+use App\Shared\Support\Filament\AccionDeNegocio;
 use App\Shared\Support\Filament\PestanasDelGrupo;
-use App\Shared\Support\Logging\RegistroDeRechazos;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Schemas\Components\Section;
@@ -74,7 +75,9 @@ final class AsistenciaDelGrupo extends Page
     #[Locked]
     public bool $conInicio = false;
 
-    public ?string $guardada = null;
+    /** @var array<int, array{inicio: ?string, cierre: ?string}> */
+    #[Locked]
+    public array $guardadas = [];
 
     public static function getRelativeRouteName(Panel $panel): string
     {
@@ -87,7 +90,7 @@ final class AsistenciaDelGrupo extends Page
         abort_unless(GrupoACargo::tiene($this->docenteId(), $grupo), 404);
 
         $this->grupoId = $grupo;
-        $this->clase = (ClasesDelHorario::hastaHoy($this->grupo())[0] ?? null)?->clave() ?? '';
+        $this->clase = ListaDeClases::activa($this->grupo());
         $this->cargarEstados();
     }
 
@@ -141,7 +144,7 @@ final class AsistenciaDelGrupo extends Page
                 ])
                 ->schema([
                     View::make('docencia::filament.docente.marcas-de-asistencia')
-                        ->viewData(fn (): array => ['estudiantes' => $this->estudiantesDelLlamado(), 'estados' => $this->estados, 'cerrado' => $this->llamado === Llamado::Cerrado]),
+                        ->viewData(fn (): array => ['estudiantes' => $this->estudiantesDelLlamado(), 'estados' => $this->estados, 'guardadas' => $this->guardadas, 'columna' => MarcasDeLaClase::columnaEditable($this->llamado, $this->conInicio)]),
                 ])
                 ->visible(fn (): bool => $this->estudiantesDelLlamado() !== []),
         ]);
@@ -149,6 +152,11 @@ final class AsistenciaDelGrupo extends Page
 
     public function seleccionar(string $clase): void
     {
+        // A class that did not start yet is listed but cannot be opened, so its key never reaches the save.
+        if (! collect(ClasesDelHorario::hastaHoy($this->grupo()))->contains(fn (ClaseProgramada $abierta): bool => $abierta->clave() === $clase)) {
+            return;
+        }
+
         $this->clase = $clase;
         $this->updatedClase();
     }
@@ -164,14 +172,11 @@ final class AsistenciaDelGrupo extends Page
 
     public function updatedClase(): void
     {
-        $this->guardada = null;
-        $this->resetErrorBag();
         $this->cargarEstados();
     }
 
     public function guardar(RegistrarAsistencia $registrar, RegistrarLlamadoDeCierre $cerrar): void
     {
-        $this->guardada = null;
         $elegida = $this->claseElegida();
         [$fecha, $hora] = $elegida instanceof ClaseProgramada ? [$elegida->fecha->toDateString(), substr($elegida->sesion->horaInicio, 0, 5)] : ['', ''];
         $registro = $this->llamado === Llamado::Cierre ? $cerrar : $registrar;
@@ -180,7 +185,7 @@ final class AsistenciaDelGrupo extends Page
 
         if ($clase instanceof ClaseDictada) {
             $tipo = $clase->registro_posterior ? Llamado::Posterior : $this->llamado;
-            $this->guardada = $tipo->guardado(mb_lcfirst((string) $elegida?->descripcion()));
+            Notification::make()->success()->title($tipo->guardado(mb_lcfirst((string) $elegida?->descripcion())))->send();
             $this->cargarEstados();
         }
     }
@@ -240,7 +245,6 @@ final class AsistenciaDelGrupo extends Page
 
     private function designarDelegado(int $matriculaId, ?int $alternoId): void
     {
-        $this->guardada = null;
         $aviso = '';
 
         // The alternate field arrives filled with the former alternate: naming that student delegate leaves the alternate empty.
@@ -253,7 +257,7 @@ final class AsistenciaDelGrupo extends Page
 
         if ($delegado !== null) {
             $alterno = app(DelegadoDelGrupo::class)->alterno($this->grupoId)?->nombreCompleto;
-            $this->guardada = 'Delegado del grupo: '.app(DelegadoDelGrupo::class)($this->grupoId)?->nombreCompleto.'.'.($alterno === null ? '' : " Alterno: {$alterno}.").$aviso;
+            Notification::make()->success()->title('Delegado del grupo: '.app(DelegadoDelGrupo::class)($this->grupoId)?->nombreCompleto.'.'.($alterno === null ? '' : " Alterno: {$alterno}.").$aviso)->send();
         }
     }
 
@@ -281,8 +285,7 @@ final class AsistenciaDelGrupo extends Page
         try {
             return $operacion();
         } catch (ReglaDeNegocioIncumplida $error) {
-            RegistroDeRechazos::registrar($error);
-            $this->addError('asistencia', $error->getMessage());
+            AccionDeNegocio::notificarError($error);
 
             return null;
         }
@@ -348,26 +351,29 @@ final class AsistenciaDelGrupo extends Page
         $elegida = $this->claseElegida();
         $clase = $elegida instanceof ClaseProgramada ? ClaseDictada::query()->where('grupo_id', $this->grupoId)->where('fecha', $elegida->fecha->toDateString())->where('hora_inicio', $elegida->sesion->horaInicio)->first() : null;
         $this->llamado = $elegida instanceof ClaseProgramada ? EstadoDeLaClase::llamadoPara($clase, VentanasDeLlamado::de($elegida->fecha, $elegida->sesion)) : Llamado::Inicio;
-        $guardadas = $clase === null ? collect() : Asistencia::query()->where('clase_id', $clase->id)->get()->keyBy('matricula_id');
+        $this->guardadas = MarcasDeLaClase::guardadas($clase);
         $this->tema = $clase?->tema;
         $this->claseRegistrada = $clase !== null;
         $this->conInicio = $clase?->llamado_inicio_en !== null;
 
         $this->estados = collect($this->estudiantes())
-            ->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $this->estadoGuardado($guardadas->get($estudiante->matriculaId))])
+            ->mapWithKeys(fn (EstudianteDelGrupo $estudiante): array => [$estudiante->matriculaId => $this->estadoGuardado($this->guardadas[$estudiante->matriculaId] ?? null)])
             ->all();
     }
 
-    private function estadoGuardado(?Asistencia $asistencia): string
+    /**
+     * @param  array{inicio: ?string, cierre: ?string}|null  $marcas
+     */
+    private function estadoGuardado(?array $marcas): string
     {
         // The closing call (or the single call that completes a class) wins over the first call.
         $estado = match (true) {
-            ! $asistencia instanceof Asistencia => null,
-            $this->llamado === Llamado::Inicio => $asistencia->estado,
-            default => $asistencia->estado_cierre ?? $asistencia->estado,
+            $marcas === null => null,
+            $this->llamado === Llamado::Inicio => $marcas['inicio'],
+            default => $marcas['cierre'] ?? $marcas['inicio'],
         };
 
-        return ($estado ?? EstadoAsistencia::Presente)->value;
+        return $estado ?? EstadoAsistencia::Presente->value;
     }
 
     /**

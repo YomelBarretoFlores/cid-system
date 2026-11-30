@@ -17,6 +17,7 @@ use App\Modules\Personas\Models\Persona;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -43,13 +44,20 @@ function clasesDeLaLista(Testable $pagina): array
     return collect($items)->mapWithKeys(fn (array $item): array => [$item[1] => trim((string) preg_replace('/\s+/', ' ', strip_tags($item[2])))])->all();
 }
 
+function filaDe(string $html, string $nombre): string
+{
+    $limpio = (string) preg_replace(['/<!--.*?-->/s', '/\s+/', '/> </'], ['', ' ', '><'], $html);
+
+    return preg_match('/<tr>(?:(?!<\/tr>).)*'.preg_quote($nombre, '/').'.*?<\/tr>/s', $limpio, $fila) === 1 ? $fila[0] : '';
+}
+
 it('links the roll call from the list of groups', function (): void {
     $this->actingAs($this->usuario)
         ->get(route('filament.docente.pages.mis-grupos'))
         ->assertSee(route('filament.docente.pages.grupos.asistencia', $this->grupo->id));
 });
 
-it('offers the classes held so far, newest first, and the students in alphabetical order', function (): void {
+it('lists every class of the period, oldest first, and the students in alphabetical order', function (): void {
     $this->actingAs($this->usuario)
         ->get(route('filament.docente.pages.grupos.asistencia', $this->grupo->id))
         ->assertOk()
@@ -57,11 +65,14 @@ it('offers the classes held so far, newest first, and the students in alphabetic
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
-        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->toBe([
-            '2027-03-10|18:00' => 'Mié 10/03 18:00 a 20:00',
-            '2027-03-08|18:00' => 'Lun 08/03 18:00 a 20:00',
-            '2027-03-03|18:00' => 'Mié 03/03 18:00 a 20:00 No dictada',
+        ->tap(fn (Testable $pagina): Expectation => expect(array_keys(clasesDeLaLista($pagina)))->toHaveCount(16)->and(array_slice(array_keys(clasesDeLaLista($pagina)), 0, 5))->toBe(['2027-03-01|18:00', '2027-03-03|18:00', '2027-03-08|18:00', '2027-03-10|18:00', '2027-03-15|18:00']))
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->toMatchArray([
             '2027-03-01|18:00' => 'Lun 01/03 18:00 a 20:00 No dictada',
+            '2027-03-03|18:00' => 'Mié 03/03 18:00 a 20:00 No dictada',
+            '2027-03-08|18:00' => 'Lun 08/03 18:00 a 20:00',
+            '2027-03-10|18:00' => 'Mié 10/03 18:00 a 20:00',
+            '2027-03-15|18:00' => 'Lun 15/03 18:00 a 20:00 Aún no empieza',
+            '2027-04-21|18:00' => 'Mié 21/04 18:00 a 20:00 Aún no empieza',
         ]))
         ->assertSeeHtml('data-clase="2027-03-10|18:00" aria-current="true"')
         ->assertSeeHtml('data-clase="2027-03-08|18:00" aria-current="false"');
@@ -86,7 +97,7 @@ it('starts a new roll call with everyone present and saves the marked states', f
         ->set("estados.{$this->ana->id}", 'falta')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
+        ->assertNotified('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
 
     $clase = ClaseDictada::query()->sole();
 
@@ -148,7 +159,7 @@ it('shows and logs a rejected roll call', function (): void {
     $this->grupo->update(['estado' => EstadoGrupo::Finalizado]);
     $mensaje = 'El grupo ING-01-A está Finalizado; la asistencia solo se registra en grupos abiertos o cerrados.';
 
-    $pagina->call('guardar')->assertHasErrors(['asistencia' => $mensaje])->assertSee($mensaje);
+    $pagina->call('guardar')->assertNotified($mensaje);
 
     expect(ClaseDictada::query()->count())->toBe(0);
     Log::shouldHaveReceived('info')->with('Regla de negocio incumplida.', Mockery::on(fn (array $contexto): bool => $contexto['regla'] === $mensaje))->once();
@@ -188,8 +199,7 @@ it('ignores a class that is not in the schedule instead of failing', function ()
         ->assertOk()
         ->assertSee('Quispe Rojas, Ana')
         ->call('guardar')
-        ->assertHasErrors('asistencia')
-        ->assertSee('La fecha o la hora de la clase no es válida.');
+        ->assertNotified('La fecha o la hora de la clase no es válida.');
 
     expect(ClaseDictada::query()->count())->toBe(0);
 });
@@ -199,19 +209,49 @@ it('refuses a class key with extra parts instead of saving the class it starts w
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->set('clase', '2027-03-10|18:00|x')
         ->call('guardar')
-        ->assertSee('La fecha o la hora de la clase no es válida.');
+        ->assertNotified('La fecha o la hora de la clase no es válida.');
 
     expect(ClaseDictada::query()->count())->toBe(0);
 });
 
-it('does not offer the class of today before its first call opens', function (): void {
+it('lists the class of today greyed before its first call opens and keeps the previous class active', function (): void {
     $this->travelTo(CarbonImmutable::parse('2027-03-10 17:49', 'America/Lima'));
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->assertSet('clase', '2027-03-08|18:00')
-        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->not->toHaveKey('2027-03-10|18:00'));
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina)['2027-03-10|18:00'])->toBe('Mié 10/03 18:00 a 20:00 Aún no empieza'))
+        ->assertSeeHtml('data-clase="2027-03-10|18:00" aria-current="false"');
 });
+
+it('disables the future classes and never lets one be recorded', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+
+    expect($pagina->html())->toMatch('/<button[^>]*disabled[^>]*data-clase="2027-03-15\|18:00"/')
+        ->and($pagina->html())->not->toMatch('/<button[^>]*disabled[^>]*data-clase="2027-03-10\|18:00"/');
+
+    $pagina->call('seleccionar', '2027-03-15|18:00')->assertSet('clase', '2027-03-10|18:00');
+    $pagina->set('clase', '2027-03-15|18:00')->call('guardar')->assertNotified('La fecha o la hora de la clase no es válida.');
+
+    expect(ClaseDictada::query()->count())->toBe(0);
+});
+
+it('chooses the active class by date and time', function (string $ahora, string $esperada): void {
+    $this->travelTo(CarbonImmutable::parse($ahora, 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSet('clase', $esperada)
+        ->assertSeeHtml("data-clase=\"{$esperada}\" aria-current=\"true\"")
+        ->assertSeeHtml('x-init="$nextTick(() =>');
+})->with([
+    'during the start window' => ['2027-03-10 18:05', '2027-03-10|18:00'],
+    'during the closing window' => ['2027-03-10 19:50', '2027-03-10|18:00'],
+    'after the calls' => ['2027-03-10 22:00', '2027-03-10|18:00'],
+    'on a day without class' => ['2027-03-11 12:00', '2027-03-10|18:00'],
+    'a day before the next class' => ['2027-03-14 09:00', '2027-03-10|18:00'],
+    'when the next class opens' => ['2027-03-15 17:50', '2027-03-15|18:00'],
+]);
 
 it('labels each class with its state', function (): void {
     $clase = fn (string $fecha, array $datos = []): ClaseDictada => ClaseDictada::query()->create(['grupo_id' => $this->grupo->id, 'fecha' => $fecha, 'hora_inicio' => '18:00', 'hora_fin' => '20:00', 'docente_id' => $this->docente->id, 'registrado_por' => $this->usuario->id, ...$datos]);
@@ -221,11 +261,12 @@ it('labels each class with its state', function (): void {
 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
-        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->toBe([
+        ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina))->toMatchArray([
             '2027-03-10|18:00' => 'Mié 10/03 18:00 a 20:00 con llamado de inicio',
             '2027-03-08|18:00' => 'Lun 08/03 18:00 a 20:00 registro posterior',
             '2027-03-03|18:00' => 'Mié 03/03 18:00 a 20:00 confirmada',
             '2027-03-01|18:00' => 'Lun 01/03 18:00 a 20:00 No dictada',
+            '2027-03-15|18:00' => 'Lun 15/03 18:00 a 20:00 Aún no empieza',
         ]));
 });
 
@@ -246,7 +287,7 @@ it('takes the second call for every student, so one absent at the start can be m
         ->set('tema', 'Saludos y presentaciones')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Llamado de cierre del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
+        ->assertNotified('Llamado de cierre del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
 
     $clase = ClaseDictada::query()->sole();
 
@@ -265,7 +306,7 @@ it('takes the closing call alone when the first call was missed and marks the cl
         ->set('tema', 'Saludos y presentaciones')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Llamado de cierre del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
+        ->assertNotified('Llamado de cierre del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
         ->tap(fn (Testable $pagina): Expectation => expect(clasesDeLaLista($pagina)['2027-03-10|18:00'])->toBe('Mié 10/03 18:00 a 20:00 por confirmar · sin llamado de inicio'));
 
     $clase = ClaseDictada::query()->sole();
@@ -284,7 +325,7 @@ it('completes a class with only the first call by registro posterior from the pa
         ->set("estados.{$this->ana->id}", 'falta')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Registro posterior del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
+        ->assertNotified('Registro posterior del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
 
     expect(Asistencia::query()->where('matricula_id', $this->ana->id)->first()?->only(['estado', 'estado_cierre']))->toBe(['estado' => EstadoAsistencia::Presente, 'estado_cierre' => EstadoAsistencia::Falta]);
 });
@@ -298,7 +339,7 @@ it('records an earlier class not taken in its windows as registro posterior', fu
         ->set('tema', 'El alfabeto')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Registro posterior del lunes 08/03/2027 de 18:00 a 20:00 guardado.');
+        ->assertNotified('Registro posterior del lunes 08/03/2027 de 18:00 a 20:00 guardado.');
 
     expect(ClaseDictada::query()->sole()->only(['registro_posterior', 'llamado_inicio_en', 'confirmacion', 'tema']))->toBe(['registro_posterior' => true, 'llamado_inicio_en' => null, 'confirmacion' => null, 'tema' => 'El alfabeto']);
 });
@@ -320,7 +361,7 @@ it('designates the delegate of the group from the attendance page', function ():
         ->assertSee('Este grupo todavía no tiene delegado.')
         ->callAction('designarDelegado', data: ['matricula' => $this->ana->id])
         ->assertHasNoErrors()
-        ->assertSee('Delegado del grupo: Quispe Rojas, Ana.');
+        ->assertNotified('Delegado del grupo: Quispe Rojas, Ana.');
 
     expect(Delegado::query()->sole()->only(['grupo_id', 'matricula_id', 'designado_por']))->toBe(['grupo_id' => $this->grupo->id, 'matricula_id' => $this->ana->id, 'designado_por' => $this->usuario->id]);
 });
@@ -331,7 +372,7 @@ it('shows and logs a rejected delegate designation', function (): void {
     $this->grupo->update(['estado' => EstadoGrupo::Finalizado]);
     $mensaje = 'El grupo ING-01-A está Finalizado; el delegado solo se designa en grupos abiertos o cerrados.';
 
-    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id])->assertHasErrors(['asistencia' => $mensaje])->assertSee($mensaje);
+    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id])->assertNotified($mensaje);
 
     expect(Delegado::query()->count())->toBe(0);
     Log::shouldHaveReceived('info')->with('Regla de negocio incumplida.', Mockery::on(fn (array $contexto): bool => $contexto['regla'] === $mensaje))->once();
@@ -349,7 +390,7 @@ it('corrects a class saved before the two calls as plain attendance, not as regi
         ->set("estados.{$this->luis->id}", 'falta')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Asistencia del lunes 08/03/2027 de 18:00 a 20:00 guardada.');
+        ->assertNotified('Asistencia del lunes 08/03/2027 de 18:00 a 20:00 guardada.');
 
     expect($clase->refresh())->registro_posterior->toBeFalse()->llamado_inicio_en->toBeNull()
         ->and(Asistencia::query()->where('matricula_id', $this->luis->id)->value('estado')->value)->toBe('falta');
@@ -360,7 +401,7 @@ it('designates an alternate next to the delegate and shows both under the title'
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->callAction('designarDelegado', data: ['matricula' => $this->ana->id, 'alterno' => $this->luis->id])
         ->assertHasNoErrors()
-        ->assertSee('Delegado del grupo: Quispe Rojas, Ana. Alterno: Álvarez Mejía, Luis.')
+        ->assertNotified('Delegado del grupo: Quispe Rojas, Ana. Alterno: Álvarez Mejía, Luis.')
         ->assertSee('Alterno:');
 
     expect(Delegado::query()->sole()->only(['matricula_id', 'alterno_matricula_id']))->toBe(['matricula_id' => $this->ana->id, 'alterno_matricula_id' => $this->luis->id]);
@@ -370,7 +411,7 @@ it('shows that the group has no alternate and refuses the delegate as its own al
     $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
 
     $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id])->assertSeeInOrder(['Delegado:', 'Quispe Rojas, Ana', 'Sin alterno']);
-    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id, 'alterno' => $this->ana->id])->assertHasErrors(['asistencia' => 'El alterno debe ser distinto del delegado.']);
+    $pagina->callAction('designarDelegado', data: ['matricula' => $this->ana->id, 'alterno' => $this->ana->id])->assertNotified('El alterno debe ser distinto del delegado.');
 });
 
 it('clears the alternate and says so when the delegate becomes the former alternate', function (): void {
@@ -379,7 +420,7 @@ it('clears the alternate and says so when the delegate becomes the former altern
 
     $pagina->callAction('designarDelegado', data: ['matricula' => $this->luis->id, 'alterno' => $this->luis->id])
         ->assertHasNoErrors()
-        ->assertSee('Delegado del grupo: Álvarez Mejía, Luis. El alterno anterior quedó sin designar.');
+        ->assertNotified('Delegado del grupo: Álvarez Mejía, Luis. El alterno anterior quedó sin designar.');
 
     expect(Delegado::query()->sole()->only(['matricula_id', 'alterno_matricula_id']))->toBe(['matricula_id' => $this->luis->id, 'alterno_matricula_id' => null]);
 });
@@ -395,7 +436,7 @@ it('shows one P or A toggle per student that flips with a click and saves what i
         ->assertSeeHtml('data-marca="'.$this->luis->id.'" aria-pressed="true"')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
+        ->assertNotified('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
         ->call('alternar', $this->ana->id)
         ->assertSet("estados.{$this->ana->id}", 'presente');
 
@@ -429,7 +470,7 @@ it('renders a closed class without toggles and ignores a flip', function (): voi
         ->assertSet("estados.{$this->ana->id}", 'presente');
 });
 
-it('selects a class from the list, resets the saved message and keeps the topic of that class', function (): void {
+it('selects a class from the list and keeps the topic of that class', function (): void {
     $clase = ClaseDictada::query()->create(['grupo_id' => $this->grupo->id, 'fecha' => '2027-03-08', 'hora_inicio' => '18:00', 'hora_fin' => '20:00', 'docente_id' => $this->docente->id, 'registrado_por' => $this->usuario->id, 'tema' => 'El alfabeto', 'registro_posterior' => true]);
     Asistencia::query()->create(['clase_id' => $clase->id, 'matricula_id' => $this->ana->id, 'estado_cierre' => 'falta']);
     Asistencia::query()->create(['clase_id' => $clase->id, 'matricula_id' => $this->luis->id, 'estado_cierre' => 'presente']);
@@ -437,9 +478,65 @@ it('selects a class from the list, resets the saved message and keeps the topic 
     Livewire::actingAs($this->usuario)
         ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->call('guardar')
-        ->assertSet('guardada', fn (?string $mensaje): bool => $mensaje !== null)
+        ->assertNotified('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.')
         ->call('seleccionar', '2027-03-08|18:00')
-        ->assertSet('guardada', null)
         ->assertSet('tema', 'El alfabeto')
         ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'falta']);
+});
+
+it('shows the saved marks as a table with the number, the name and the two calls', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertSeeInOrder(['N.º', 'Apellidos y nombres', 'Inicio', 'Cierre', '1', 'Álvarez Mejía, Luis', '2', 'Quispe Rojas, Ana']);
+});
+
+it('edits only the closing column during the closing window and shows the start marks read-only', function (): void {
+    Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->set("estados.{$this->ana->id}", 'falta')->call('guardar');
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 19:50', 'America/Lima'));
+
+    $html = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->html();
+
+    expect(filaDe($html, 'Quispe Rojas, Ana'))->toMatch('/<td class="centro"><span[^>]*aria-hidden="true">A<\/span><span class="sr-only">Ausente<\/span><\/td><td class="centro"><button/')
+        ->and(substr_count($html, 'data-marca='))->toBe(2);
+});
+
+it('edits only the start column during the start window and shows the closing column empty', function (): void {
+    $html = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->html();
+
+    expect(filaDe($html, 'Quispe Rojas, Ana'))->toMatch('/<td class="centro"><button[^>]*> ?P ?<\/button><\/td><td class="centro"><span[^>]*aria-label="Sin llamado">—<\/span>/')
+        ->and(substr_count($html, 'data-marca='))->toBe(2);
+});
+
+it('shows both saved columns read-only on a closed class', function (): void {
+    $clase = ClaseDictada::query()->create(['grupo_id' => $this->grupo->id, 'fecha' => '2027-03-08', 'hora_inicio' => '18:00', 'hora_fin' => '20:00', 'docente_id' => $this->docente->id, 'registrado_por' => $this->usuario->id, 'llamado_inicio_en' => '2027-03-08 23:05:00+00', 'llamado_cierre_en' => '2027-03-09 00:55:00+00', 'confirmacion' => 'confirmada', 'confirmada_por_matricula_id' => $this->ana->id, 'confirmada_en' => '2027-03-09 01:00:00+00']);
+    Asistencia::query()->create(['clase_id' => $clase->id, 'matricula_id' => $this->ana->id, 'estado' => 'falta', 'estado_cierre' => 'presente']);
+    Asistencia::query()->create(['clase_id' => $clase->id, 'matricula_id' => $this->luis->id, 'estado' => 'presente', 'estado_cierre' => 'presente']);
+
+    $html = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])->call('seleccionar', '2027-03-08|18:00')->html();
+
+    expect(filaDe($html, 'Quispe Rojas, Ana'))->toMatch('/>A<\/span><span class="sr-only">Ausente<\/span>.*>P<\/span><span class="sr-only">Presente<\/span>/')
+        ->and($html)->not->toContain('data-marca=');
+});
+
+it('keeps what a save stores and its message unchanged when it comes from the toggles', function (): void {
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->call('alternar', $this->ana->id)
+        ->call('guardar')
+        ->assertNotified('Llamado de inicio del miércoles 10/03/2027 de 18:00 a 20:00 guardado.');
+
+    $clase = ClaseDictada::query()->where(['grupo_id' => $this->grupo->id, 'fecha' => '2027-03-10'])->sole();
+
+    expect($clase)->docente_id->toBe($this->docente->id)->registrado_por->toBe($this->usuario->id)->llamado_inicio_en->not->toBeNull()->registro_posterior->toBeFalse()
+        ->and(Asistencia::query()->where('clase_id', $clase->id)->get()->mapWithKeys(fn (Asistencia $fila): array => [$fila->matricula_id => $fila->estado])->sortKeys()->all())
+        ->toEqual(collect([$this->ana->id => EstadoAsistencia::Falta, $this->luis->id => EstadoAsistencia::Presente])->sortKeys()->all());
+});
+
+it('shows a rejected rule as a danger notification and no callout', function (): void {
+    $pagina = Livewire::actingAs($this->usuario)->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id]);
+    $this->grupo->update(['estado' => EstadoGrupo::Finalizado]);
+
+    $pagina->call('guardar')
+        ->assertNotified(Notification::make()->danger()->title('El grupo ING-01-A está Finalizado; la asistencia solo se registra en grupos abiertos o cerrados.'))
+        ->assertDontSeeHtml('fi-callout');
 });

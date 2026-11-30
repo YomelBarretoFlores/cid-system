@@ -1,19 +1,43 @@
-@if (! $cerrado)
+@php($editable = $columna !== null)
+@if ($editable)
     <p class="mb-2 text-xs text-terciario">P: presente · A: ausente. Toca la letra de un estudiante para cambiarla.</p>
 @endif
-<ul class="divide-y divide-borde-interno">
-    @foreach ($estudiantes as $estudiante)
-        @php($presente = ($estados[$estudiante->matriculaId] ?? '') === 'presente')
-        <li class="flex items-center justify-between gap-3 py-2">
-            <span class="text-sm text-tinta">{{ $estudiante->nombreCompleto }}</span>
-            @if ($cerrado)
-                <span class="text-sm text-secundario">{{ $presente ? 'Presente' : 'Ausente' }}</span>
-            @else
-                <button type="button" wire:click="alternar({{ $estudiante->matriculaId }})" data-marca="{{ $estudiante->matriculaId }}" aria-pressed="{{ $presente ? 'true' : 'false' }}" aria-label="{{ $estudiante->nombreCompleto }}: presente" title="{{ $presente ? 'Presente' : 'Ausente' }}"
-                    @class(['flex size-10 shrink-0 items-center justify-center rounded-control text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta', 'bg-positivo' => $presente, 'bg-peligro' => ! $presente])>
-                    {{ $presente ? 'P' : 'A' }}
-                </button>
-            @endif
-        </li>
-    @endforeach
-</ul>
+<div class="overflow-x-auto">
+    <table class="tabla-formal min-w-[420px]">
+        <thead>
+            <tr>
+                <th scope="col" class="w-12">N.º</th>
+                <th scope="col">Apellidos y nombres</th>
+                <th scope="col" class="w-24 centro">Inicio</th>
+                <th scope="col" class="w-24 centro">Cierre</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($estudiantes as $estudiante)
+                @php($presente = ($estados[$estudiante->matriculaId] ?? '') === 'presente')
+                <tr>
+                    <td class="centro">{{ $loop->iteration }}</td>
+                    <td>{{ $estudiante->nombreCompleto }}</td>
+                    @foreach (['inicio', 'cierre'] as $llamado)
+                        <td class="centro">
+                            @if ($columna === $llamado)
+                                <button type="button" wire:click="alternar({{ $estudiante->matriculaId }})" data-marca="{{ $estudiante->matriculaId }}" aria-pressed="{{ $presente ? 'true' : 'false' }}" aria-label="{{ $estudiante->nombreCompleto }}: presente" title="{{ $presente ? 'Presente' : 'Ausente' }}"
+                                    @class(['inline-flex size-10 items-center justify-center rounded-control text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta', 'bg-positivo' => $presente, 'bg-peligro' => ! $presente])>
+                                    {{ $presente ? 'P' : 'A' }}
+                                </button>
+                            @else
+                                @php($guardada = $guardadas[$estudiante->matriculaId][$llamado] ?? null)
+                                @if ($guardada === null)
+                                    <span class="text-terciario" aria-label="Sin llamado">—</span>
+                                @else
+                                    <span class="font-semibold text-tinta" aria-hidden="true">{{ $guardada === 'presente' ? 'P' : 'A' }}</span>
+                                    <span class="sr-only">{{ $guardada === 'presente' ? 'Presente' : 'Ausente' }}</span>
+                                @endif
+                            @endif
+                        </td>
+                    @endforeach
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
