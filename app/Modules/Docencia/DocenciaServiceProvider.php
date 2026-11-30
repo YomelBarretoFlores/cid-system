@@ -8,6 +8,7 @@ use App\Modules\Docencia\Actions\AsignarDocenteAlGrupo;
 use App\Modules\Docencia\Actions\BuscarDocenteDelGrupo;
 use App\Modules\Docencia\Actions\BuscarDocenteDelUsuario;
 use App\Modules\Docencia\Actions\ComprobarClasesDictadas;
+use App\Modules\Docencia\Actions\ContarClasesNoDictadas;
 use App\Modules\Docencia\Actions\ContarClasesPorConfirmarDelDelegado;
 use App\Modules\Docencia\Actions\LeerNotasParcialesDelGrupo;
 use App\Modules\Docencia\Actions\ListarDocentesHabilitados;
@@ -17,6 +18,7 @@ use App\Modules\Docencia\Actions\VerificarCargaDelGrupo;
 use App\Modules\Docencia\Contracts\AsignacionDeDocente;
 use App\Modules\Docencia\Contracts\AsistenciaDeMatricula;
 use App\Modules\Docencia\Contracts\ClasesDictadasDelGrupo;
+use App\Modules\Docencia\Contracts\ClasesNoDictadasDeGrupos;
 use App\Modules\Docencia\Contracts\ClasesPorConfirmarDelDelegado;
 use App\Modules\Docencia\Contracts\DocenteDelGrupo;
 use App\Modules\Docencia\Contracts\DocenteDelUsuario;
@@ -44,6 +46,7 @@ final class DocenciaServiceProvider extends ModuleServiceProvider
         AsistenciaDeMatricula::class => ResumirAsistenciaDeMatricula::class,
         ClasesPorConfirmarDelDelegado::class => ContarClasesPorConfirmarDelDelegado::class,
         ClasesDictadasDelGrupo::class => ComprobarClasesDictadas::class,
+        ClasesNoDictadasDeGrupos::class => ContarClasesNoDictadas::class,
     ];
 
     #[\Override]

@@ -12,6 +12,7 @@ use App\Modules\Academico\Models\Periodo;
 use App\Modules\Docencia\Models\Docente;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use Carbon\CarbonImmutable;
 use Tests\Support\PortalDocente;
 
 beforeEach(function (): void {
@@ -85,4 +86,18 @@ it('links the teacher portal from the header of every portal page only for teach
     Persona::factory()->create(['user_id' => $estudiante->id]);
 
     $this->actingAs($estudiante)->get(route('estudiante.matriculas'))->assertOk()->assertDontSee(route('filament.docente.pages.mis-grupos'));
+});
+
+it('counts the classes not given next to the classes held, and shows nothing when there are none', function (): void {
+    $grupo = grupoDelPortal('ING-05-A');
+    Horario::factory()->for($grupo)->create(['dia_semana' => 1, 'hora_inicio' => '18:00', 'hora_fin' => '20:00']);
+    PortalDocente::asignar($grupo, $this->docente);
+    $this->periodo->update(['fecha_inicio' => '2027-03-01', 'fecha_fin' => '2027-04-25']);
+    $this->travelTo(CarbonImmutable::parse('2027-03-12 12:00', 'America/Lima'));
+
+    $this->actingAs($this->usuario)->get(route('filament.docente.pages.mis-grupos'))->assertOk()->assertSee('· 2 no dictadas');
+
+    $this->travelTo(CarbonImmutable::parse('2027-02-20 12:00', 'America/Lima'));
+
+    $this->actingAs($this->usuario)->get(route('filament.docente.pages.mis-grupos'))->assertOk()->assertDontSee('no dictada');
 });

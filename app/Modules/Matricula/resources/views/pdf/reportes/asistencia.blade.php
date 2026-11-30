@@ -10,7 +10,7 @@
         <tr><th>Clases dictadas</th><td>{{ $asistencia->dictadas }}</td></tr>
         <tr><th>Presente · Ausente</th><td>{{ $asistencia->presentes }} · {{ $asistencia->faltas }}</td></tr>
         <tr><th>Asistencia sobre dictadas</th><td>{{ $asistencia->porcentajeSobreDictadas() === null ? '—' : $asistencia->porcentajeSobreDictadas().' %' }}</td></tr>
-        <tr><th>Asistencia sobre programadas</th><td>{{ $asistencia->porcentajeSobreProgramadas() === null ? '—' : $asistencia->porcentajeSobreProgramadas().' %' }}</td></tr>
+        <tr><th>Clases no dictadas</th><td>{{ $asistencia->noDictadas }}</td></tr>
     </table>
 
     <h2>Clases</h2>

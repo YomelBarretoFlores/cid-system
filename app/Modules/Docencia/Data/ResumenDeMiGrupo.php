@@ -17,6 +17,7 @@ final readonly class ResumenDeMiGrupo
         public HorarioDeGrupo $grupo,
         public int $dictadas,
         public int $programadas,
+        public int $noDictadas,
         public ?ClaseProgramada $proxima,
         public bool $esHoy,
         public int $notasRegistradas,

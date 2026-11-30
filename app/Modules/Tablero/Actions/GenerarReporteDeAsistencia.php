@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tablero\Actions;
 
 use App\Modules\Academico\Data\HorarioDeGrupo;
+use App\Modules\Docencia\Contracts\ClasesNoDictadasDeGrupos;
 use App\Modules\Docencia\Contracts\DocentesDeGrupos;
 use App\Modules\Docencia\Enums\ConfirmacionDeClase;
 use App\Modules\Docencia\Enums\EstadoAsistencia;
@@ -30,6 +31,7 @@ final readonly class GenerarReporteDeAsistencia
         private DocentesDeGrupos $docentesDeGrupos,
         private EstudiantesDelGrupo $estudiantesDelGrupo,
         private FichasDePersonas $fichasDePersonas,
+        private ClasesNoDictadasDeGrupos $clasesNoDictadas,
     ) {}
 
     public function __invoke(FiltrosDeReporte $filtros): ReporteGeneral
@@ -46,7 +48,7 @@ final readonly class GenerarReporteDeAsistencia
             new SeccionDeReporte('Asistencia por estudiante', [
                 new ColumnaDeReporte('Grupo'), new ColumnaDeReporte('Documento'), new ColumnaDeReporte('Apellidos y nombres'), new ColumnaDeReporte('Clases dictadas', TipoDeColumna::Entero),
                 new ColumnaDeReporte('Presente', TipoDeColumna::Entero), new ColumnaDeReporte('Ausente', TipoDeColumna::Entero),
-                new ColumnaDeReporte('% sobre dictadas', TipoDeColumna::Porcentaje), new ColumnaDeReporte('% sobre programadas', TipoDeColumna::Porcentaje),
+                new ColumnaDeReporte('% sobre dictadas', TipoDeColumna::Porcentaje), new ColumnaDeReporte('Clases no dictadas', TipoDeColumna::Entero),
             ], $this->estudiantes($grupos)),
         ]);
     }
@@ -76,19 +78,19 @@ final readonly class GenerarReporteDeAsistencia
     private function estudiantes(array $grupos): array
     {
         $filas = [];
+        $noDictadas = ($this->clasesNoDictadas)($grupos);
 
         foreach ($grupos as $grupo) {
             $estudiantes = ($this->estudiantesDelGrupo)($grupo->grupoId);
             $marcas = $this->marcas(array_map(fn (EstudianteDelGrupo $estudiante): int => $estudiante->matriculaId, $estudiantes));
             $fichas = ($this->fichasDePersonas)(array_map(fn (EstudianteDelGrupo $estudiante): int => $estudiante->personaId, $estudiantes));
-            $programadas = ClasesProgramadas::de($grupo);
 
             foreach ($estudiantes as $estudiante) {
                 $marca = $marcas->get($estudiante->matriculaId);
                 [$dictadas, $presentes] = [(int) ($marca->dictadas ?? 0), (int) ($marca->presentes ?? 0)];
                 $filas[] = [
                     $grupo->codigo, $fichas[$estudiante->personaId]->documento ?? '', $estudiante->nombreCompleto, $dictadas, $presentes, $dictadas - $presentes,
-                    CifrasDelReporte::porcentaje($presentes, $dictadas), CifrasDelReporte::porcentaje($presentes, $programadas),
+                    CifrasDelReporte::porcentaje($presentes, $dictadas), $noDictadas[$grupo->grupoId] ?? 0,
                 ];
             }
         }

@@ -103,13 +103,13 @@ it('offers only the groups of the chosen period, language and level, and clears 
         ->assertFormFieldExists('grupo_id', fn (Select $campo): bool => array_values($campo->getOptions()) === ['FRA-5-T']);
 });
 
-it('gives the attendance of each student over held and programmed classes, as the attendance contract does', function (): void {
+it('gives the attendance of each student over held classes and the classes not given, as the attendance contract does', function (): void {
     $reporte = app(GenerarReporteDeAsistencia::class)($this->filtros);
     $contrato = app(AsistenciaDeMatricula::class)($this->escenario['matricula']->id, $this->grupo->id);
 
     expect(filasDe($reporte, 'Clases por grupo'))->toBe([['ING-1-M', 'Vega Ríos, Carlos', 10, 3, 0, 0, 3]])
-        ->and(filasDe($reporte, 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 3, 2, 1, 67, 20]])
-        ->and([67, 20])->toBe([$contrato->porcentajeSobreDictadas(), $contrato->porcentajeSobreProgramadas()]);
+        ->and(filasDe($reporte, 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 3, 2, 1, 67, 5]])
+        ->and([67, 5])->toBe([$contrato->porcentajeSobreDictadas(), $contrato->noDictadas]);
 });
 
 it('counts a late arrival as present, one who left early as absent and a class with only the closing call by its closing marks', function (): void {
@@ -120,7 +120,7 @@ it('counts a late arrival as present, one who left early as absent and a class w
     PortalDocente::dictarSoloCierre($curso['grupo'], $curso['docente'], $curso['usuario'], [$this->escenario['matricula']->id => 'presente'], '2027-03-17');
     Carbon::setTestNow(CarbonImmutable::parse('2027-03-30 10:00', 'America/Lima'));
 
-    expect(filasDe(app(GenerarReporteDeAsistencia::class)($this->filtros), 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 6, 4, 2, 67, 40]]);
+    expect(filasDe(app(GenerarReporteDeAsistencia::class)($this->filtros), 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 6, 4, 2, 67, 2]]);
 });
 
 it('summarises the grades of each group with its acta state', function (): void {

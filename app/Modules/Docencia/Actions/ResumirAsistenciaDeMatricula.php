@@ -11,6 +11,7 @@ use App\Modules\Docencia\Data\AsistenciaDelEstudiante;
 use App\Modules\Docencia\Enums\EstadoAsistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
+use App\Modules\Docencia\Support\ClasesNoDictadas;
 use App\Modules\Docencia\Support\EstadoDeLaClase;
 
 final readonly class ResumirAsistenciaDeMatricula implements AsistenciaDeMatricula
@@ -43,6 +44,10 @@ final readonly class ResumirAsistenciaDeMatricula implements AsistenciaDeMatricu
                 );
             });
 
-        return new AsistenciaDelEstudiante(array_values($clases->all()), $horario === null ? 0 : count(ClasesDelHorario::delPeriodo($horario)));
+        return new AsistenciaDelEstudiante(
+            array_values($clases->all()),
+            $horario === null ? 0 : count(ClasesDelHorario::delPeriodo($horario)),
+            $horario === null ? 0 : count(ClasesNoDictadas::de([$horario])[$grupoId] ?? []),
+        );
     }
 }

@@ -17,6 +17,7 @@ use App\Modules\Docencia\Enums\LlamadosTomados;
 use App\Modules\Docencia\Models\Asistencia;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
+use App\Modules\Docencia\Support\ClasesNoDictadas;
 use App\Modules\Docencia\Support\DelegadoDelGrupo;
 use App\Modules\Docencia\Support\EstadoDeLaClase;
 use App\Modules\Docencia\Support\GrupoACargo;
@@ -320,8 +321,11 @@ final class AsistenciaDelGrupo extends Page
         $registradas = ClaseDictada::query()->where('grupo_id', $this->grupoId)->get()
             ->mapWithKeys(fn (ClaseDictada $clase): array => [$clase->fecha->toDateString().'|'.substr($clase->hora_inicio, 0, 5) => ' · '.EstadoDeLaClase::de($clase)->etiqueta().(LlamadosTomados::de($clase) === LlamadosTomados::SoloCierre ? ' · sin llamado de inicio' : '')]);
 
-        return collect(ClasesDelHorario::hastaHoy($this->grupo()))
-            ->mapWithKeys(fn (ClaseProgramada $opcion): array => [$opcion->clave() => $opcion->descripcion().($registradas[$opcion->clave()] ?? '')])
+        $grupo = $this->grupo();
+        $noDictadas = array_map(fn (ClaseProgramada $clase): string => $clase->clave(), ClasesNoDictadas::de([$grupo])[$grupo->grupoId] ?? []);
+
+        return collect(ClasesDelHorario::hastaHoy($grupo))
+            ->mapWithKeys(fn (ClaseProgramada $opcion): array => [$opcion->clave() => $opcion->descripcion().($registradas[$opcion->clave()] ?? (in_array($opcion->clave(), $noDictadas, true) ? ' · No dictada' : ''))])
             ->all();
     }
 

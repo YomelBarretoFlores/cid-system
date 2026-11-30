@@ -21,6 +21,7 @@ final readonly class AsistenciaDelEstudiante
     public function __construct(
         public array $clases,
         public int $programadas,
+        public int $noDictadas,
     ) {
         $this->dictadas = count($clases);
         $this->presentes = $this->contar(EstadoAsistencia::Presente);
@@ -30,11 +31,6 @@ final readonly class AsistenciaDelEstudiante
     public function porcentajeSobreDictadas(): ?int
     {
         return $this->porcentaje($this->dictadas);
-    }
-
-    public function porcentajeSobreProgramadas(): ?int
-    {
-        return $this->porcentaje($this->programadas);
     }
 
     private function porcentaje(int $total): ?int

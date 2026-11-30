@@ -54,7 +54,7 @@ it('offers only the periods of the student, newest first, and opens on every rep
             'Todos los reportes',
             'Inglés · Ciclo 1', 'ING-1-M · Prof. Vega Ríos, Carlos', 'Acta abierta',
             'Notas', 'Expresión oral', 'Examen parcial', '15.00', 'Promedio de habilidades', '0.00', 'Promedio de exámenes', '13.50', 'Promedio parcial', '7.00',
-            'Asistencia', '67 %', '3 de 10 clases dictadas · 1 falta', '20 % sobre las clases programadas',
+            'Asistencia', '67 %', '3 de 10 clases dictadas · 1 falta', 'Clases no dictadas: 5',
             'Descargar en PDF', 'Boleta de notas', 'Todos tus cursos del periodo', 'Avance de notas', 'Inglés 1 · por componente',
             'Asistencia', 'Inglés 1 · clase por clase', 'Horario', 'Récord de Quechua', 'Todos los ciclos', 'Récord completo',
         ])
@@ -182,7 +182,7 @@ describe('PDF reports', function (): void {
         $this->actingAs($this->escenario['usuario'])->get(route('estudiante.reportes.asistencia', $this->matricula))->assertOk();
 
         Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => $pdf->downloadName === 'asistencia-ING-1-M.pdf'
-            && collect(['REPORTE DE ASISTENCIA', '01/03/2027', '03/03/2027', '08/03/2027', 'Tema', 'Saludos y presentaciones', 'Presente', 'Ausente', 'sin confirmar', '67 %', '20 %'])->every(fn (string $texto): bool => $pdf->contains($texto)));
+            && collect(['REPORTE DE ASISTENCIA', '01/03/2027', '03/03/2027', '08/03/2027', 'Tema', 'Saludos y presentaciones', 'Presente', 'Ausente', 'sin confirmar', '67 %', 'Clases no dictadas'])->every(fn (string $texto): bool => $pdf->contains($texto)) && ! $pdf->contains('sobre programadas'));
     });
 
     it('shows a class with only the closing call without a first call mark in the attendance report and the page', function (): void {
@@ -194,7 +194,7 @@ describe('PDF reports', function (): void {
 
         Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => collect(['15/03/2027', '—', 'Llamado de inicio', 'Llamado de cierre'])->every(fn (string $texto): bool => $pdf->contains($texto)));
 
-        $this->get(route('estudiante.reportes', ['ver' => 'avance']))->assertOk()->assertSeeInOrder(['75 %', '4 de 10 clases dictadas · 1 falta', '30 % sobre las clases programadas']);
+        $this->get(route('estudiante.reportes', ['ver' => 'avance']))->assertOk()->assertSeeInOrder(['75 %', '4 de 10 clases dictadas · 1 falta', 'Clases no dictadas: 4']);
     });
 
     it('gives the weekly schedule of the period as PDF and as printable page', function (): void {

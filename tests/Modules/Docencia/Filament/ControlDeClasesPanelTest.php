@@ -115,3 +115,27 @@ it('says which calls each class had, including one taken without the first call'
         ->assertTableColumnStateSet('llamados', null, $this->clases['anterior'])
         ->assertTableColumnStateSet('estado', 'registrada', $this->clases['anterior']);
 });
+
+it('lists below the table the classes not given, newest first, and follows the table filters', function (): void {
+    $this->actingAs($this->coordinador);
+
+    Livewire::test(ControlDeClases::class)
+        ->assertSeeInOrder(['Clases no dictadas', '17/03/2027', '18:00 – 20:00', 'ING-01-A', '15/03/2027', '10/03/2027', '08/03/2027', '03/03/2027'])
+        ->filterTable('docente', $this->docente->id)
+        ->assertDontSee('Clases no dictadas')
+        ->filterTable('docente', $this->otroDocente->id)
+        ->assertSee('Clases no dictadas')
+        ->filterTable('docente', null)
+        ->filterTable('grupo', $this->grupo->id)
+        ->assertDontSee('Clases no dictadas')
+        ->filterTable('grupo', null)
+        ->filterTable('periodo', $this->otroGrupo->periodo_id)
+        ->assertSee('Clases no dictadas');
+});
+
+it('shows no list of classes not given while every class is recorded or still inside its deadline', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-03-02 12:00', 'America/Lima'));
+    $this->actingAs($this->coordinador);
+
+    Livewire::test(ControlDeClases::class)->assertDontSee('Clases no dictadas');
+});

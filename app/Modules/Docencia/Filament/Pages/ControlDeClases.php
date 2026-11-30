@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Docencia\Filament\Pages;
 
 use App\Modules\Academico\Contracts\CatalogoDePeriodos;
+use App\Modules\Docencia\Actions\ListarClasesNoDictadas;
+use App\Modules\Docencia\Data\ClaseNoDictada;
 use App\Modules\Docencia\Enums\EstadoDeClase;
 use App\Modules\Docencia\Enums\LlamadosTomados;
 use App\Modules\Docencia\Enums\PermisoDocencia;
@@ -105,6 +107,27 @@ final class ControlDeClases extends Page implements HasTable
                         : $query),
             ])
             ->emptyStateHeading('No hay clases con estos filtros.');
+    }
+
+    /**
+     * Classes with no record past their deadline for the groups the table filters show; none while a state is chosen, which only applies to recorded classes.
+     *
+     * @return list<ClaseNoDictada>
+     */
+    public function clasesNoDictadas(): array
+    {
+        if (($this->tableFilters['estado']['value'] ?? '') !== '') {
+            return [];
+        }
+
+        return app(ListarClasesNoDictadas::class)($this->filtro('periodo'), $this->filtro('docente'), $this->filtro('grupo'));
+    }
+
+    private function filtro(string $nombre): ?int
+    {
+        $valor = $this->tableFilters[$nombre]['value'] ?? null;
+
+        return is_numeric($valor) ? (int) $valor : null;
     }
 
     /**

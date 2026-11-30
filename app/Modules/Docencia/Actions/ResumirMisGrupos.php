@@ -13,6 +13,7 @@ use App\Modules\Docencia\Data\ClaseProgramada;
 use App\Modules\Docencia\Data\ResumenDeMiGrupo;
 use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Support\ClasesDelHorario;
+use App\Modules\Docencia\Support\ClasesNoDictadas;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
 
@@ -36,9 +37,10 @@ final readonly class ResumirMisGrupos
         $grupos = ($this->listarGrupos)($docenteId);
         $ids = array_map(fn (HorarioDeGrupo $grupo): int => $grupo->grupoId, $grupos);
         $actas = ($this->estadosDeActas)($ids);
+        $noDictadas = ClasesNoDictadas::de($grupos);
         $dictadas = ClaseDictada::query()->whereIn('grupo_id', $ids)->groupBy('grupo_id')->selectRaw('grupo_id, count(*) as total')->pluck('total', 'grupo_id');
 
-        return array_map(function (HorarioDeGrupo $grupo) use ($actas, $dictadas): ResumenDeMiGrupo {
+        return array_map(function (HorarioDeGrupo $grupo) use ($actas, $dictadas, $noDictadas): ResumenDeMiGrupo {
             $programadas = ClasesDelHorario::delPeriodo($grupo);
             $hoy = ClasesDelHorario::hoy();
             $proxima = collect($programadas)->first(fn (ClaseProgramada $clase): bool => $clase->fecha->gte($hoy));
@@ -49,6 +51,7 @@ final readonly class ResumirMisGrupos
                 grupo: $grupo,
                 dictadas: (int) ($dictadas[$grupo->grupoId] ?? 0),
                 programadas: count($programadas),
+                noDictadas: count($noDictadas[$grupo->grupoId] ?? []),
                 proxima: $proxima,
                 esHoy: $proxima instanceof ClaseProgramada && $proxima->fecha->isSameDay($hoy),
                 notasRegistradas: $registradas,

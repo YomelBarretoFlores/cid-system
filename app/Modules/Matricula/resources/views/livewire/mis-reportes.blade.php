@@ -187,7 +187,7 @@
                                             @endfor
                                         </ol>
                                     @endif
-                                    <p class="text-[13px] text-terciario">{{ $asistencia->porcentajeSobreProgramadas() === null ? '—' : $asistencia->porcentajeSobreProgramadas().' %' }} sobre las clases programadas</p>
+                                    <p class="text-[13px] text-terciario">Clases no dictadas: {{ $asistencia->noDictadas }}</p>
                                 </section>
                             </div>
                         </x-portal.tarjeta>

@@ -52,9 +52,19 @@ it('offers the classes held so far, newest first, and the students in alphabetic
         ->assertFormFieldExists('clase', fn (Select $campo): bool => $campo->getOptions() === [
             '2027-03-10|18:00' => 'Miércoles 10/03/2027 de 18:00 a 20:00',
             '2027-03-08|18:00' => 'Lunes 08/03/2027 de 18:00 a 20:00',
-            '2027-03-03|18:00' => 'Miércoles 03/03/2027 de 18:00 a 20:00',
-            '2027-03-01|18:00' => 'Lunes 01/03/2027 de 18:00 a 20:00',
+            '2027-03-03|18:00' => 'Miércoles 03/03/2027 de 18:00 a 20:00 · No dictada',
+            '2027-03-01|18:00' => 'Lunes 01/03/2027 de 18:00 a 20:00 · No dictada',
         ]);
+});
+
+it('does not label as not given a recorded class or one still inside its late-registration deadline', function (): void {
+    PortalDocente::dictarClase($this->grupo, $this->docente, $this->usuario, [$this->ana->id => 'presente', $this->luis->id => 'presente'], null, '2027-03-01');
+    $this->travelTo(CarbonImmutable::parse('2027-03-04 12:00', 'America/Lima'));
+
+    Livewire::actingAs($this->usuario)
+        ->test(AsistenciaDelGrupo::class, ['grupo' => $this->grupo->id])
+        ->assertFormFieldExists('clase', fn (Select $campo): bool => ! str_contains($campo->getOptions()['2027-03-01|18:00'], 'No dictada')
+            && ! str_contains($campo->getOptions()['2027-03-03|18:00'], 'No dictada'));
 });
 
 it('starts a new roll call with everyone present and saves the marked states', function (): void {
@@ -201,7 +211,7 @@ it('labels each class with its state', function (): void {
             '2027-03-10|18:00' => 'Miércoles 10/03/2027 de 18:00 a 20:00 · con llamado de inicio',
             '2027-03-08|18:00' => 'Lunes 08/03/2027 de 18:00 a 20:00 · registro posterior',
             '2027-03-03|18:00' => 'Miércoles 03/03/2027 de 18:00 a 20:00 · confirmada',
-            '2027-03-01|18:00' => 'Lunes 01/03/2027 de 18:00 a 20:00',
+            '2027-03-01|18:00' => 'Lunes 01/03/2027 de 18:00 a 20:00 · No dictada',
         ]);
 });
 

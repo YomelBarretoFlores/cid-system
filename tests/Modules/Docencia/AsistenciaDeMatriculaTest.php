@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Tests\Support\PortalDocente;
 use Tests\Support\ReportesDelEstudiante;
 
-it('lists every class of the student with both calls, the effective state and the class state, and totals over held and programmed classes', function (): void {
+it('lists every class of the student with both calls, the effective state and the class state, and totals over held classes and the count of classes not given', function (): void {
     $escenario = ReportesDelEstudiante::escenario();
 
     $asistencia = app(AsistenciaDeMatricula::class)($escenario['matricula']->id, $escenario['matricula']->grupo_id);
@@ -25,8 +25,8 @@ it('lists every class of the student with both calls, the effective state and th
         ->dictadas->toBe(3)
         ->presentes->toBe(2)
         ->faltas->toBe(1)
-        ->and($asistencia->porcentajeSobreDictadas())->toBe(67)
-        ->and($asistencia->porcentajeSobreProgramadas())->toBe(20);
+        ->noDictadas->toBe(5)
+        ->and($asistencia->porcentajeSobreDictadas())->toBe(67);
 });
 
 it('counts the programmed classes of the whole period before it ends and leaves out other students', function (): void {
@@ -37,7 +37,7 @@ it('counts the programmed classes of the whole period before it ends and leaves 
 
     $asistencia = app(AsistenciaDeMatricula::class)($beto->id, $grupo->id);
 
-    expect($asistencia)->programadas->toBe(16)->dictadas->toBe(1)->faltas->toBe(1)->presentes->toBe(0)
+    expect($asistencia)->programadas->toBe(16)->noDictadas->toBe(3)->dictadas->toBe(1)->faltas->toBe(1)->presentes->toBe(0)
         ->and($asistencia->clases[0]->cierre)->toBeNull()
         ->and($asistencia->clases[0]->estadoDeLaClase)->toBe('sin llamado de cierre')
         ->and($asistencia->porcentajeSobreDictadas())->toBe(0);
@@ -49,9 +49,8 @@ it('has no percentages without classes', function (): void {
 
     $asistencia = app(AsistenciaDeMatricula::class)($ana->id, $grupo->id);
 
-    expect($asistencia)->dictadas->toBe(0)->programadas->toBe(16)
-        ->and($asistencia->porcentajeSobreDictadas())->toBeNull()
-        ->and($asistencia->porcentajeSobreProgramadas())->toBe(0);
+    expect($asistencia)->dictadas->toBe(0)->programadas->toBe(16)->noDictadas->toBe(0)
+        ->and($asistencia->porcentajeSobreDictadas())->toBeNull();
 });
 
 it('gives the topic of each class, empty for a class saved before topics existed', function (): void {

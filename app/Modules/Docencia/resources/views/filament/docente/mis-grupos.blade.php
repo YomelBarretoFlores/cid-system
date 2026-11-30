@@ -10,7 +10,7 @@
                     $grupo = $resumen->grupo;
                     [$siguiente, $rutaSiguiente] = $resumen->siguientePaso();
                     $pasos = [
-                        ['Asistencia', "{$resumen->dictadas} de {$resumen->programadas} clases".($resumen->esHoy ? ' · hoy' : ''), $resumen->programadas > 0 && $resumen->dictadas >= $resumen->programadas, 'filament.docente.pages.grupos.asistencia'],
+                        ['Asistencia', "{$resumen->dictadas} de {$resumen->programadas} clases".($resumen->noDictadas > 0 ? " · {$resumen->noDictadas} no ".($resumen->noDictadas === 1 ? 'dictada' : 'dictadas') : '').($resumen->esHoy ? ' · hoy' : ''), $resumen->programadas > 0 && $resumen->dictadas >= $resumen->programadas, 'filament.docente.pages.grupos.asistencia'],
                         ['Notas', $resumen->notasEsperadas === 0 ? 'Sin estudiantes o sin esquema' : "{$resumen->notasRegistradas} de {$resumen->notasEsperadas} notas", $resumen->notasCompletas(), 'filament.docente.pages.grupos.notas'],
                         ['Acta final', $resumen->detalleDelActa(), $resumen->acta === EstadoActa::Cerrada, 'filament.docente.pages.grupos.acta'],
                     ];
