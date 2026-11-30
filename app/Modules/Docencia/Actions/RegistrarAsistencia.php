@@ -107,9 +107,22 @@ final readonly class RegistrarAsistencia
             throw new ReglaDeNegocioIncumplida('Esta clase solo tiene llamado de cierre; el llamado de inicio ya no se puede tomar.');
         }
 
+        return $this->posterior($clase, $ventanas, $ahora);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function posterior(ClaseDictada $clase, VentanasDeLlamado $ventanas, CarbonImmutable $ahora): array
+    {
         // A class saved before the calls existed is corrected without a deadline.
         if ($clase->exists && ! $clase->registro_posterior) {
             return [];
+        }
+
+        // While the closing call can still be taken, the delegate confirms the class instead.
+        if (! $clase->exists && $ventanas->cierreAbierto($ahora)) {
+            throw new ReglaDeNegocioIncumplida("El llamado de cierre de esta clase está abierto hasta las {$ventanas->cierraCierre()->format('H:i')}; tómalo desde ahí.");
         }
 
         $this->asegurarEnPlazo($ventanas, $ahora);

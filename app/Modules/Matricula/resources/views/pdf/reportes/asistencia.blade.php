@@ -25,7 +25,7 @@
                         <td>{{ $clase->fecha->format('d/m/Y') }}</td>
                         <td>{{ $clase->horario }}</td>
                         <td>{{ $clase->tema ?? '—' }}</td>
-                        <td>{{ $clase->inicio->etiqueta() }}</td>
+                        <td>{{ $clase->inicio?->etiqueta() ?? '—' }}</td>
                         <td>{{ $clase->cierre?->etiqueta() ?? '—' }}</td>
                         <td><strong>{{ $clase->efectivo->etiqueta() }}</strong></td>
                         <td>{{ $clase->estadoDeLaClase }}</td>
@@ -34,5 +34,5 @@
             </tbody>
         </table>
     @endif
-    <p style="margin-top: 10px; font-size: 8.5pt; color: #5e5a50;">Una ausencia en el llamado de cierre convierte la clase en ausencia.</p>
+    <p style="margin-top: 10px; font-size: 8.5pt; color: #5e5a50;">El resultado de la clase es el del llamado de cierre; si no hubo llamado de cierre, el del llamado de inicio.</p>
 </x-pdf.documento>

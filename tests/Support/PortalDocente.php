@@ -81,6 +81,18 @@ final class PortalDocente
     }
 
     /**
+     * A class whose first call was missed and only the closing call was taken.
+     *
+     * @param  array<int, string>  $cierre
+     */
+    public static function dictarSoloCierre(Grupo $grupo, Docente $docente, User $usuario, array $cierre, string $fecha = '2027-03-10'): ClaseDictada
+    {
+        Carbon::setTestNow(CarbonImmutable::parse("{$fecha} 20:10", 'America/Lima'));
+
+        return app(RegistrarLlamadoDeCierre::class)($grupo->id, $docente->id, $fecha, '18:00', $cierre, $usuario, 'Saludos y presentaciones')->refresh();
+    }
+
+    /**
      * One class of the group per state, through the Actions, with every student present and the first one as delegate.
      * Keys: confirmada (01/03), observada (03/03), pendiente (08/03), inicio (10/03, first call only),
      * posterior (15/03, registered on 17/03) and anterior (17/03, saved before the two calls existed).

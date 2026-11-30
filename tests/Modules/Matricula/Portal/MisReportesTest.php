@@ -9,11 +9,14 @@ use App\Modules\Matricula\Livewire\MisReportes;
 use App\Modules\Matricula\Models\Matricula;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Spatie\LaravelPdf\FakePdfBuilder;
 use Spatie\LaravelPdf\PdfBuilder;
 use Tests\Support\ActasFinales;
+use Tests\Support\PortalDocente;
 use Tests\Support\ReportesDelEstudiante;
 
 beforeEach(function (): void {
@@ -180,6 +183,18 @@ describe('PDF reports', function (): void {
 
         Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => $pdf->downloadName === 'asistencia-ING-1-M.pdf'
             && collect(['REPORTE DE ASISTENCIA', '01/03/2027', '03/03/2027', '08/03/2027', 'Tema', 'Saludos y presentaciones', 'Presente', 'Ausente', 'sin confirmar', '67 %', '20 %'])->every(fn (string $texto): bool => $pdf->contains($texto)));
+    });
+
+    it('shows a class with only the closing call without a first call mark in the attendance report and the page', function (): void {
+        $curso = $this->escenario['curso'];
+        PortalDocente::dictarSoloCierre($curso['grupo'], $curso['docente'], $curso['usuario'], [$this->matricula->id => 'presente'], '2027-03-15');
+        Carbon::setTestNow(CarbonImmutable::parse('2027-03-30 10:00', 'America/Lima'));
+
+        $this->actingAs($this->escenario['usuario'])->get(route('estudiante.reportes.asistencia', $this->matricula))->assertOk();
+
+        Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => collect(['15/03/2027', '—', 'Llamado de inicio', 'Llamado de cierre'])->every(fn (string $texto): bool => $pdf->contains($texto)));
+
+        $this->get(route('estudiante.reportes', ['ver' => 'avance']))->assertOk()->assertSeeInOrder(['75 %', '4 de 10 clases dictadas · 1 falta', '30 % sobre las clases programadas']);
     });
 
     it('gives the weekly schedule of the period as PDF and as printable page', function (): void {

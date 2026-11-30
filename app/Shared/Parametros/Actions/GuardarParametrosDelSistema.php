@@ -61,6 +61,12 @@ final readonly class GuardarParametrosDelSistema
             'El plazo de confirmación del delegado no puede vencer antes de que cierre el llamado de cierre.',
         );
 
+        throw_if(
+            $valores[Parametro::CierreCierraMinutosDespuesDelFin->value] >= $valores[Parametro::PosteriorHorasDespues->value] * 60,
+            ReglaDeNegocioIncumplida::class,
+            'El plazo del registro posterior debe vencer después de que cierre el llamado de cierre.',
+        );
+
         return $valores;
     }
 

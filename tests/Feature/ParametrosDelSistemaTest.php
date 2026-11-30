@@ -78,6 +78,7 @@ it('refuses values out of range with a Spanish message and keeps the saved ones'
     'more than thirty days for the registro posterior' => [['posterior_horas_despues' => 721], 'El plazo del registro posterior (horas después del fin de la clase) debe ser un número entero de 1 a 720.'],
     'too many attachments' => [['maximo_adjuntos_tramite' => 11], 'El máximo de adjuntos por trámite debe ser un número entero de 1 a 10.'],
     'confirmation before the closing call ends' => [['asistencia_cierre_cierra_minutos_despues_del_fin' => 90, 'asistencia_confirmacion_minutos_despues_del_fin' => 60], 'El plazo de confirmación del delegado no puede vencer antes de que cierre el llamado de cierre.'],
+    'registro posterior deadline not after the closing call ends' => [['posterior_horas_despues' => 1, 'asistencia_cierre_cierra_minutos_despues_del_fin' => 60], 'El plazo del registro posterior debe vencer después de que cierre el llamado de cierre.'],
 ]);
 
 it('shows the refusal on the page instead of saving', function (): void {
@@ -89,10 +90,24 @@ it('shows the refusal on the page instead of saving', function (): void {
     expect(app(ParametrosDelSistema::class)()->confirmacionMinutosDespuesDelFin)->toBe(120);
 });
 
+it('shows the registro posterior refusal on the page and accepts a deadline one minute beyond the closing call', function (): void {
+    Livewire::actingAs($this->administrador)->test(EditarParametrosDelSistema::class)
+        ->fillForm(['posterior_horas_despues' => 2, 'asistencia_cierre_cierra_minutos_despues_del_fin' => 120])
+        ->call('guardar')
+        ->assertNotified('El plazo del registro posterior debe vencer después de que cierre el llamado de cierre.');
+
+    expect(app(ParametrosDelSistema::class)()->posteriorHorasDespues)->toBe(48);
+
+    app(GuardarParametrosDelSistema::class)(['posterior_horas_despues' => 2, 'asistencia_cierre_cierra_minutos_despues_del_fin' => 119], $this->administrador);
+
+    expect(app(ParametrosDelSistema::class)()->posteriorHorasDespues)->toBe(2);
+});
+
 it('keeps a single row of parameters with its ranges in the database', function (): void {
     expect(fn () => DB::table('sis_parametros')->insert(['id' => 2]))->toThrow(QueryException::class)
         ->and(fn () => DB::table('sis_parametros')->update(['recibo_maximo_mb' => 50]))->toThrow(QueryException::class)
-        ->and(fn () => DB::table('sis_parametros')->update(['posterior_horas_despues' => 721]))->toThrow(QueryException::class);
+        ->and(fn () => DB::table('sis_parametros')->update(['posterior_horas_despues' => 721]))->toThrow(QueryException::class)
+        ->and(fn () => DB::table('sis_parametros')->update(['posterior_horas_despues' => 1, 'asistencia_cierre_cierra_minutos_despues_del_fin' => 60]))->toThrow(QueryException::class);
 });
 
 it('lets only system administrators open and save the parameters', function (): void {

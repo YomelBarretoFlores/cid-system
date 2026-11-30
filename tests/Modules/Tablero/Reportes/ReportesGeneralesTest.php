@@ -25,8 +25,10 @@ use App\Modules\Tablero\Filament\Pages\ReporteDeCargaDocente;
 use App\Modules\Tablero\Filament\Pages\ReporteDeMatriculados;
 use App\Modules\Tablero\Filament\Pages\ReporteDeNotas;
 use App\Shared\Auth\Models\User;
+use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -34,6 +36,7 @@ use Spatie\LaravelPdf\Facades\Pdf;
 use Spatie\LaravelPdf\PdfBuilder;
 use Tests\Support\ActasFinales;
 use Tests\Support\DatosDelTablero;
+use Tests\Support\PortalDocente;
 use Tests\Support\ReportesDelEstudiante;
 
 beforeEach(function (): void {
@@ -107,6 +110,17 @@ it('gives the attendance of each student over held and programmed classes, as th
     expect(filasDe($reporte, 'Clases por grupo'))->toBe([['ING-1-M', 'Vega Ríos, Carlos', 10, 3, 0, 0, 3]])
         ->and(filasDe($reporte, 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 3, 2, 1, 67, 20]])
         ->and([67, 20])->toBe([$contrato->porcentajeSobreDictadas(), $contrato->porcentajeSobreProgramadas()]);
+});
+
+it('counts a late arrival as present, one who left early as absent and a class with only the closing call by its closing marks', function (): void {
+    $curso = $this->escenario['curso'];
+    $marcas = fn (string $inicio, string $cierre): array => [[$this->escenario['matricula']->id => $inicio], [$this->escenario['matricula']->id => $cierre]];
+    PortalDocente::dictarClase($curso['grupo'], $curso['docente'], $curso['usuario'], ...$marcas('falta', 'presente'), fecha: '2027-03-10');
+    PortalDocente::dictarClase($curso['grupo'], $curso['docente'], $curso['usuario'], ...$marcas('presente', 'falta'), fecha: '2027-03-15');
+    PortalDocente::dictarSoloCierre($curso['grupo'], $curso['docente'], $curso['usuario'], [$this->escenario['matricula']->id => 'presente'], '2027-03-17');
+    Carbon::setTestNow(CarbonImmutable::parse('2027-03-30 10:00', 'America/Lima'));
+
+    expect(filasDe(app(GenerarReporteDeAsistencia::class)($this->filtros), 'Asistencia por estudiante'))->toBe([['ING-1-M', 'DNI 41234567', 'Quispe Mamani, Rosa', 6, 4, 2, 67, 40]]);
 });
 
 it('summarises the grades of each group with its acta state', function (): void {

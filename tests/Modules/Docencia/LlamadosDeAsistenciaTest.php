@@ -122,9 +122,17 @@ it('records a class not registered in its windows as registro posterior, in one 
         ->and(marcasDelCierre($clase))->toBe([$this->ana->id => ['presente', null], $this->luis->id => ['falta', null], $this->rosa->id => ['presente', null]])
         ->and(EstadoDeLaClase::de($clase))->toBe(EstadoDeClase::RegistroPosterior);
 })->with([
-    'today after the first call closed' => ['20:01', '2027-03-10'],
+    'today after the closing call window ended' => ['20:31', '2027-03-10'],
     'an earlier date' => ['12:00', '2027-03-08'],
 ]);
+
+it('refuses a new registro posterior while the closing call window is open and points to the closing call', function (): void {
+    aLas('20:05');
+
+    expect(fn (): ClaseDictada => llamadoDeInicio(todosPresentes()))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'El llamado de cierre de esta clase está abierto hasta las 20:30; tómalo desde ahí.')
+        ->and([ClaseDictada::query()->count(), Asistencia::query()->count()])->toBe([0, 0]);
+});
 
 it('refuses to change the first call once its window closed', function (): void {
     $clase = inicioTomado();
@@ -191,7 +199,7 @@ it('refuses a second call for a class without a first call', function (Closure $
         ClaseDictada::query()->create(['grupo_id' => $this->grupo->id, 'fecha' => '2027-03-10', 'hora_inicio' => '18:00', 'hora_fin' => '20:00', 'docente_id' => $this->docente->id, 'registrado_por' => $this->usuario->id]);
     }, 'Primero toma el llamado de inicio de esta clase.'],
     'registro posterior' => [function (): void {
-        aLas('20:05');
+        aLas('20:31');
         llamadoDeInicio([$this->ana->id => 'presente', $this->luis->id => 'presente', $this->rosa->id => 'presente']);
     }, 'Esta clase se registró como registro posterior; no tiene llamado de cierre.'],
 ]);

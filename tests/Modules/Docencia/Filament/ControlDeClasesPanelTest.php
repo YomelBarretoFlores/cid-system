@@ -41,6 +41,18 @@ it('lists every class with its schedule, group, teacher, attendance at the close
         ->assertSeeInOrder(['Control de clases', '17/03/2027', '15/03/2027', 'registro posterior', '10/03/2027', 'sin llamado de cierre', '08/03/2027', 'sin confirmar', '03/03/2027', 'observada', 'Quispe Rojas, Ana', 'El docente llegó a las 19:30.', '01/03/2027', '18:00 – 20:00', 'ING-01-A', 'Ramos Vega, Julia', '2 / 2', 'confirmada', 'Quispe Rojas, Ana']);
 });
 
+it('counts a late arrival as present and a class with only the closing call by its closing marks in the attendance at the close', function (): void {
+    [$ana, $luis] = Matricula::query()->where('grupo_id', $this->grupo->id)->orderBy('id')->pluck('id')->all();
+    $tardanza = PortalDocente::dictarClase($this->grupo, $this->docente, $this->usuario, [$ana => 'falta', $luis => 'presente'], [$ana => 'presente', $luis => 'presente'], '2027-03-22');
+    $soloCierre = PortalDocente::dictarSoloCierre($this->grupo, $this->docente, $this->usuario, [$ana => 'presente', $luis => 'falta'], '2027-03-24');
+    $this->travelTo(CarbonImmutable::parse('2027-03-25 12:00', 'America/Lima'));
+    $this->actingAs($this->coordinador);
+
+    Livewire::test(ControlDeClases::class)
+        ->assertTableColumnStateSet('presentes', '2 / 2', $tardanza)
+        ->assertTableColumnStateSet('presentes', '1 / 2', $soloCierre);
+});
+
 it('filters the classes by state, with sin confirmar computed from the time', function (EstadoDeClase $estado, string $clave): void {
     $this->actingAs($this->coordinador);
 
