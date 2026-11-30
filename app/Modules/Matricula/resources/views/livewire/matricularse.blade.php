@@ -4,10 +4,10 @@
     $yaMatriculado = ! $puedeMatricularse && ! $cumple['unicidad'];
     $oferta = $ofertaPorIdioma->flatten(1);
     $resumen = [
-        'Periodo' => $oferta->pluck('periodo')->unique()->implode(', ') ?: '—',
-        'Ciclo que te corresponde' => $oferta->map(fn ($grupo): string => "{$grupo->idioma}: ciclo {$grupo->cicloNumero}")->unique()->implode(', ') ?: '—',
-        'Pagos disponibles' => count($opcionesDePago),
-        'Vacantes en tu ciclo' => $oferta->sum('vacantesDisponibles'),
+        ['Periodo', $oferta->pluck('periodo')->unique()->implode(', ') ?: '—', 'heroicon-o-calendar-days', 'lila'],
+        ['Ciclo que te corresponde', $oferta->map(fn ($grupo): string => "{$grupo->idioma}: ciclo {$grupo->cicloNumero}")->unique()->implode(', ') ?: '—', 'heroicon-o-academic-cap', 'marino'],
+        ['Pagos disponibles', count($opcionesDePago), 'heroicon-o-banknotes', 'verde'],
+        ['Vacantes en tu ciclo', $oferta->sum('vacantesDisponibles'), 'heroicon-o-user-group', 'ambar'],
     ];
 @endphp
 <div class="flex flex-col gap-3 sm:gap-4" x-data="{ eleccion: '' }">
@@ -17,10 +17,10 @@
         <x-portal.alerta tipo="error">{{ $message }}</x-portal.alerta>
     @enderror
 
-    <section class="grid gap-6 rounded-tarjeta border border-borde bg-tarjeta p-5 sm:px-7 lg:grid-cols-[minmax(0,1fr)_240px]" aria-labelledby="titulo-estado">
-        <div class="flex min-w-0 flex-col gap-3">
-            <div class="flex flex-col gap-1">
-                <h2 id="titulo-estado" @class(['text-[21px] font-semibold', 'text-positivo' => $puedeMatricularse || $yaMatriculado, 'text-peligro' => ! $puedeMatricularse && ! $yaMatriculado])>
+    <section class="grid gap-6 rounded-tarjeta bg-tarjeta p-5 sm:px-7 sm:py-7 lg:grid-cols-[minmax(0,1fr)_300px]" aria-labelledby="titulo-estado">
+        <div class="flex min-w-0 flex-col gap-4">
+            <div class="flex flex-col items-center gap-1 text-center">
+                <h2 id="titulo-estado" @class(['text-[clamp(20px,2vw,26px)] font-semibold', 'text-positivo' => $puedeMatricularse || $yaMatriculado, 'text-peligro' => ! $puedeMatricularse && ! $yaMatriculado])>
                     @if ($puedeMatricularse)
                         Puedes matricularte este periodo
                     @elseif ($yaMatriculado)
@@ -40,14 +40,16 @@
                 </p>
             </div>
 
-            <ul class="flex flex-col border-t border-separador" aria-label="Requisitos para matricularte">
+            <ul class="flex flex-col rounded-interna border border-borde-interno px-4" aria-label="Requisitos para matricularte">
                 @foreach ($requisitos as $requisito)
-                    <li wire:key="requisito-{{ $loop->index }}" class="flex gap-3 border-b border-separador py-3">
-                        @if ($requisito->cumplido)
-                            <x-heroicon-s-check-circle aria-hidden="true" class="size-5 shrink-0 text-positivo" />
-                        @else
-                            <x-heroicon-s-x-circle aria-hidden="true" class="size-5 shrink-0 text-peligro" />
-                        @endif
+                    <li wire:key="requisito-{{ $loop->index }}" class="flex gap-3.5 border-b border-separador py-3.5 last:border-b-0">
+                        <span aria-hidden="true" @class(['mt-px flex size-6 shrink-0 items-center justify-center rounded-full border-2', 'border-positivo text-positivo' => $requisito->cumplido, 'border-peligro text-peligro' => ! $requisito->cumplido])>
+                            @if ($requisito->cumplido)
+                                <x-heroicon-m-check class="size-3.5" />
+                            @else
+                                <x-heroicon-m-x-mark class="size-3.5" />
+                            @endif
+                        </span>
                         <div class="flex min-w-0 flex-col gap-0.5">
                             <span class="font-semibold">{{ $requisito->titulo }}<span class="sr-only">: {{ $requisito->cumplido ? 'Cumplido' : 'Pendiente' }}</span></span>
                             @foreach ($requisito->detalle as $linea)
@@ -62,14 +64,20 @@
             </ul>
         </div>
 
-        <dl class="flex flex-col gap-2 self-start">
-            @foreach ($resumen as $etiqueta => $valor)
-                <div class="flex flex-col rounded-control border border-borde px-3.5 py-2.5">
-                    <dt class="text-[13px] text-apagado">{{ $etiqueta }}</dt>
-                    <dd class="font-semibold">{{ $valor }}</dd>
-                </div>
-            @endforeach
-        </dl>
+        <div class="flex flex-col gap-3 self-start">
+            <h3 class="text-[13px] font-semibold text-apagado">Más información</h3>
+            <dl class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                @foreach ($resumen as [$etiqueta, $valor, $icono, $color])
+                    <div class="flex items-center gap-3 rounded-interna border border-borde-interno px-3.5 py-3">
+                        <x-portal.icono-de-acceso :icono="$icono" :color="$color" class="size-10!" />
+                        <div class="flex min-w-0 flex-col-reverse">
+                            <dt class="text-[12.5px] text-apagado">{{ $etiqueta }}</dt>
+                            <dd class="text-[17px] leading-tight font-semibold">{{ $valor }}</dd>
+                        </div>
+                    </div>
+                @endforeach
+            </dl>
+        </div>
     </section>
 
     @if ($cumple['periodo'] && ! $yaMatriculado)
