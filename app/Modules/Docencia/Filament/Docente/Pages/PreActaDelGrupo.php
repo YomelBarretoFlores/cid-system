@@ -24,11 +24,12 @@ use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Data\EstudianteDelGrupo;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
+use App\Shared\Support\Filament\AccionDeNegocio;
 use App\Shared\Support\Filament\PestanasDelGrupo;
-use App\Shared\Support\Logging\RegistroDeRechazos;
 use App\Shared\Support\RotuloDeGrupo;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Support\Icons\Heroicon;
@@ -52,8 +53,6 @@ final class PreActaDelGrupo extends Page
 
     /** @var array<int, array<int, string>> */
     public array $notas = [];
-
-    public ?string $guardadas = null;
 
     public static function getRelativeRouteName(Panel $panel): string
     {
@@ -89,22 +88,19 @@ final class PreActaDelGrupo extends Page
 
     public function guardar(RegistrarNotasParciales $registrar): void
     {
-        $this->guardadas = null;
-        $this->resetErrorBag('notas');
         /** @var User $usuario */
         $usuario = auth()->user();
 
         try {
             $registrar($this->grupoId, $this->docenteId(), $this->notas, $usuario);
         } catch (ReglaDeNegocioIncumplida $error) {
-            RegistroDeRechazos::registrar($error);
-            $this->addError('notas', $error->getMessage());
+            AccionDeNegocio::notificarError($error);
 
             return;
         }
 
         $this->cargarNotas();
-        $this->guardadas = 'Notas parciales guardadas.';
+        Notification::make()->success()->title('Notas parciales guardadas.')->send();
     }
 
     public static function numero(string $decimal): string

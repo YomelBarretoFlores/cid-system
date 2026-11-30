@@ -17,12 +17,13 @@ use App\Modules\Certificacion\Models\Rectificacion;
 use App\Modules\Certificacion\Support\AccesoDelDocente;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
+use App\Shared\Support\Filament\AccionDeNegocio;
 use App\Shared\Support\Filament\PestanasDelGrupo;
-use App\Shared\Support\Logging\RegistroDeRechazos;
 use App\Shared\Support\RotuloDeGrupo;
 use App\Shared\Ui\Formato;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Support\Icons\Heroicon;
@@ -46,8 +47,6 @@ final class ActaFinalDelGrupo extends Page
 
     /** @var array<int, array<int, string>> */
     public array $notas = [];
-
-    public ?string $aviso = null;
 
     public static function getRelativeRouteName(Panel $panel): string
     {
@@ -170,21 +169,19 @@ final class ActaFinalDelGrupo extends Page
      */
     private function ejecutar(Closure $operacion, string $exito): void
     {
-        $this->aviso = null;
         /** @var User $usuario */
         $usuario = auth()->user();
 
         try {
             $operacion($this->asegurarAcceso($this->grupoId), $usuario);
         } catch (ReglaDeNegocioIncumplida $error) {
-            RegistroDeRechazos::registrar($error);
-            $this->addError('acta', $error->getMessage());
+            AccionDeNegocio::notificarError($error);
 
             return;
         }
 
         $this->cargarNotas();
-        $this->aviso = $exito;
+        Notification::make()->success()->title($exito)->send();
     }
 
     private function curso(): DatosDelCurso

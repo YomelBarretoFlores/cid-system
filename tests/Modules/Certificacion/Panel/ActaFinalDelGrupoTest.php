@@ -17,6 +17,7 @@ use App\Modules\Docencia\Models\Docente;
 use App\Shared\Auth\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
@@ -88,7 +89,8 @@ it('closes the acta when the teacher validates it and then shows it read-only wi
         ->test(ActaFinalDelGrupo::class, ['grupo' => $this->grupo->id])
         ->call('validar')
         ->assertHasNoErrors()
-        ->assertSee('Acta final validada y cerrada.')
+        ->assertNotified('Acta final validada y cerrada.')
+        ->assertDontSeeHtml('fi-callout')
         ->assertSee('Cerrada el 30 mar 2027.')
         ->assertSee(route('docente.acta.pdf', $this->grupo->id))
         ->assertDontSee('Validar y cerrar acta');
@@ -110,7 +112,7 @@ it('closes the acta once the teacher confirms the header action', function (): v
         ->assertActionEnabled('validarActa')
         ->callAction('validarActa')
         ->assertHasNoErrors()
-        ->assertSee('Acta final validada y cerrada.')
+        ->assertNotified('Acta final validada y cerrada.')
         ->assertActionHidden('validarActa')
         ->assertActionVisible('descargarPdf');
 
@@ -135,8 +137,9 @@ it('shows and logs a rejected validation outside the grade calendar and stores n
     Livewire::actingAs($this->usuario)
         ->test(ActaFinalDelGrupo::class, ['grupo' => $this->grupo->id])
         ->call('validar')
-        ->assertHasErrors('acta')
-        ->assertSee('El acta final del grupo ING-1-M se valida del 29 mar 2027 al 5 abr 2027.');
+        ->assertHasNoErrors()
+        ->assertNotified(Notification::make()->danger()->title('El acta final del grupo ING-1-M se valida del 29 mar 2027 al 5 abr 2027.'))
+        ->assertDontSeeHtml('fi-callout');
 
     expect(Acta::query()->count())->toBe(0);
     Log::shouldHaveReceived('info')->with('Regla de negocio incumplida.', ['regla' => 'El acta final del grupo ING-1-M se valida del 29 mar 2027 al 5 abr 2027.'])->once();
@@ -155,9 +158,9 @@ it('lets the teacher rectify and close again once a rectification is authorized'
         ->set("notas.{$this->beto->id}.{$this->curso['final']->id}", '18')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Notas del acta rectificadas. Valídala para cerrarla de nuevo.')
+        ->assertNotified('Notas del acta rectificadas. Valídala para cerrarla de nuevo.')
         ->call('validar')
-        ->assertSee('Acta final validada y cerrada.');
+        ->assertNotified('Acta final validada y cerrada.');
 
     expect($acta->refresh()->estado)->toBe(EstadoActa::Cerrada)
         ->and(NotaFinal::query()->where('matricula_id', $this->beto->id)->sole())
@@ -250,8 +253,9 @@ it('shows and logs a rejected rectified grade and keeps the acta as it was', fun
         ->test(ActaFinalDelGrupo::class, ['grupo' => $this->grupo->id])
         ->set("notas.{$this->beto->id}.{$this->curso['final']->id}", '25')
         ->call('guardar')
-        ->assertHasErrors('acta')
-        ->assertSee('La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.');
+        ->assertHasNoErrors()
+        ->assertNotified(Notification::make()->danger()->title('La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.'))
+        ->assertDontSeeHtml('fi-callout');
 
     expect(NotaFinal::query()->where('matricula_id', $this->beto->id)->sole()->promedio)->toBe('5.00');
     Log::shouldHaveReceived('info')->with('Regla de negocio incumplida.', ['regla' => 'La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.'])->once();

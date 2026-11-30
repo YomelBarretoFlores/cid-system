@@ -2,13 +2,6 @@
 @use('App\Shared\Ui\Formato')
 @use('Illuminate\Support\Str')
 <x-filament-panels::page>
-    @if ($aviso)
-        <x-filament::callout color="success" icon="heroicon-o-check-circle" :heading="$aviso" />
-    @endif
-    @error('acta')
-        <x-filament::callout color="danger" icon="heroicon-o-exclamation-triangle" :heading="$message" />
-    @enderror
-
     @if ($problema)
         <x-filament::empty-state :heading="$problema" icon="heroicon-o-clipboard-document-list" />
     @else

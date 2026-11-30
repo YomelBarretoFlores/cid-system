@@ -17,6 +17,7 @@ use App\Modules\Matricula\Models\Matricula;
 use App\Modules\Personas\Models\Persona;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 use Tests\Support\PortalDocente;
@@ -63,7 +64,8 @@ it('saves the grades typed by the teacher', function (): void {
         ->set("notas.{$this->luis->id}.{$this->oral->id}", '12,5')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Notas parciales guardadas.')
+        ->assertNotified('Notas parciales guardadas.')
+        ->assertDontSeeHtml('fi-callout')
         ->assertSet("notas.{$this->luis->id}.{$this->oral->id}", '12.50');
 
     expect(NotaParcial::query()->orderBy('nota')->pluck('nota')->all())->toBe(['12.50', '15.00']);
@@ -77,8 +79,9 @@ it('shows and logs a rejected grade and saves nothing', function (): void {
         ->set("notas.{$this->ana->id}.{$this->parcial->id}", '15')
         ->set("notas.{$this->luis->id}.{$this->parcial->id}", '25')
         ->call('guardar')
-        ->assertHasErrors('notas')
-        ->assertSee('La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.');
+        ->assertHasNoErrors()
+        ->assertNotified(Notification::make()->danger()->title('La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.'))
+        ->assertDontSeeHtml('fi-callout');
 
     expect(NotaParcial::query()->count())->toBe(0);
     Log::shouldHaveReceived('info')->with('Regla de negocio incumplida.', ['regla' => 'La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.'])->once();
@@ -193,12 +196,11 @@ it('clears the previous rejection once the corrected grades are saved', function
         ->test(PreActaDelGrupo::class, ['grupo' => $this->grupo->id])
         ->set("notas.{$this->luis->id}.{$this->parcial->id}", '25')
         ->call('guardar')
-        ->assertHasErrors('notas')
+        ->assertNotified('La nota 25 no es válida: usa un número de 0 a 20 con hasta dos decimales.')
         ->set("notas.{$this->luis->id}.{$this->parcial->id}", '16')
         ->call('guardar')
         ->assertHasNoErrors()
-        ->assertSee('Notas parciales guardadas.')
-        ->assertDontSee('La nota 25 no es válida');
+        ->assertNotified('Notas parciales guardadas.');
 });
 
 it('lays the grades out as a table with the progress of each component under its name', function (): void {
