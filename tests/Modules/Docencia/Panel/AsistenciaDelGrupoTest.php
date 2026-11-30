@@ -567,3 +567,11 @@ it('loads the baseline of the selected class, not the previous one', function ()
         ->assertSet('estadosBase', [$this->luis->id => 'presente', $this->ana->id => 'presente'])
         ->assertSet('estados', [$this->luis->id => 'presente', $this->ana->id => 'presente']);
 });
+
+it('confirms leaving with unsaved changes in an in-app modal, never a native dialog', function (): void {
+    $this->actingAs($this->usuario)
+        ->get(route('filament.docente.pages.grupos.asistencia', $this->grupo->id))
+        ->assertOk()
+        ->assertSeeInOrder(['Tienes cambios sin guardar', 'Si sales ahora, se perderán los cambios que no guardaste.', 'Seguir editando', 'Salir sin guardar'])
+        ->assertDontSee('window.confirm', false);
+});

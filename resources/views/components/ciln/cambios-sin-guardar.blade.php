@@ -25,11 +25,44 @@
         get texto() {
             return this.pendientes === 0 ? '' : this.pendientes === 1 ? '1 cambio sin guardar' : this.pendientes + ' cambios sin guardar';
         },
-        confirmar() {
-            return this.pendientes === 0 || window.confirm('Tienes cambios sin guardar. ¿Salir sin guardar?');
+        destino: null,
+        libre: false,
+        pedir(accion) {
+            this.destino = accion;
+            this.$dispatch('open-modal', { id: 'cambios-sin-guardar' });
+        },
+        salir() {
+            const accion = this.destino;
+            this.destino = null;
+            this.$dispatch('close-modal', { id: 'cambios-sin-guardar' });
+            accion?.();
+        },
+        seguir() {
+            this.destino = null;
+            this.$dispatch('close-modal', { id: 'cambios-sin-guardar' });
+        },
+        navegar(evento) {
+            if (this.libre || this.pendientes === 0) {
+                return;
+            }
+            evento.preventDefault();
+            const url = evento.detail.url.href ?? String(evento.detail.url);
+            this.pedir(() => {
+                this.libre = true;
+                Livewire.navigate(url);
+            });
         },
     }"
     x-on:beforeunload.window="if (pendientes > 0) { $event.preventDefault(); $event.returnValue = ''; }"
-    x-on:livewire:navigate.window="if (! confirmar()) { $event.preventDefault(); }">
+    x-on:livewire:navigate.window="navegar($event)">
     {{ $slot }}
+
+    <x-filament::modal id="cambios-sin-guardar" teleport="body" width="sm" :close-button="false" :close-by-clicking-away="false" heading="Tienes cambios sin guardar" description="Si sales ahora, se perderán los cambios que no guardaste.">
+        <x-slot name="footer">
+            <div class="flex flex-wrap justify-end gap-3">
+                <x-filament::button color="gray" x-on:click="seguir()">Seguir editando</x-filament::button>
+                <x-filament::button color="danger" x-on:click="salir()">Salir sin guardar</x-filament::button>
+            </div>
+        </x-slot>
+    </x-filament::modal>
 </div>

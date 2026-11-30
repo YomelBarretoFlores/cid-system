@@ -230,3 +230,11 @@ it('keeps the saved grades as baseline while typing and moves it after saving', 
         ->assertSet("notasGuardadas.{$this->ana->id}.{$this->oral->id}", '12.50')
         ->assertSet("notas.{$this->ana->id}.{$this->oral->id}", '12.50');
 });
+
+it('confirms leaving with unsaved changes in an in-app modal, never a native dialog', function (): void {
+    $this->actingAs($this->usuario)
+        ->get(route('filament.docente.pages.grupos.notas', $this->grupo->id))
+        ->assertOk()
+        ->assertSeeInOrder(['Tienes cambios sin guardar', 'Si sales ahora, se perderán los cambios que no guardaste.', 'Seguir editando', 'Salir sin guardar'])
+        ->assertDontSee('window.confirm', false);
+});

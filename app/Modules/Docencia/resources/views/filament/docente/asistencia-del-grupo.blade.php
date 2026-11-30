@@ -12,7 +12,7 @@
     @else
         <x-ciln.cambios-sin-guardar actual="estados" base="estadosBase" class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
             <nav aria-label="Clases del grupo">
-                <ul x-on:click.capture="if ($event.target.closest('[data-clase]') && ! confirmar()) { $event.stopPropagation(); }" class="flex gap-2 overflow-x-auto pb-1 lg:max-h-[70vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible"
+                <ul x-on:click.capture="const boton = $event.target.closest('[data-clase]'); if (boton && pendientes > 0) { $event.stopPropagation(); pedir(() => $wire.seleccionar(boton.dataset.clase)); }" class="flex gap-2 overflow-x-auto pb-1 lg:max-h-[70vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible"
                     x-data x-init="$nextTick(() => $el.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))">
                     @foreach ($clases as $clase)
                         <li class="shrink-0 lg:shrink">
