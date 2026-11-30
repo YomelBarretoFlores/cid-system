@@ -154,3 +154,17 @@ it('refuses to rectify grades of a group whose acta was never closed', function 
         ->toThrow(ReglaDeNegocioIncumplida::class, 'El grupo ING-1-M aún no tiene acta final.')
         ->and(Acta::query()->count())->toBe(0);
 });
+
+it('lets the teacher close a late acta once coordination extends the grade calendar, even of a closed period', function (): void {
+    $this->grupo->update(['estado' => EstadoGrupo::Finalizado]);
+    Periodo::query()->whereKey($this->grupo->periodo_id)->update(['estado' => 'cerrado']);
+    $this->travelTo(CarbonImmutable::parse('2027-04-08 09:00', 'America/Lima'));
+
+    expect(fn () => cerrarActa())->toThrow(ReglaDeNegocioIncumplida::class, 'El acta final del grupo ING-1-M se valida del 29 mar 2027 al 5 abr 2027.')
+        ->and(Acta::query()->count())->toBe(0);
+
+    Periodo::query()->whereKey($this->grupo->periodo_id)->update(['actas_fin' => '2027-04-10']);
+    cerrarActa();
+
+    expect(Acta::query()->sole()->estado)->toBe(EstadoActa::Cerrada);
+});
