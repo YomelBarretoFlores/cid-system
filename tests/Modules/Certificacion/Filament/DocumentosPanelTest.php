@@ -13,7 +13,6 @@ use App\Modules\Certificacion\Filament\Resources\Documentos\Pages\ListDocumentos
 use App\Modules\Certificacion\Filament\Resources\Documentos\Pages\ViewDocumento;
 use App\Modules\Certificacion\Models\Acta;
 use App\Modules\Certificacion\Models\Documento;
-use App\Modules\Certificacion\Models\Rectificacion;
 use App\Modules\Matricula\Models\Matricula;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
@@ -34,7 +33,6 @@ it('keeps the documents away from panel users without the documents permission',
     $this->actingAs($ajeno)->get(DocumentoResource::getUrl('index'))->assertForbidden();
     $this->actingAs($ajeno)->get(DocumentoResource::getUrl('view', ['record' => $documento]))->assertForbidden();
     $this->actingAs($ajeno)->get(route('panel.documentos.pdf', $documento))->assertForbidden();
-    Livewire::actingAs($ajeno)->test(ViewActa::class, ['record' => Acta::query()->where('ciclo_numero', 4)->sole()->getRouteKey()])->assertActionHidden('emitirConstancias');
 });
 
 it('issues each type of document from the panel and opens it', function (Closure $datos, TipoDocumento $tipo): void {
@@ -77,14 +75,14 @@ it('issues the certificates of a period in bulk and reports how many', function 
     expect(Documento::query()->sole()->nivel)->toBe(NivelCurricular::Basico);
 });
 
-it('issues the grade records of a closed acta from its page', function (): void {
+it('offers no bulk grade records on a closed acta, since a grade record is requested and paid through a tramite', function (): void {
     $this->actingAs($this->gestor);
 
     Livewire::test(ViewActa::class, ['record' => Acta::query()->where('ciclo_numero', 4)->sole()->getRouteKey()])
-        ->callAction('emitirConstancias')
-        ->assertNotified('1 constancia emitida');
+        ->assertActionExists('descargarPdf')
+        ->assertActionDoesNotExist('emitirConstancias');
 
-    expect(Documento::query()->sole()->tipo)->toBe(TipoDocumento::ConstanciaNotas);
+    expect(Documento::query()->count())->toBe(0);
 });
 
 it('lists and filters documents by type and state', function (): void {
@@ -134,16 +132,12 @@ it('shows the detail of a level certificate with its cycles', function (): void 
         ->assertSeeInOrder(['Certificado de culminación de nivel', 'Alva Prueba, Ana', 'DNI 70000001', 'Vigente', 'Inglés', 'Básico', '240', '14.69', 'Básico 1 (1)', '14.00', 'Básico 4 (4)', '13.00']);
 });
 
-it('shows the detail of an enrollment record and hides the bulk grade records of an acta under rectification', function (): void {
+it('shows the detail of an enrollment record', function (): void {
     $this->actingAs($this->gestor);
     $matricula = Matricula::factory()->activa()->create(['persona_id' => $this->ana->id, 'grupo_id' => Grupo::factory()->create(['codigo' => 'POR-2-T'])->id]);
     Livewire::test(ListDocumentos::class)->callAction('emitir', ['tipo' => 'constancia_matricula', 'persona_id' => $this->ana->id, 'matricula_id' => $matricula->id]);
-    $acta = Acta::query()->where('ciclo_numero', 4)->sole();
-    Rectificacion::query()->create(['acta_id' => $acta->id, 'motivo' => 'Corrección pendiente.', 'autorizada_por' => $this->gestor->id, 'autorizada_en' => now()]);
-    $acta->update(['estado' => 'abierta']);
 
     $this->get(DocumentoResource::getUrl('view', ['record' => Documento::query()->sole()]))
         ->assertOk()
         ->assertSeeInOrder(['Constancia de matrícula', 'Grupo', 'POR-2-T', 'Periodo', 'Modalidad', 'Horario']);
-    Livewire::test(ViewActa::class, ['record' => $acta->getRouteKey()])->assertActionHidden('emitirConstancias');
 });

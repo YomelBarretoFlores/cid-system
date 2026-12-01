@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.12
+version: 1.13
 fecha: noviembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -766,8 +766,9 @@ Resultado esperado: el ciclo habilitado se actualiza y el cambio queda en la aud
 El docente valida y cierra el acta final de su grupo desde su portal. En **Certificación > Actas finales** el personal consulta las actas (el botón **Actas pendientes** de la cabecera lleva a la sección 8.1) y realiza las siguientes acciones desde la vista de cada acta:
 
 - **Acta en PDF**: disponible con el acta cerrada; abre el acta con las calificaciones, los firmantes y un código de verificación.
-- **Emitir constancias de notas**: emite a cada estudiante del acta la constancia de notas del nivel del acta. Quien ya recibió una de ese nivel después del cierre del acta no recibe otra; quien no aprobó ningún ciclo del nivel figura en el aviso con el motivo.
 - **Autorizar rectificación**: reabre el acta para que el docente a cargo corrija las notas y la vuelva a validar.
+
+La constancia de notas no se emite desde el acta: el estudiante la solicita como trámite y paga su tasa (sección 3.3).
 
 Para autorizar una rectificación:
 

@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Certificacion\Filament\Resources\Actas\Actions;
 
 use App\Modules\Certificacion\Actions\AutorizarRectificacion;
-use App\Modules\Certificacion\Actions\EmitirConstanciasDeNotasDelActa;
 use App\Modules\Certificacion\Enums\EstadoActa;
-use App\Modules\Certificacion\Filament\AvisoDeEmision;
 use App\Modules\Certificacion\Models\Acta;
-use App\Modules\Certificacion\Models\Documento;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Filament\AccionDeNegocio;
 use Filament\Actions\Action;
@@ -28,22 +25,6 @@ final class AccionesDeActa
             ->visible(fn (Acta $record): bool => $record->estado === EstadoActa::Cerrada)
             ->url(fn (Acta $record): string => route('panel.actas.pdf', $record))
             ->openUrlInNewTab();
-    }
-
-    public static function emitirConstancias(): Action
-    {
-        return Action::make('emitirConstancias')
-            ->label('Emitir constancias de notas')
-            ->icon(Heroicon::OutlinedDocumentDuplicate)
-            ->color('gray')
-            ->visible(fn (Acta $record): bool => $record->estado === EstadoActa::Cerrada && (auth()->user()?->can('emitir', Documento::class) ?? false))
-            ->requiresConfirmation()
-            ->modalDescription('Emite una constancia de notas del idioma para cada estudiante del acta. Quien ya recibió una después del cierre del acta no recibe otra.')
-            ->action(function (Action $action, Acta $record): void {
-                AccionDeNegocio::ejecutar($action, function (User $usuario) use ($record): void {
-                    AvisoDeEmision::enviar(app(EmitirConstanciasDeNotasDelActa::class)($record->id, $usuario), ['constancia emitida', 'constancias emitidas'], 'Ya tenían una vigente');
-                }, 'Emisión terminada');
-            });
     }
 
     public static function autorizarRectificacion(): Action

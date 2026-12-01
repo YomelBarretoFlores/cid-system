@@ -8,7 +8,6 @@ use App\Modules\Certificacion\Actions\EmitirConstanciaDeNotas;
 use App\Modules\Certificacion\Actions\EmitirConstanciasDeNotasDelActa;
 use App\Modules\Certificacion\Enums\PermisoCertificacion;
 use App\Modules\Certificacion\Enums\TipoDocumento;
-use App\Modules\Certificacion\Filament\Resources\Actas\Pages\ViewActa;
 use App\Modules\Certificacion\Filament\Resources\Documentos\Pages\ListDocumentos;
 use App\Modules\Certificacion\Models\Acta;
 use App\Modules\Certificacion\Models\Documento;
@@ -94,18 +93,6 @@ it('goes on with the rest of the acta when one grade record is refused and repor
         ->and($resumen->omitidos)->toBe(0)
         ->and($resumen->fallidos)->toBe(["{$this->beto->nombre_completo}: No se pudo leer la ficha de la persona."])
         ->and(Documento::query()->pluck('persona_id')->sort()->values()->all())->toBe([$this->ana->id, $this->ciro->id]);
-});
-
-it('shows the issued, omitted and refused grade records of an acta in the panel', function (): void {
-    $acta = actaConEstudiantes($this->ana, $this->beto, $this->ciro);
-    app(EmitirConstanciaDeNotas::class)($this->ana->id, 'Inglés', NivelCurricular::Basico, $this->emisor);
-    rechazarDocumentoDe($this->beto);
-
-    Livewire::actingAs($this->emisor)->test(ViewActa::class, ['record' => $acta->getRouteKey()])
-        ->callAction('emitirConstancias');
-
-    expect(avisoConTitulo('1 constancia emitida')?->getBody())
-        ->toBe("Ya tenían una vigente: 1. No se emitieron: {$this->beto->nombre_completo}: No se pudo leer la ficha de la persona.");
 });
 
 it('goes on with the rest of the period when one certificate is refused and reports omitted and refused students', function (): void {
