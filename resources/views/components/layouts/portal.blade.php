@@ -24,7 +24,7 @@
     <aside x-data="{ abierto: false }" x-effect="document.documentElement.classList.toggle('overflow-hidden', abierto)"
         x-on:keydown.escape.window="abierto = false" x-on:livewire:navigating.window="abierto = false"
         class="flex flex-col rounded-tarjeta border border-borde-interno bg-tarjeta max-lg:sticky max-lg:top-2 max-lg:z-30 lg:sticky lg:top-[30px] lg:h-[calc(100vh-60px)]">
-        <div class="flex items-center gap-2 px-2.5 py-2.5 lg:justify-between lg:gap-3 lg:px-4 lg:py-4 lg:in-data-colapsado:justify-center lg:in-data-colapsado:px-2">
+        <div class="flex items-center justify-between gap-3 px-2.5 py-2.5 lg:px-4 lg:py-4 lg:in-data-colapsado:justify-center lg:in-data-colapsado:px-2">
             <a href="{{ route('estudiante.inicio') }}" wire:navigate.hover class="flex items-center gap-3 text-tinta">
                 <x-ciln.emblema class="w-8 lg:w-10 lg:in-data-colapsado:w-9" />
                 <span class="flex flex-col leading-[1.15] lg:in-data-colapsado:hidden">
