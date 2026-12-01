@@ -7,6 +7,7 @@ namespace App\Shared\Auth\Http\Middleware;
 use App\Shared\Auth\Models\User;
 use Closure;
 use Filament\Facades\Filament;
+use Filament\Panel;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,7 +26,7 @@ final readonly class ProtegerDescargaDelPanel
         $usuario = $request->user();
 
         // Checked first: the panel-session guard signs the whole account out, which must never happen to a portal account.
-        abort_unless($usuario instanceof User && $usuario->canAccessPanel($panel), 403);
+        abort_unless($panel instanceof Panel && $usuario instanceof User && $usuario->canAccessPanel($panel), 403);
 
         return $this->sesionDelPanel->handle($request, fn (Request $solicitud): mixed => $this->dobleFactor->handle($solicitud, $next));
     }

@@ -157,17 +157,17 @@ it('gives the teaching load of each teacher with assigned and taught hours', fun
         ->and(filasDe($reporte, 'Carga por grupo'))->toBe([['Vega Ríos, Carlos', 'ING-1-M', 'Inglés', 'Básico', 'Lunes, Miércoles', 20.0, 6.0, 0.0]]);
 });
 
-it('opens each report only with its permission', function (string $pagina, string $permiso): void {
+it('opens each report only with its permission', function (string $pagina, string $permiso, string $enLaTabla): void {
     $sinPermiso = User::factory()->create()->givePermissionTo(User::ADMIN_PANEL_PERMISSION);
     $conPermiso = User::factory()->create()->givePermissionTo([User::ADMIN_PANEL_PERMISSION, $permiso]);
 
     $this->actingAs($sinPermiso)->get($pagina::getUrl())->assertForbidden();
-    $this->actingAs($conPermiso)->get($pagina::getUrl())->assertOk()->assertSee('ING-1-M');
+    $this->actingAs($conPermiso)->get($pagina::getUrl())->assertOk()->assertSee($enLaTabla);
 })->with([
-    'matriculados' => [ReporteDeMatriculados::class, PermisoMatricula::Ver->value],
-    'asistencia' => [ReporteDeAsistencia::class, PermisoDocencia::Reportar->value],
-    'notas' => [ReporteDeNotas::class, PermisoCertificacion::Actas->value],
-    'carga docente' => [ReporteDeCargaDocente::class, PermisoDocencia::Reportar->value],
+    'matriculados' => [ReporteDeMatriculados::class, PermisoMatricula::Ver->value, 'ING-1-M'],
+    'asistencia' => [ReporteDeAsistencia::class, PermisoDocencia::Reportar->value, 'ING-1-M'],
+    'notas' => [ReporteDeNotas::class, PermisoCertificacion::Actas->value, 'ING-1-M'],
+    'carga docente' => [ReporteDeCargaDocente::class, PermisoDocencia::Reportar->value, 'Vega Ríos, Carlos'],
 ]);
 
 it('filters the page and downloads the report as a formal PDF and as Excel', function (): void {

@@ -9,6 +9,7 @@ use App\Modules\Tramites\Filament\Pages\EditarContenidoDePortada;
 use App\Modules\Tramites\Filament\Pages\Schemas\FormularioDeContenidoDePortada;
 use App\Shared\Auth\Models\User;
 use Filament\Facades\Filament;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 // The «Editar» links of the home page, only for staff who can open the content form; built per visit, never cached.
@@ -21,7 +22,9 @@ final readonly class AtajosDeEdicion
      */
     public function __invoke(?Authenticatable $usuario): array
     {
-        if (! $usuario instanceof User || ! $usuario->canAccessPanel(Filament::getPanel(self::PANEL)) || ! GuardarTextosDePortada::puedeGuardar($usuario)) {
+        $panel = Filament::getPanel(self::PANEL);
+
+        if (! $usuario instanceof User || ! $panel instanceof Panel || ! $usuario->canAccessPanel($panel) || ! GuardarTextosDePortada::puedeGuardar($usuario)) {
             return [];
         }
 

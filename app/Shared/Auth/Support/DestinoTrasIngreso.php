@@ -9,6 +9,7 @@ use App\Modules\Personas\Contracts\FichaDelUsuario;
 use App\Modules\Personas\Data\FichaDeEstudiante;
 use App\Shared\Auth\Models\User;
 use Filament\Facades\Filament;
+use Filament\Panel;
 
 // Where a signed-in user lands when no page was requested before: one entry and one account, the teacher module first for teachers who also study.
 final readonly class DestinoTrasIngreso
@@ -38,8 +39,14 @@ final readonly class DestinoTrasIngreso
 
     private function esDelPanel(string $pedido): bool
     {
+        $panelDocente = Filament::getPanel(self::PANEL);
+
+        if (! $panelDocente instanceof Panel) {
+            return false;
+        }
+
         $ruta = (string) parse_url($pedido, PHP_URL_PATH);
-        $panel = '/'.trim(Filament::getPanel(self::PANEL)->getPath(), '/');
+        $panel = '/'.trim($panelDocente->getPath(), '/');
 
         return $ruta === $panel || str_starts_with($ruta, $panel.'/');
     }
