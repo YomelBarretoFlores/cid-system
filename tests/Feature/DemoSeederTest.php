@@ -146,10 +146,20 @@ it('issues level certificates to the English cohort, its grade records with one 
 
     expect($documentos->where('tipo', TipoDocumento::CertificadoNivel)->count())->toBeGreaterThan(0)
         ->and($documentos->where('tipo', TipoDocumento::CertificadoNivel)->every(fn (Documento $documento): bool => $documento->horas_lectivas === 240 && $documento->nota_final >= '11.00'))->toBeTrue()
-        // A cohort student without a passed Básico cycle (the NSP one, depending on the random demo history) gets no grade record.
-        ->and($documentos->where('tipo', TipoDocumento::ConstanciaNotas)->count())->toBeIn([5, 6])
+        ->and($documentos->where('tipo', TipoDocumento::ConstanciaNotas)->count())->toBeGreaterThan(0)
         ->and($documentos->filter(fn (Documento $documento): bool => ! $documento->estaVigente())->count())->toBe(1)
         ->and($documentos->where('tipo', TipoDocumento::ConstanciaMatricula)->pluck('estudiante_nombre')->all())->toBe(['Demo, Estudiante']);
+
+    // Who passes depends on the alphabetical order of the random demo names, so the expected cohort records come from the closed actas.
+    $cohorte = Acta::query()->where('grupo_codigo', 'ING-4-A')->sole();
+    $actasDelNivel = Acta::query()->where(['idioma' => $cohorte->idioma, 'nivel' => $cohorte->nivel])->pluck('id');
+    $aprobaron = NotaFinal::query()->whereIn('acta_id', $actasDelNivel)
+        ->where(fn ($consulta) => $consulta->where('estado_final', 'aprobado')->orWhere('estado_final_hasta', 'aprobado'))
+        ->pluck('persona_id')->unique();
+    $delCohorte = $cohorte->notas()->pluck('persona_id');
+    $conConstancia = $documentos->where('tipo', TipoDocumento::ConstanciaNotas)->where('idioma', $cohorte->idioma)->where('nivel', $cohorte->nivel)->pluck('persona_id')->unique();
+
+    expect($delCohorte->intersect($conConstancia)->sort()->values()->all())->toBe($delCohorte->intersect($aprobaron)->sort()->values()->all());
 });
 
 it('seeds trámites in every state through the real flow, each change e-mailed and logged', function (): void {
