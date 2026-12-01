@@ -24,7 +24,7 @@
     <aside x-data="{ abierto: false }" x-effect="document.documentElement.classList.toggle('overflow-hidden', abierto)"
         x-on:keydown.escape.window="abierto = false" x-on:livewire:navigating.window="abierto = false"
         class="flex flex-col rounded-tarjeta border border-borde-interno bg-tarjeta max-lg:sticky max-lg:top-2 max-lg:z-30 lg:sticky lg:top-[30px] lg:h-[calc(100vh-60px)]">
-        <div class="flex items-center justify-between gap-3 px-4 py-2.5 lg:py-4 lg:in-data-colapsado:justify-center lg:in-data-colapsado:px-2">
+        <div class="flex items-center gap-2 px-2.5 py-2.5 lg:justify-between lg:gap-3 lg:px-4 lg:py-4 lg:in-data-colapsado:justify-center lg:in-data-colapsado:px-2">
             <a href="{{ route('estudiante.inicio') }}" wire:navigate.hover class="flex items-center gap-3 text-tinta">
                 <x-ciln.emblema class="w-8 lg:w-10 lg:in-data-colapsado:w-9" />
                 <span class="flex flex-col leading-[1.15] lg:in-data-colapsado:hidden">
@@ -34,7 +34,7 @@
             </a>
             @auth
                 <button type="button" x-on:click="abierto = true" x-bind:aria-expanded="abierto" aria-controls="menu-del-portal"
-                    class="rounded-control p-2 text-secundario hover:bg-hover-suave focus-visible:shadow-foco focus-visible:outline-none lg:hidden">
+                    class="order-first rounded-control p-2 text-secundario hover:bg-hover-suave focus-visible:shadow-foco focus-visible:outline-none lg:hidden">
                     <span class="sr-only">Abrir el menú</span>
                     <x-heroicon-o-bars-3 aria-hidden="true" class="size-6" />
                 </button>
