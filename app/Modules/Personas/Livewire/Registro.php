@@ -25,7 +25,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('components.layouts.acceso')]
+#[Layout('components.layouts.acceso', ['ancho' => 'ancho'])]
 #[Title('Crear cuenta')]
 final class Registro extends Component
 {

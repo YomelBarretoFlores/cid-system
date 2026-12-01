@@ -13,7 +13,7 @@ use Tests\Support\PortalDocente;
 it('shows a single entry for students and teachers with the link to create an account', function (): void {
     $this->get('/ingresar')
         ->assertOk()
-        ->assertSee('Ingresar al portal del CILN')
+        ->assertSeeInOrder(['Ingresar', 'Usuario o correo', 'Contraseña', '¿Olvidaste tu contraseña?', 'Mantener la sesión iniciada', 'Crear cuenta'])
         ->assertSee(route('estudiante.registro'), false)
         ->assertDontSee('/docente/ingresar', false)
         ->assertDontSee('/estudiante/ingresar', false);
@@ -124,6 +124,7 @@ it('shows the sign-in as a centered institutional card with the UNASAM and CILN 
         ->assertOk()
         ->assertSee('data-acceso-institucional', false)
         ->assertSee(asset('images/unasam/logo.png'), false)
-        ->assertSeeInOrder(['Bienvenido al', 'Sistema de Gestión Académica', 'Centro de Idiomas y Lenguas Nativas', 'Ingresar al portal del CILN'])
+        ->assertSeeInOrder(['Ingresar', 'Sistema de Gestión Académica del Centro de Idiomas y Lenguas Nativas · UNASAM', 'Usuario o correo'])
+        ->assertDontSee('Bienvenido al')
         ->assertDontSee('Perfil');
 });

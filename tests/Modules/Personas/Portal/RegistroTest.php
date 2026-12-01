@@ -47,7 +47,7 @@ beforeEach(fn () => Notification::fake());
 it('shows the registration form to guests', function (): void {
     $this->get(route('estudiante.registro'))
         ->assertOk()
-        ->assertSee('Crea tu cuenta de estudiante')
+        ->assertSee('Crear cuenta')
         ->assertSee('Ley N° 29733');
 });
 

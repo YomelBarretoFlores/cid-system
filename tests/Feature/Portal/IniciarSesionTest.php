@@ -20,7 +20,8 @@ function intentarIngreso(string $email, string $password): Testable
 it('shows the portal login page to guests', function (): void {
     $this->get(route('ingresar'))
         ->assertOk()
-        ->assertSee('Ingresar al portal del CILN');
+        ->assertSee('Usuario o correo')
+        ->assertSee('Mostrar la contraseña');
 });
 
 it('logs a student in with a valid email and password', function (): void {

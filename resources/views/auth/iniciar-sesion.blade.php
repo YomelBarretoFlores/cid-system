@@ -1,22 +1,20 @@
-<x-portal.acceso titulo="Ingresar al portal del CILN">
+<x-portal.acceso titulo="Ingresar">
     <form wire:submit="ingresar" class="flex flex-col gap-4" novalidate>
         <x-portal.campo nombre="email" etiqueta="Usuario o correo" autocomplete="username" placeholder="Tu DNI o tu correo" required autofocus />
-        <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="current-password" required />
+        <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="current-password" required>
+            <x-slot:junto><a href="{{ route('password.request') }}" class="enlace">¿Olvidaste tu contraseña?</a></x-slot:junto>
+        </x-portal.campo>
 
-        <a href="{{ route('password.request') }}" class="enlace -mt-1 self-end">¿Olvidaste tu contraseña?</a>
-
-        <label class="flex items-center gap-2 text-[14.5px] text-secundario">
+        <label class="flex items-center gap-2 text-[14px] text-secundario">
             <input type="checkbox" wire:model="recordar" class="casilla">
-            Mantener la sesión iniciada en este equipo
+            Mantener la sesión iniciada
         </label>
 
         <x-portal.boton accion="ingresar" class="mt-1 w-full" tamano="grande">Ingresar</x-portal.boton>
     </form>
 
     <x-slot:pie>
-        <span>¿Aún no tienes cuenta?</span>
-        <a href="{{ route('estudiante.registro') }}" class="enlace font-semibold">Créala con tu documento y tu correo</a>
-        <span class="basis-full text-[13.5px]">¿Eres personal del CILN? <a href="{{ route('filament.admin.auth.login') }}" class="enlace">Ingresa al panel administrativo</a></span>
-        <a href="{{ route('privacidad') }}" class="enlace basis-full text-[13.5px]">Política de privacidad y tratamiento de datos personales</a>
+        <span class="basis-full">¿No tienes cuenta? <a href="{{ route('estudiante.registro') }}" class="enlace font-semibold">Crear cuenta</a></span>
+        <span class="mt-3 basis-full border-t border-separador pt-4 text-[13px] text-apagado">¿Eres personal del CILN? <a href="{{ route('filament.admin.auth.login') }}" class="enlace">Panel administrativo</a> · <a href="{{ route('privacidad') }}" class="enlace">Privacidad</a></span>
     </x-slot:pie>
 </x-portal.acceso>
