@@ -26,9 +26,8 @@
             <div class="sm:col-span-2">
                 <x-portal.campo nombre="email" etiqueta="Correo" tipo="email" autocomplete="email" ayuda="Úsalo para ingresar y recuperar tu contraseña." required />
             </div>
-            <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="new-password" required />
+            <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="new-password" ayuda="Al menos 8 caracteres, con letras y números." required />
             <x-portal.campo nombre="password_confirmation" etiqueta="Repite la contraseña" tipo="password" autocomplete="new-password" required />
-            <p class="-mt-1 text-[13px] text-terciario sm:col-span-2">Al menos 8 caracteres, con letras y números.</p>
         </fieldset>
 
         <div class="flex flex-col gap-1.5">

@@ -182,3 +182,10 @@ it('logs a refused registration from the portal', function (): void {
 
     expect($registros)->toContain(['info', 'Regla de negocio incumplida.', ['regla' => 'Ya existe una cuenta con ese correo.']]);
 });
+
+it('describes the password rule to screen readers on the password field', function (): void {
+    $this->get(route('estudiante.registro'))
+        ->assertOk()
+        ->assertSee('aria-describedby="campo-password-ayuda"', false)
+        ->assertSeeInOrder(['id="campo-password-ayuda"', 'Al menos 8 caracteres, con letras y números.'], false);
+});
