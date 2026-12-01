@@ -1,7 +1,12 @@
 @use('App\Modules\Docencia\Enums\EstadoDeSesion')
 <x-portal.tarjeta>
     <h2 class="text-[15.5px] font-semibold">Consolidado de control de asistencia del estudiante</h2>
-    <div class="grid gap-3 text-[13.5px] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <p class="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-secundario sm:hidden">
+        @foreach (EstadoDeSesion::cases() as $estado)
+            <span class="flex items-center gap-1.5"><x-matricula::marca-de-sesion :estado="$estado" />{{ $estado->etiqueta() }}</span>
+        @endforeach
+    </p>
+    <div class="grid gap-3 text-[13.5px] max-sm:hidden md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <table class="tabla-sesiones">
             <thead><tr><th colspan="2">Leyenda</th></tr></thead>
             <tbody>
@@ -18,7 +23,7 @@
             </tbody>
         </table>
     </div>
-    <p class="rounded-interna bg-lienzo py-2 text-center text-[12.5px] font-semibold tracking-[0.04em] text-secundario uppercase">Reporte del consolidado de asistencias a clases</p>
+    <p class="rounded-interna bg-lienzo py-2 text-center max-sm:hidden text-[12.5px] font-semibold tracking-[0.04em] text-secundario uppercase">Reporte del consolidado de asistencias a clases</p>
 
     @foreach ($reportes->datos->matriculas as $matricula)
         @php

@@ -21,36 +21,50 @@
     x-on:keydown.window="if ((($event.ctrlKey || $event.metaKey) && ! $event.shiftKey && ! $event.altKey && $event.key.toLowerCase() === 'b') && ! $event.target.isContentEditable) { $event.preventDefault(); alternar() }"
     :data-colapsado="$colapsado ? 'true' : false" x-bind:data-colapsado="colapsado ? 'true' : null" x-bind:class="{ 'transition-[grid-template-columns]': animar }"
     class="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:gap-3.5 lg:grid-cols-[264px_minmax(0,1fr)] lg:content-stretch lg:data-colapsado:grid-cols-[76px_minmax(0,1fr)]">
-    <aside x-data="{ abierto: false }" class="flex flex-col rounded-tarjeta border border-borde-interno bg-tarjeta lg:sticky lg:top-[30px] lg:h-[calc(100vh-60px)]">
-        <div class="flex items-center justify-between gap-3 px-4 py-4 lg:in-data-colapsado:justify-center lg:in-data-colapsado:px-2">
+    <aside x-data="{ abierto: false }" x-effect="document.documentElement.classList.toggle('overflow-hidden', abierto)"
+        x-on:keydown.escape.window="abierto = false" x-on:livewire:navigating.window="abierto = false"
+        class="flex flex-col rounded-tarjeta border border-borde-interno bg-tarjeta max-lg:sticky max-lg:top-2 max-lg:z-30 lg:sticky lg:top-[30px] lg:h-[calc(100vh-60px)]">
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5 lg:py-4 lg:in-data-colapsado:justify-center lg:in-data-colapsado:px-2">
             <a href="{{ route('estudiante.inicio') }}" wire:navigate.hover class="flex items-center gap-3 text-tinta">
-                <x-ciln.emblema class="w-10 lg:in-data-colapsado:w-9" />
+                <x-ciln.emblema class="w-8 lg:w-10 lg:in-data-colapsado:w-9" />
                 <span class="flex flex-col leading-[1.15] lg:in-data-colapsado:hidden">
                     <span class="text-[16px] font-semibold whitespace-nowrap">Centro de Idiomas</span>
                     <span class="text-[12px] tracking-[0.08em] text-apagado">UNASAM</span>
                 </span>
             </a>
             @auth
-                <button type="button" x-on:click="abierto = ! abierto" x-bind:aria-expanded="abierto" aria-controls="menu-del-portal"
+                <button type="button" x-on:click="abierto = true" x-bind:aria-expanded="abierto" aria-controls="menu-del-portal"
                     class="rounded-control p-2 text-secundario hover:bg-hover-suave focus-visible:shadow-foco focus-visible:outline-none lg:hidden">
-                    <span class="sr-only">Menú</span>
-                    <x-heroicon-o-bars-3 class="size-6" x-show="! abierto" />
-                    <x-heroicon-o-x-mark class="size-6" x-show="abierto" x-cloak />
+                    <span class="sr-only">Abrir el menú</span>
+                    <x-heroicon-o-bars-3 aria-hidden="true" class="size-6" />
                 </button>
             @endauth
         </div>
 
         @auth
-            <div id="menu-del-portal" class="flex min-h-0 flex-1 flex-col max-lg:hidden" x-bind:class="{ 'max-lg:hidden': ! abierto }">
-                <div class="flex flex-col items-center gap-2 border-y border-borde-interno px-4 py-4 text-center lg:in-data-colapsado:px-2" title="{{ $usuario->name }}">
-                    <x-portal.avatar :nombre="$usuario->name" :foto="$foto" class="size-16 text-lg lg:in-data-colapsado:size-10 lg:in-data-colapsado:text-sm" />
+            <div x-show="abierto" x-transition.opacity x-on:click="abierto = false" x-cloak aria-hidden="true" class="fixed inset-0 z-40 bg-black/45 lg:hidden"></div>
+            <div id="menu-del-portal"
+                class="flex min-h-0 flex-1 flex-col max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[min(300px,85vw)] max-lg:-translate-x-full max-lg:bg-tarjeta max-lg:shadow-dropdown max-lg:transition-[translate,visibility] max-lg:duration-200"
+                x-bind:class="{ 'max-lg:visible max-lg:translate-x-0': abierto }">
+                <div class="flex items-center justify-between px-4 py-2.5 lg:hidden">
+                    <span class="flex items-center gap-3 text-tinta">
+                        <x-ciln.emblema class="w-8" />
+                        <span class="flex flex-col leading-[1.15]"><span class="text-[15px] font-semibold">Centro de Idiomas</span><span class="text-[12px] tracking-[0.08em] text-apagado">UNASAM</span></span>
+                    </span>
+                    <button type="button" x-on:click="abierto = false" class="rounded-control p-2 text-secundario hover:bg-hover-suave focus-visible:shadow-foco focus-visible:outline-none">
+                        <span class="sr-only">Cerrar el menú</span>
+                        <x-heroicon-o-x-mark aria-hidden="true" class="size-6" />
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 border-y border-borde-interno px-4 py-3 lg:flex-col lg:gap-2 lg:py-4 lg:text-center lg:in-data-colapsado:px-2" title="{{ $usuario->name }}">
+                    <x-portal.avatar :nombre="$usuario->name" :foto="$foto" class="size-10 text-sm lg:size-16 lg:text-lg lg:in-data-colapsado:size-10 lg:in-data-colapsado:text-sm" />
                     <span class="flex min-w-0 flex-col lg:in-data-colapsado:sr-only">
                         <span class="text-[14.5px] leading-snug font-semibold text-balance">{{ $usuario->name }}</span>
                         <span class="text-[13px] text-apagado">Estudiante</span>
                     </span>
                 </div>
 
-                <div class="h-4 shrink-0"></div>
+                <div class="h-3 shrink-0 lg:h-4"></div>
                 @if ($ficha !== null)
                     <nav aria-label="Portal del estudiante" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-4 lg:in-data-colapsado:px-2">
                         <x-portal.grupo-menu titulo="Mi cuenta">

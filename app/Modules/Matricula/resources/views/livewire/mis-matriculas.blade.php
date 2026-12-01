@@ -12,7 +12,7 @@
         @foreach ($matriculas->groupBy(fn ($matricula) => $grupos[$matricula->grupo_id]->periodoId) as $delPeriodo)
             @php($periodo = $grupos[$delPeriodo->first()->grupo_id]->periodo)
             <section wire:key="periodo-{{ $grupos[$delPeriodo->first()->grupo_id]->periodoId }}" aria-labelledby="periodo-{{ $loop->index }}-titulo"
-                class="flex min-w-0 flex-col gap-4 rounded-tarjeta border border-borde bg-tarjeta p-5 sm:px-7">
+                class="flex min-w-0 flex-col gap-4 rounded-tarjeta border border-borde bg-tarjeta p-4 sm:px-7 sm:py-5">
                 <header class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="periodo-{{ $loop->index }}-titulo" class="text-lg font-semibold">Periodo {{ $periodo }}</h2>
                     <x-portal.boton variante="secundario" :href="route('estudiante.matriculas.ficha', $delPeriodo->first())" target="_blank" rel="noopener" tamano="compacto">
@@ -21,7 +21,7 @@
                     </x-portal.boton>
                 </header>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto max-md:hidden">
                     <table class="tabla-portal">
                         <thead>
                             <tr>
@@ -79,6 +79,29 @@
                         </tbody>
                     </table>
                 </div>
+
+                <ul role="list" class="flex flex-col divide-y divide-separador md:hidden">
+                    @foreach ($delPeriodo as $matricula)
+                        @php($grupo = $grupos[$matricula->grupo_id])
+                        <li wire:key="matricula-movil-{{ $matricula->id }}" class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="flex flex-col">
+                                    <span class="font-semibold">{{ $grupo->idioma }} · {{ $grupo->cicloNumeroHasta === null ? "Ciclo {$grupo->cicloNumero}" : "Ciclos {$grupo->cicloNumero} y {$grupo->cicloNumeroHasta}" }}</span>
+                                    <span class="text-[13px] text-terciario">{{ $grupo->codigo }} · {{ $grupo->nivel }}{{ $grupo->esAcelerado ? ' · Acelerado' : '' }}</span>
+                                </span>
+                                <x-portal.insignia :color="$matricula->estado === EstadoMatricula::Activa ? 'success' : 'gray'">{{ $matricula->estado->etiqueta() }}</x-portal.insignia>
+                            </div>
+                            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13.5px]">
+                                <dt class="text-apagado">Horario</dt><dd>{{ implode(' · ', $grupo->horarioCompacto()) ?: 'Por confirmar' }}</dd>
+                                <dt class="text-apagado">Aula</dt><dd>{{ $grupo->aula ?? ($grupo->enlaceVirtual !== null ? 'Clase virtual' : 'Por asignar') }}</dd>
+                                <dt class="text-apagado">Docente</dt><dd>{{ $docentes[$matricula->grupo_id] ?? 'Por asignar' }}</dd>
+                            </dl>
+                            @if ($matricula->estado === EstadoMatricula::Activa)
+                                <a href="{{ route('estudiante.matriculas.constancia', $matricula) }}" target="_blank" rel="noopener" class="enlace text-[14px]">Constancia (PDF)</a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
             </section>
         @endforeach
     @endif

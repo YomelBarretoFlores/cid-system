@@ -10,13 +10,13 @@
         </x-slot:acciones>
     </x-portal.encabezado>
 
-    <dl class="grid gap-2 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-4">
+    <dl class="grid grid-cols-2 gap-2 sm:gap-3.5 xl:grid-cols-4">
         @foreach ([['Total registrado', 'S/ '.$resumen['total'], 'heroicon-o-banknotes', 'marino'], ['Validado', 'S/ '.$resumen['validados'], 'heroicon-o-check-circle', 'verde'], ['Por validar', 'S/ '.$resumen['porValidar'], 'heroicon-o-clock', 'ambar'], ['Recibos rechazados', $resumen['rechazados'], 'heroicon-o-x-circle', 'rojo']] as [$etiqueta, $valor, $icono, $color])
-            <div class="flex items-center gap-3.5 rounded-tarjeta bg-tarjeta px-5 py-4">
-                <x-portal.icono-de-acceso :icono="$icono" :color="$color" />
-                <div class="flex flex-col">
-                    <dt class="text-[13px] text-apagado">{{ $etiqueta }}</dt>
-                    <dd class="text-[21px] leading-tight font-semibold tabular-nums">{{ $valor }}</dd>
+            <div class="flex items-center gap-2.5 rounded-tarjeta bg-tarjeta p-3 sm:gap-3.5 sm:px-5 sm:py-4">
+                <x-portal.icono-de-acceso :icono="$icono" :color="$color" class="max-sm:size-8 max-sm:[&>svg]:size-4" />
+                <div class="flex min-w-0 flex-col">
+                    <dt class="text-[12px] leading-tight text-apagado sm:text-[13px]">{{ $etiqueta }}</dt>
+                    <dd class="text-[16px] leading-tight font-semibold tabular-nums sm:text-[21px]">{{ $valor }}</dd>
                 </div>
             </div>
         @endforeach

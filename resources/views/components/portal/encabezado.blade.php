@@ -6,7 +6,7 @@
 @endphp
 <header {{ $attributes->class('flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-1 pt-1 pb-1') }}>
     <div class="flex min-w-0 flex-col gap-1">
-        <nav aria-label="Ruta de navegación">
+        <nav aria-label="Ruta de navegación" class="max-sm:hidden">
             <ol class="flex flex-wrap items-center gap-x-1.5 text-[13px] text-apagado">
                 @foreach ($rastro as $indice => [$texto, $enlace])
                     <li class="flex items-center gap-1.5">
@@ -37,7 +37,7 @@
         @endif
         <h1 class="text-[clamp(24px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.01em]">{{ $titulo }}</h1>
         @if ($slot->isNotEmpty())
-            <div class="max-w-[760px] text-pretty text-secundario">{{ $slot }}</div>
+            <div class="max-w-[760px] text-pretty text-secundario max-sm:text-[14px]">{{ $slot }}</div>
         @endif
     </div>
 

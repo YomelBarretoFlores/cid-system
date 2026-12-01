@@ -12,14 +12,14 @@
 @endphp
 <div>
 @if ($pestana === 'todos')
-<x-portal.perfil-del-estudiante :ficha="$ficha" :es-docente="$esDocente">
+<x-portal.perfil-del-estudiante :ficha="$ficha" :es-docente="$esDocente" :datos-en-movil="false">
     <x-slot:acciones>
         <x-portal.boton :href="route('estudiante.perfil.datos')" variante="secundario" tamano="compacto" wire:navigate>Editar perfil</x-portal.boton>
     </x-slot:acciones>
 
-    <section aria-labelledby="titulo-reportes" class="flex flex-col gap-5 rounded-interna border border-borde-interno p-5 sm:p-6">
+    <section aria-labelledby="titulo-reportes" class="flex flex-col gap-5 rounded-interna sm:border sm:border-borde-interno sm:p-6">
         <h2 id="titulo-reportes" class="text-[15.5px] font-semibold">Reportes</h2>
-        <div class="flex flex-col gap-2 rounded-interna bg-lienzo px-4 py-3.5 text-[13.5px] text-secundario">
+        <div class="flex flex-col gap-2 rounded-interna bg-lienzo px-4 py-3.5 text-[13.5px] text-secundario max-sm:hidden">
             <p>Aquí encuentras todos tus reportes académicos y otros. Selecciona el periodo y elige el reporte que necesites; los PDF se abren en una pestaña nueva.</p>
             <p>El récord de notas y el historial de matrículas reúnen todos tus periodos, sin importar el periodo elegido.</p>
         </div>

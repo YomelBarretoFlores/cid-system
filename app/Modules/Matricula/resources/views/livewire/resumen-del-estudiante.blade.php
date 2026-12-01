@@ -13,7 +13,7 @@
         <x-portal.boton :href="route('estudiante.perfil.datos')" variante="secundario" tamano="compacto" wire:navigate>Editar perfil</x-portal.boton>
     </x-slot:acciones>
 
-    <section aria-labelledby="titulo-matricula" class="flex flex-col gap-4 rounded-interna border border-borde-interno p-5 sm:p-6">
+    <section aria-labelledby="titulo-matricula" class="flex flex-col gap-4 rounded-interna border border-borde-interno p-4 sm:p-6">
         <header class="flex flex-col items-center gap-2 text-center">
             <span class="text-[12.5px] font-semibold tracking-[0.12em] text-apagado uppercase">Matrícula{{ $grupo ? " · Periodo {$grupo->periodo}" : '' }}</span>
             @if ($avance->paso === PasoDelEstudiante::Matriculado)
@@ -88,7 +88,7 @@
     </section>
 
     @unless ($soloDocente)
-        <section aria-labelledby="titulo-idiomas" class="flex flex-col gap-4 rounded-interna border border-borde-interno p-5 sm:p-6">
+        <section aria-labelledby="titulo-idiomas" class="flex flex-col gap-4 rounded-interna border border-borde-interno p-4 sm:p-6">
             <h2 id="titulo-idiomas" class="text-[15.5px] font-semibold">Mis idiomas</h2>
             @if ($avance->idiomas === [])
                 <x-portal.vacio titulo="Aún no estudias ningún idioma en el CILN." icono="heroicon-o-language">Tu avance por ciclos aparecerá aquí después de tu primera matrícula.</x-portal.vacio>
@@ -112,7 +112,7 @@
             @endif
         </section>
 
-        <section aria-labelledby="titulo-semana" class="flex flex-col gap-4 rounded-interna border border-borde-interno p-5 sm:p-6">
+        <section aria-labelledby="titulo-semana" class="flex flex-col gap-4 rounded-interna border border-borde-interno p-4 sm:p-6">
             <header class="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="titulo-semana" class="text-[15.5px] font-semibold">Esta semana</h2>
                 <a href="{{ route('estudiante.reportes', ['ver' => 'horario']) }}" wire:navigate class="enlace text-[14px]">Ver horario completo</a>
