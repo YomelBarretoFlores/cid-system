@@ -1,8 +1,8 @@
 <!--
 titulo: Manual de Usuario – Estudiante
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.7
-fecha: noviembre de 2026
+version: 1.8
+fecha: diciembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
 
@@ -20,6 +20,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.5 | 29/11/2026 | Mensaje «Crea tu contraseña del CILN» para cuentas creadas en la oficina, aviso «Recibimos tu trámite» y nuevo texto al guardar la contraseña | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.6 | 30/11/2026 | Confirmación de clases por el alterno del delegado; el porcentaje de asistencia se calcula sobre las clases dictadas y las clases no dictadas se informan aparte | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.7 | 30/11/2026 | Nuevo diseño de las pantallas del portal: perfil, reportes y matrícula con la estructura del SGA, asistencia sesión por sesión, avance de notas en tabla, y nuevas pantallas de Trámites y Registro de pagos | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.8 | 02/12/2026 | Ingreso con el número de documento como usuario; el correo es opcional y la contraseña olvidada se cambia en la oficina del CILN | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -38,7 +39,7 @@ Está dirigido a los estudiantes del CILN y a toda persona que desee matriculars
 | Requisito | Detalle |
 |---|---|
 | Navegador | Versión reciente de Google Chrome, Mozilla Firefox, Microsoft Edge o Safari, en computadora, tableta o teléfono celular. |
-| Correo electrónico | Un correo personal activo. El sistema envía a este correo el enlace para recuperar la contraseña (o para crearla, si la cuenta se creó en la oficina del CILN), el aviso de cambio de contraseña y un aviso en cada cambio de estado de sus trámites. |
+| Correo electrónico (opcional) | Un dato de contacto. No se usa para ingresar: el usuario es su número de documento. Si lo registra, el sistema puede enviarle avisos de sus trámites. |
 | Conexión a Internet | Conexión estable. Para subir recibos o fotografías se recomienda una conexión que permita enviar archivos de hasta 5 MB. |
 | Documento de identidad | DNI, carné de extranjería o pasaporte, necesario para crear la cuenta. |
 | Dirección del sistema | **https://ciln.unasam.edu.pe** |
@@ -79,16 +80,16 @@ La sección del **Examen de clasificación** explica cómo rendir el examen si y
 
 Permite registrarse como estudiante para usar el portal. No se requiere verificar el correo: la cuenta puede usarse de inmediato, con las opciones limitadas hasta que el CILN valide su primer pago (numeral 2.3).
 
-Si usted ya figura en el CILN (por ejemplo, porque estudió antes o se registró en la oficina), no cree la cuenta desde la web: acérquese a la oficina del CILN con su documento de identidad. El personal le creará la cuenta con el correo personal registrado en su ficha y le enviará a ese correo un enlace para crear su contraseña.
+Si usted ya figura en el CILN (por ejemplo, porque estudió antes o se registró en la oficina), no cree la cuenta desde la web: acérquese a la oficina del CILN con su documento de identidad. El personal le creará la cuenta con su número de documento como usuario y le entregará una contraseña.
 
 1. En la web pública, presione **Crear cuenta**.
 2. En **Documento de identidad**, elija el **Tipo de documento** (DNI, carné de extranjería o pasaporte) y escriba el **Número de documento**: el DNI tiene 8 dígitos; los otros documentos, de 6 a 12 letras o números.
 3. En **Datos personales**, complete **Apellido paterno**, **Apellido materno (opcional)**, **Nombres**, **Fecha de nacimiento** (se elige en el calendario) y **Celular**.
-4. En **Acceso**, escriba su **Correo**, una **Contraseña** (al menos 8 caracteres, con letras y números) y vuelva a escribirla en **Repite la contraseña**.
+4. En **Acceso**, escriba una **Contraseña** (al menos 8 caracteres, con letras y números) y vuelva a escribirla en **Repite la contraseña**. El **Correo (opcional)** es solo un dato de contacto. Su usuario para ingresar será su número de documento.
 5. Marque la casilla de aceptación del tratamiento de sus datos personales conforme a la Ley N.° 29733, Ley de Protección de Datos Personales. El enlace **política de privacidad** de la casilla abre, en otra pestaña, la política que explica qué datos se tratan, para qué, cuánto tiempo se conservan y cómo ejercer sus derechos de acceso, rectificación, cancelación y oposición. La misma política está enlazada en el pie de las páginas públicas y en la pantalla de inicio de sesión.
 6. Presione **Crear mi cuenta**.
 
-**Resultado:** el sistema crea la cuenta, inicia la sesión y abre la página de inicio del portal con el aviso «Tu cuenta aún no está habilitada.» (ver numeral 2.3). Si algún dato es incorrecto, el campo se marca en rojo con un mensaje que indica cómo corregirlo; el número de documento debe cumplir el formato del tipo elegido (por ejemplo, el DNI tiene 8 dígitos). Si el correo ya tiene una cuenta, se muestra «Ya existe una cuenta con ese correo.». Si el documento ya figura en el CILN, se muestra «No podemos crear una cuenta con ese documento. Si ya tienes una, ingresa o recupera tu contraseña; si no, acércate a la oficina del CILN con tu documento de identidad para que te creen la cuenta.».
+**Resultado:** el sistema crea la cuenta, inicia la sesión y abre la página de inicio del portal con el aviso «Tu cuenta aún no está habilitada.» (ver numeral 2.3). Si algún dato es incorrecto, el campo se marca en rojo con un mensaje que indica cómo corregirlo; el número de documento debe cumplir el formato del tipo elegido (por ejemplo, el DNI tiene 8 dígitos). Si escribió un correo que ya tiene una cuenta, se muestra «Ya existe una cuenta con ese correo.». Si el documento ya figura en el CILN, se muestra «No podemos crear una cuenta con ese documento. Si ya tienes una, ingresa con tu número de documento; si olvidaste tu contraseña o no tienes cuenta, acércate a la oficina del CILN con tu documento de identidad.».
 
 Toda cuenta creada desde la web queda registrada con el vínculo por defecto que define el CILN (**Público general**), que determina la tarifa que se le propone al registrar un pago. Si usted es estudiante, docente o administrativo de la UNASAM, pida al CILN que actualice su vínculo antes de pagar, para que se le aplique la tarifa que le corresponde.
 
@@ -118,27 +119,19 @@ Para habilitar su cuenta:
 ## 2.4. Ingresar al portal
 
 1. En la web pública, presione **Ingresar**.
-2. Escriba su **Correo** y su **Contraseña**.
+2. En **Usuario o correo**, escriba su **número de documento**, y luego su **Contraseña**.
 3. Si usa su propio equipo, puede marcar **Mantener la sesión iniciada en este equipo**. No lo marque en computadoras compartidas o de cabinas públicas.
 4. Presione **Ingresar**.
 
-**Resultado:** el sistema abre la página de inicio del portal del estudiante (ver numeral 3.1). Si su cuenta se creó en la oficina del CILN, primero cree su contraseña con el enlace del mensaje **Crea tu contraseña del CILN** que recibió en su correo (o pida uno nuevo con **¿Olvidaste tu contraseña?**, numeral 2.5). Escriba su correo en el campo **Usuario o correo**. Si el correo o la contraseña no coinciden, se muestra «El usuario o la contraseña no son correctos.». Por seguridad, después de cinco intentos fallidos en un minuto se muestra «Demasiados intentos. Vuelve a intentarlo en … segundos.»; espere ese tiempo e inténtelo de nuevo. La pantalla de ingreso también enlaza la **Política de privacidad y tratamiento de datos personales**.
+**Resultado:** el sistema abre la página de inicio del portal del estudiante (ver numeral 3.1). Si su cuenta se creó en la oficina del CILN, use la contraseña que le entregó el personal. Si el usuario o la contraseña no coinciden, se muestra «El usuario o la contraseña no son correctos.». Por seguridad, después de cinco intentos fallidos en un minuto se muestra «Demasiados intentos. Vuelve a intentarlo en … segundos.»; espere ese tiempo e inténtelo de nuevo. La pantalla de ingreso también enlaza la **Política de privacidad y tratamiento de datos personales**.
 
 ![Figura 7. Pantalla «Ingresar al portal del CILN»](figuras/ingresar.png)
 
 ## 2.5. Recuperar la contraseña
 
-Si olvidó su contraseña, puede crear una nueva desde su correo.
+Si olvidó su contraseña, acérquese a la oficina del CILN con su documento de identidad. El personal verificará sus datos y le dará una nueva contraseña; las sesiones que tenga abiertas se cerrarán. La opción **¿Olvidaste tu contraseña?** de la pantalla de ingreso muestra esta misma indicación.
 
-1. En la pantalla de ingreso, presione **¿Olvidaste tu contraseña?**.
-2. Escriba el **Correo** con el que se registró y presione **Enviar enlace**. Se muestra «Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.». Para regresar sin cambiar nada, use **Volver a ingresar**.
-3. Abra el mensaje **Restablece tu contraseña del CILN** y presione **Restablecer mi contraseña**. El enlace vence a los 60 minutos.
-4. En la pantalla **Crea una nueva contraseña**, verifique su **Correo**, escriba la **Nueva contraseña** (al menos 8 caracteres, con letras y números) y repítala en **Repite la nueva contraseña**.
-5. Presione **Guardar contraseña**.
-
-**Resultado:** el sistema abre la pantalla de ingreso con el mensaje «Tu contraseña quedó guardada. Ya puedes ingresar.». Si el enlace venció, se muestra «El enlace no es válido o ya venció. Solicita uno nuevo.» y debe repetir el procedimiento.
-
-![Figura 8. Pantalla «Recuperar contraseña»](figuras/recuperar-clave.png)
+Después de ingresar, puede cambiar esa contraseña por una que solo usted conozca (numeral 3.3).
 
 # 3. MI CUENTA
 
@@ -196,7 +189,7 @@ Permite mantener actualizados sus datos de contacto. Sus nombres, documento, fec
 3. Escriba la **Nueva contraseña** (al menos 8 caracteres, con letras y números) y repítala en **Confirma la nueva contraseña**.
 4. Presione **Cambiar contraseña**.
 
-**Resultado:** se muestra el mensaje «Cambiamos tu contraseña y cerramos tus sesiones en otros dispositivos.» y recibirá un aviso en su correo.
+**Resultado:** se muestra el mensaje «Cambiamos tu contraseña y cerramos tus sesiones en otros dispositivos.». Si registró un correo, también recibirá un aviso en él.
 
 ## 3.4. Fotografía personal
 
@@ -497,7 +490,7 @@ Los documentos que el CILN emite por trámite (constancia de matrícula, constan
 | Pregunta | Respuesta |
 |---|---|
 | Creé mi cuenta pero solo veo algunas opciones. | Su cuenta aún no está habilitada. Registre su pago en **Registro de pagos** y lleve la boleta original a la oficina del CILN; al validarse el pago, la cuenta se habilita sola (numeral 2.3). |
-| Al crear la cuenta aparece «No podemos crear una cuenta con ese documento…». | Su documento ya figura en el CILN. Si ya tiene cuenta, ingrese o recupere su contraseña; si no, acérquese a la oficina con su documento para que le creen la cuenta. |
+| Al crear la cuenta aparece «No podemos crear una cuenta con ese documento…». | Su documento ya figura en el CILN. Si ya tiene cuenta, ingrese con su número de documento; si olvidó su contraseña o no tiene cuenta, acérquese a la oficina con su documento. |
 | ¿Tengo que verificar mi correo? | No. La cuenta se usa de inmediato; el correo sirve para recuperar la contraseña y recibir los avisos de sus trámites. |
 | Olvidé mi contraseña. | Use **¿Olvidaste tu contraseña?** en la pantalla de ingreso (numeral 2.5). |
 | El sistema no me deja ingresar después de varios intentos. | Por seguridad, el ingreso se bloquea temporalmente tras varios intentos fallidos. Espere los segundos que indica el mensaje e inténtelo de nuevo. |

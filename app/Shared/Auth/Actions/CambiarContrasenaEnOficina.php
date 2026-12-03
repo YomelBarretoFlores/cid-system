@@ -10,7 +10,7 @@ use App\Shared\Support\Database\Transaccion;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-// A teacher who forgot the password gets a new one at the office; the caller authorizes the staff member and validates it.
+// A teacher or a student who forgot the password gets a new one at the office; the caller authorizes the staff member and validates it.
 final readonly class CambiarContrasenaEnOficina
 {
     public function __construct(private CerrarSesionesDeCuenta $cerrarSesiones) {}

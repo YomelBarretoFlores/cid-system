@@ -6,10 +6,10 @@ namespace App\Modules\Docencia\Actions;
 
 use App\Modules\Docencia\Enums\PermisoDocencia;
 use App\Modules\Docencia\Models\Docente;
-use App\Modules\Docencia\Support\ContrasenaDeOficina;
 use App\Modules\Personas\Contracts\AccesoConDocumento;
 use App\Modules\Personas\Data\CuentaDelPortal;
 use App\Shared\Auth\Models\User;
+use App\Shared\Auth\Support\ContrasenaDeOficina;
 use Illuminate\Auth\Access\AuthorizationException;
 
 // Most teachers sign in with the DNI and a password CILN gives them, as in the previous system.

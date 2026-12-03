@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Docencia\Support;
+namespace App\Shared\Auth\Support;
 
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Illuminate\Support\Facades\Validator;

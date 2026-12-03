@@ -18,7 +18,7 @@ final readonly class RegistrarCuentaDeEstudiante
     public const string CORREO_EN_USO = 'Ya existe una cuenta con ese correo.';
 
     // One message whether or not the record already has an account, so the form reveals no more than that.
-    public const string DOCUMENTO_NO_DISPONIBLE = 'No podemos crear una cuenta con ese documento. Si ya tienes una, ingresa o recupera tu contraseña; si no, acércate a la oficina del CILN con tu documento de identidad para que te creen la cuenta.';
+    public const string DOCUMENTO_NO_DISPONIBLE = 'No podemos crear una cuenta con ese documento. Si ya tienes una, ingresa con tu número de documento; si olvidaste tu contraseña o no tienes cuenta, acércate a la oficina del CILN con tu documento de identidad.';
 
     public function __construct(private ObtenerVinculoPorDefecto $vinculoPorDefecto, private ComprobarDocumento $comprobarDocumento) {}
 
@@ -37,15 +37,20 @@ final readonly class RegistrarCuentaDeEstudiante
 
     private function registrar(SolicitudDeCuenta $solicitud): User
     {
-        $correo = mb_strtolower(trim($solicitud->correo));
+        $correo = User::normalizarCorreo($solicitud->correo);
+        $usuario = User::normalizarUsuario(Persona::normalizarDocumento($solicitud->numeroDocumento));
 
-        if (User::query()->where('email', $correo)->exists()) {
+        if ($correo !== null && User::query()->where('email', $correo)->exists()) {
             throw new ReglaDeNegocioIncumplida(self::CORREO_EN_USO);
         }
 
+        throw_if(User::query()->where('usuario', $usuario)->exists(), ReglaDeNegocioIncumplida::class, self::DOCUMENTO_NO_DISPONIBLE);
+
         $persona = $this->nuevaPersona($solicitud, $correo);
+        // The document number is the username, so the account never depends on an email that may not arrive.
         $user = User::query()->create([
             'name' => "{$persona->nombres} {$persona->apellido_paterno}",
+            'usuario' => $usuario,
             'email' => $correo,
             'password' => $solicitud->password,
         ]);
@@ -59,7 +64,7 @@ final readonly class RegistrarCuentaDeEstudiante
     }
 
     // Without email verification nothing proves an existing record belongs to whoever registers it, so staff create those accounts at the office.
-    private function nuevaPersona(SolicitudDeCuenta $solicitud, string $correo): Persona
+    private function nuevaPersona(SolicitudDeCuenta $solicitud, ?string $correo): Persona
     {
         $existe = Persona::query()
             ->where('tipo_documento', $solicitud->tipoDocumento)
@@ -89,7 +94,8 @@ final readonly class RegistrarCuentaDeEstudiante
     {
         return match (true) {
             RestriccionUnica::es($error, 'users_email_unique') => new ReglaDeNegocioIncumplida(self::CORREO_EN_USO, previous: $error),
-            RestriccionUnica::es($error, 'per_personas_tipo_documento_numero_documento_unique') => new ReglaDeNegocioIncumplida(self::DOCUMENTO_NO_DISPONIBLE, previous: $error),
+            RestriccionUnica::es($error, 'per_personas_tipo_documento_numero_documento_unique'),
+            RestriccionUnica::es($error, 'users_usuario_unique') => new ReglaDeNegocioIncumplida(self::DOCUMENTO_NO_DISPONIBLE, previous: $error),
             default => $error,
         };
     }

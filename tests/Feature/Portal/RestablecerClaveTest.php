@@ -3,41 +3,19 @@
 declare(strict_types=1);
 
 use App\Shared\Auth\Livewire\RestablecerClave;
-use App\Shared\Auth\Livewire\SolicitarRestablecimiento;
 use App\Shared\Auth\Models\User;
-use App\Shared\Auth\Notifications\CorreoDeRestablecimiento;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
 
-const AVISO_DE_ENVIO = 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.';
-
 beforeEach(fn () => Notification::fake());
 
-it('emails a reset link in Spanish to a registered address', function (): void {
-    $user = User::factory()->create(['email' => 'ana@correo.test']);
-
-    Livewire::test(SolicitarRestablecimiento::class)
-        ->set('email', 'ana@correo.test')
-        ->call('enviar')
-        ->assertHasNoErrors()
-        ->assertSee(AVISO_DE_ENVIO);
-
-    Notification::assertSentTo($user, CorreoDeRestablecimiento::class, function (CorreoDeRestablecimiento $aviso) use ($user): bool {
-        $correo = $aviso->toMail($user);
-
-        return $correo->subject === 'Restablece tu contraseña del CILN'
-            && str_contains((string) $correo->actionUrl, route('password.reset', ['token' => $aviso->token], false));
-    });
-});
-
-it('answers the same for an unknown address and sends nothing', function (): void {
-    Livewire::test(SolicitarRestablecimiento::class)
-        ->set('email', 'nadie@correo.test')
-        ->call('enviar')
-        ->assertHasNoErrors()
-        ->assertSee(AVISO_DE_ENVIO);
+it('sends whoever forgot the password to the CILN office instead of emailing a link', function (): void {
+    $this->get(route('password.request'))
+        ->assertOk()
+        ->assertSee('Acércate a la oficina del CILN con tu documento de identidad')
+        ->assertDontSee('Enviar enlace');
 
     Notification::assertNothingSent();
 });
@@ -85,13 +63,3 @@ it('requires a password with letters and numbers', function (string $clave, stri
     'no numbers' => ['solo-letras', 'La contraseña debe incluir al menos una letra y un número.'],
     'no letters' => ['12345678', 'La contraseña debe incluir al menos una letra y un número.'],
 ]);
-
-it('limits reset requests from the same address to five a minute', function (): void {
-    foreach (range(1, 5) as $intento) {
-        Livewire::test(SolicitarRestablecimiento::class)->set('email', "persona{$intento}@correo.test")->call('enviar')->assertHasNoErrors();
-    }
-
-    $componente = Livewire::test(SolicitarRestablecimiento::class)->set('email', 'otra@correo.test')->call('enviar');
-
-    expect($componente->errors()->first('email'))->toStartWith('Demasiadas solicitudes. Vuelve a intentarlo en');
-});

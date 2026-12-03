@@ -9,7 +9,6 @@ use App\Modules\Academico\Data\IdiomaDelCatalogo;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Docencia\Data\DatosDeDocente;
 use App\Modules\Docencia\Data\IdiomaHabilitado;
-use App\Modules\Docencia\Filament\Resources\CuentasDocentes\AccionesDeCuentaDocente;
 use App\Modules\Docencia\Models\Banco;
 use App\Modules\Docencia\Models\CondicionLaboral;
 use App\Modules\Docencia\Models\Docente;
@@ -17,6 +16,7 @@ use App\Modules\Docencia\Models\DocenteIdioma;
 use App\Modules\Docencia\Models\GradoAcademico;
 use App\Modules\Personas\Contracts\EtiquetasDePersonas;
 use App\Modules\Personas\Contracts\FormularioDePersona;
+use App\Shared\Support\Filament\CamposDeContrasenaDeOficina;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -76,7 +76,7 @@ final class DocenteForm
                     ->visibleOn('create')
                     ->schema([
                         Toggle::make('crear_cuenta')->label('Crear ahora su cuenta de acceso')->helperText('Su usuario será su número de documento.')->live()->columnSpanFull(),
-                        Group::make(AccionesDeCuentaDocente::camposDeContrasena())->columns(2)->columnSpanFull()
+                        Group::make(CamposDeContrasenaDeOficina::campos('al docente'))->columns(2)->columnSpanFull()
                             ->visible(fn (Get $get): bool => (bool) $get('crear_cuenta')),
                     ]),
             ]);

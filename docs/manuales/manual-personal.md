@@ -1,8 +1,8 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.13
-fecha: noviembre de 2026
+version: 1.14
+fecha: diciembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
 
@@ -23,6 +23,8 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.10 | 29/11/2026 | Docentes como locadores de servicio: condición laboral «Locador de servicios» propuesta por defecto y correo institucional opcional | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.11 | 29/11/2026 | Correo «Crea tu contraseña» para cuentas nuevas; opción «Todos» explícita en tarifas y sistemas de evaluación; campos bloqueados en un sistema vigente y eliminación de uno sin uso; botones que se ocultan cuando la acción no procede; eliminación de firmantes futuros; disponibilidad horaria opcional; lista de grupos de la matrícula en ventanilla más clara; permiso para validar en ventanilla los pagos propios | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.12 | 30/11/2026 | Control de clases con la columna «Llamados», la sección «Clases no dictadas» y el alterno como quien confirma; nuevo parámetro «Registro posterior (horas después del fin)»; reporte de asistencia con «Clases no dictadas» | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.13 | 01/12/2026 | La constancia de notas ya no se emite desde el acta: se obtiene por trámite pagado | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.14 | 02/12/2026 | Cuentas de estudiantes sin depender del correo: usuario = número de documento, **Crear cuenta del portal** con contraseña entregada en la oficina y nuevo **Cambiar contraseña** en la ficha de la persona | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -648,14 +650,14 @@ Resultado esperado: se descarga el reporte con los pagos validados del rango ele
 
 ## 6.7. Cuentas del portal del estudiante
 
-Resumen: cualquier persona crea su cuenta en la web sin verificar el correo, pero queda **no habilitada** hasta que caja valida su primer pago. Quien ya figura en el CILN no puede registrarse en la web: el personal le crea la cuenta en la oficina.
+Resumen: cualquier persona crea su cuenta en la web con su número de documento como usuario, sin necesidad de correo, pero queda **no habilitada** hasta que caja valida su primer pago. Quien ya figura en el CILN no puede registrarse en la web: el personal le crea la cuenta en la oficina.
 
 *Tabla 13. Origen y estado de las cuentas del portal*
 
 | Caso | Cómo se crea | Estado inicial | Qué ve en el portal |
 |---|---|---|---|
 | Persona nueva que se registra en la web | La propia persona, con **Crear cuenta** | No habilitada | Inicio, Modificar datos, Subir fotografía, Preferencias y Registro de pagos |
-| Persona que ya figura en el CILN (estudiante anterior, registrado en ventanilla) | El personal, con **Crear cuenta del portal** | Habilitada | Todas las opciones |
+| Persona que ya figura en el CILN (estudiante anterior, registrado en ventanilla) | El personal, con **Crear cuenta del portal**: usuario = número de documento, contraseña entregada en la oficina | Habilitada | Todas las opciones |
 | Docente | El personal, en **Seguridad > Cuentas de docentes** (sección 11.2): usuario = DNI, contraseña entregada en la oficina | Habilitada | Portal Docente |
 | Persona registrada por el personal en **Matrícula > Personas** | Registro en ventanilla (sección 6.1) | Habilitada | Todas las opciones, una vez creada su cuenta |
 
@@ -663,16 +665,22 @@ Resumen: cualquier persona crea su cuenta en la web sin verificar el correo, per
 
 **Cuenta habilitada en la ficha.** En **Matrícula > Personas**, la vista de la persona muestra **Cuenta habilitada**: la fecha y hora de habilitación, o «Pendiente: se habilita al validar su primer pago». Úselo para orientar a quien dice que no ve la matrícula o los trámites.
 
-**Crear cuenta del portal.** Finalidad: dar acceso al portal (y al Portal Docente, si es docente) a una persona que ya figura en el CILN y no tiene cuenta.
+**Crear cuenta del portal.** Finalidad: dar acceso al portal (y al Portal Docente, si es docente) a una persona que ya figura en el CILN y no tiene cuenta. No necesita correo.
 
 1. Verifique en persona el documento de identidad de quien solicita la cuenta.
-2. En **Matrícula > Personas**, abra la vista de la persona y confirme que su **Correo personal** sea el correcto; si no, corríjalo con **Editar**.
-3. Pulse **Crear cuenta del portal**. El botón solo aparece si la persona aún no tiene cuenta y su cuenta del personal tiene el permiso «Gestionar personas».
-4. Confirme en el recuadro.
+2. En **Matrícula > Personas**, abra la vista de la persona y, en el menú **Cuenta del portal**, pulse **Crear cuenta del portal**. El botón solo aparece si la persona aún no tiene cuenta y su cuenta del personal tiene el permiso «Gestionar personas».
+3. Escriba la **Contraseña** (al menos 8 caracteres, con letras y números) y repítala en **Repite la contraseña**.
+4. Pulse **Enviar** y entregue la contraseña a la persona por escrito.
 
-Para los docentes use **Seguridad > Cuentas de docentes** (sección 11.2), que no necesita correo.
+Resultado esperado: se muestra «Cuenta creada. Usuario: …», con el número de documento de la persona. Si la ficha tiene un correo libre, queda en la cuenta como dato de contacto. El sistema no crea la cuenta si la persona ya tiene una («Esta persona ya tiene una cuenta del portal.»), si otra cuenta ya usa ese número de documento como usuario, o si la contraseña no cumple la regla.
 
-Resultado esperado: se muestra «Cuenta creada y enlace enviado». La cuenta se crea con el correo personal de la ficha y la persona recibe un enlace para crear su contraseña (vence a los 60 minutos; si venció, la persona pide otro con **¿Olvidaste tu contraseña?**). El personal nunca conoce ni escribe la contraseña. El sistema no crea la cuenta si la persona ya tiene una («Esta persona ya tiene una cuenta del portal.»), si no tiene correo personal («Registra primero el correo personal de la persona.») o si el correo ya pertenece a otra cuenta («Ya existe una cuenta con ese correo.»).
+**Cambiar contraseña.** Finalidad: dar una nueva contraseña a quien la olvidó, ya que el sistema no envía enlaces por correo.
+
+1. Verifique en persona el documento de identidad de quien lo solicita.
+2. En la vista de la persona, menú **Cuenta del portal**, pulse **Cambiar contraseña**. El botón solo aparece si la persona tiene cuenta.
+3. Escriba la nueva contraseña, repítala y pulse **Enviar**. Entréguela a la persona por escrito.
+
+Resultado esperado: se muestra «Contraseña cambiada» y se cierran las sesiones que la persona tenga abiertas. Las cuentas del personal no se cambian desde aquí («Es una cuenta del personal: gestiónala desde Usuarios del personal.»). Para los docentes también puede usar **Seguridad > Cuentas de docentes** (sección 11.2).
 
 **Dar de baja la cuenta.** Finalidad: impedir que una persona ingrese al portal sin borrar nada. Úselo para una cuenta duplicada, una contraseña filtrada o un uso indebido. No dé de baja a un estudiante solo porque dejó de estudiar: más adelante puede necesitar su constancia o su certificado.
 

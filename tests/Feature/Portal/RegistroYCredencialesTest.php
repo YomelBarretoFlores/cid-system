@@ -7,7 +7,6 @@ use App\Modules\Personas\Livewire\Registro;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Livewire\IniciarSesion;
 use App\Shared\Auth\Livewire\RestablecerClave;
-use App\Shared\Auth\Livewire\SolicitarRestablecimiento;
 use App\Shared\Auth\Models\User;
 use App\Shared\Auth\Notifications\CorreoDeRestablecimiento;
 use Illuminate\Support\Facades\Hash;
@@ -115,18 +114,6 @@ it('limits login to 20 attempts per address across accounts', function (): void 
         ->assertHasErrors('email');
 
     expect(auth()->check())->toBeFalse();
-});
-
-it('limits reset requests to 5 per minute per address', function (): void {
-    User::factory()->create(['email' => 'ana@correo.test']);
-
-    foreach (range(1, 5) as $intento) {
-        Livewire::test(SolicitarRestablecimiento::class)->set('email', "x{$intento}@correo.test")->call('enviar')->assertHasNoErrors();
-    }
-
-    Livewire::test(SolicitarRestablecimiento::class)->set('email', 'ana@correo.test')->call('enviar')->assertHasErrors('email');
-
-    Notification::assertNothingSent();
 });
 
 it('refuses an invalid or expired reset token and keeps the password', function (): void {

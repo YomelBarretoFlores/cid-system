@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Personas\Filament\Resources\Personas\Pages;
 
+use App\Modules\Personas\Actions\CambiarContrasenaDeLaPersona;
 use App\Modules\Personas\Actions\CrearCuentaDelPortal;
 use App\Modules\Personas\Actions\DarDeBajaCuentaDelPortal;
 use App\Modules\Personas\Actions\ReactivarCuentaDeLaPersona;
@@ -11,12 +12,15 @@ use App\Modules\Personas\Enums\PermisoPersona;
 use App\Modules\Personas\Filament\Resources\Personas\PersonaResource;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\AccionDeNegocio;
+use App\Shared\Support\Filament\CamposDeContrasenaDeOficina;
 use App\Shared\Support\Filament\FichaDePersonaEnElPanel;
 use App\Shared\Support\Filament\MotivoDeBaja;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 
@@ -58,15 +62,34 @@ final class ViewPersona extends ViewRecord
         return [
             Action::make('crearCuentaDelPortal')
                 ->label('Crear cuenta del portal')
-                ->icon(Heroicon::OutlinedEnvelope)
+                ->icon(Heroicon::OutlinedUserPlus)
                 ->color('gray')
-                ->visible(fn (Persona $record): bool => $record->user_id === null && auth()->user()?->can(PermisoPersona::Gestionar->value) === true)
-                ->requiresConfirmation()
-                ->modalDescription('Verifica antes el documento de identidad de la persona. Se creará su cuenta con el correo personal registrado y se le enviará un enlace para crear su contraseña.')
-                ->action(fn (Action $action, Persona $record) => AccionDeNegocio::ejecutar(
+                ->visible(fn (Persona $record): bool => $record->user_id === null && $this->puedeGestionar())
+                ->modalDescription('Verifica antes el documento de identidad de la persona. Su usuario será su número de documento.')
+                ->schema(CamposDeContrasenaDeOficina::campos('a la persona'))
+                ->action(function (Action $action, Persona $record, array $data): void {
+                    try {
+                        $cuenta = app(CrearCuentaDelPortal::class)($record->id, (string) $data['contrasena'], AccionDeNegocio::usuario());
+                    } catch (ReglaDeNegocioIncumplida $error) {
+                        AccionDeNegocio::notificarError($error);
+                        $action->halt();
+
+                        return;
+                    }
+
+                    Notification::make()->success()->title("Cuenta creada. Usuario: {$cuenta->usuario}")->send();
+                }),
+            Action::make('cambiarContrasena')
+                ->label('Cambiar contraseña')
+                ->icon(Heroicon::OutlinedKey)
+                ->color('gray')
+                ->visible(fn (Persona $record): bool => $record->user_id !== null && $this->puedeGestionar())
+                ->modalDescription('Para quien olvidó su contraseña. Verifica antes su documento de identidad. Se cerrarán las sesiones que tenga abiertas.')
+                ->schema(CamposDeContrasenaDeOficina::campos('a la persona'))
+                ->action(fn (Action $action, Persona $record, array $data) => AccionDeNegocio::ejecutar(
                     $action,
-                    fn (User $usuario) => app(CrearCuentaDelPortal::class)($record->id, $usuario),
-                    'Cuenta creada y enlace enviado',
+                    fn (User $usuario) => app(CambiarContrasenaDeLaPersona::class)($record->id, (string) $data['contrasena'], $usuario),
+                    'Contraseña cambiada',
                 )),
             Action::make('darDeBajaLaCuenta')
                 ->label('Dar de baja la cuenta')

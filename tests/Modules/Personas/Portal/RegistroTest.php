@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Personas\Actions\RegistrarCuentaDeEstudiante;
 use App\Modules\Personas\Livewire\Registro;
 use App\Modules\Personas\Models\Persona;
+use App\Shared\Auth\Livewire\IniciarSesion;
 use App\Shared\Auth\Models\User;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
@@ -188,4 +189,33 @@ it('describes the password rule to screen readers on the password field', functi
         ->assertOk()
         ->assertSee('aria-describedby="campo-password-ayuda"', false)
         ->assertSeeInOrder(['id="campo-password-ayuda"', 'Al menos 8 caracteres, con letras y números.'], false);
+});
+
+it('gives the document number as username, so the student signs in without an email', function (string $correo, ?string $guardado): void {
+    registrarse(['email' => $correo])->assertHasNoErrors();
+    auth()->logout();
+
+    $cuenta = User::query()->where('usuario', '41234567')->sole();
+    expect($cuenta->email)->toBe($guardado)
+        ->and(Persona::query()->where('numero_documento', '41234567')->sole()->correo)->toBe($guardado);
+
+    Livewire::test(IniciarSesion::class)
+        ->set('email', '41234567')
+        ->set('password', 'clave-segura1')
+        ->call('ingresar')
+        ->assertHasNoErrors();
+    $this->assertAuthenticatedAs($cuenta);
+})->with([
+    'without an email' => ['', null],
+    'with an email as contact' => ['rosa@correo.test', 'rosa@correo.test'],
+]);
+
+it('refuses a document number another account already uses as username, creating nothing', function (): void {
+    User::factory()->create(['usuario' => '41234567']);
+    $cuentas = User::query()->count();
+
+    registrarse(['email' => ''])->assertHasErrors(['numero_documento' => RegistrarCuentaDeEstudiante::DOCUMENTO_NO_DISPONIBLE]);
+
+    expect(User::query()->count())->toBe($cuentas)
+        ->and(Persona::query()->where('numero_documento', '41234567')->exists())->toBeFalse();
 });

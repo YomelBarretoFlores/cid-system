@@ -9,13 +9,12 @@ use App\Modules\Docencia\Actions\DarAccesoAlDocente;
 use App\Modules\Docencia\Actions\DarDeBajaCuentaDelDocente;
 use App\Modules\Docencia\Actions\ReactivarCuentaDelDocente;
 use App\Modules\Docencia\Models\Docente;
-use App\Modules\Docencia\Support\ContrasenaDeOficina;
 use App\Modules\Personas\Data\CuentaDelPortal;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\AccionDeNegocio;
+use App\Shared\Support\Filament\CamposDeContrasenaDeOficina;
 use App\Shared\Support\Filament\MotivoDeBaja;
 use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 
@@ -39,19 +38,6 @@ final class AccionesDeCuentaDocente
         };
     }
 
-    /**
-     * @return list<TextInput>
-     */
-    public static function camposDeContrasena(): array
-    {
-        return [
-            TextInput::make('contrasena')->label('Contraseña')->password()->revealable()->required()
-                ->rules(ContrasenaDeOficina::reglas())
-                ->helperText('Al menos 8 caracteres, con letras y números. Entrégala al docente por escrito.'),
-            TextInput::make('contrasena_confirmation')->label('Repite la contraseña')->password()->revealable()->required(),
-        ];
-    }
-
     private static function darAcceso(): Action
     {
         return Action::make('crearCuenta')
@@ -59,7 +45,7 @@ final class AccionesDeCuentaDocente
             ->icon(Heroicon::OutlinedUserPlus)
             ->visible(fn (Docente $record, ConCuentasDeDocentes $livewire): bool => $livewire->cuentaDe($record)?->usuario === null)
             ->modalDescription('Verifica antes el documento de identidad del docente. Su usuario será su número de documento.')
-            ->schema(self::camposDeContrasena())
+            ->schema(CamposDeContrasenaDeOficina::campos('al docente'))
             ->action(function (Action $action, Docente $record, ConCuentasDeDocentes $livewire, array $data): void {
                 try {
                     $cuenta = app(DarAccesoAlDocente::class)($record->id, (string) $data['contrasena'], AccionDeNegocio::usuario());
@@ -83,7 +69,7 @@ final class AccionesDeCuentaDocente
             ->color('gray')
             ->visible(fn (Docente $record, ConCuentasDeDocentes $livewire): bool => $livewire->cuentaDe($record) instanceof CuentaDelPortal)
             ->modalDescription('Verifica antes el documento de identidad del docente. Se cerrarán las sesiones que tenga abiertas.')
-            ->schema(self::camposDeContrasena())
+            ->schema(CamposDeContrasenaDeOficina::campos('al docente'))
             ->action(fn (Action $action, Docente $record, array $data) => AccionDeNegocio::ejecutar(
                 $action,
                 fn ($usuario) => app(CambiarContrasenaDelDocente::class)($record->id, (string) $data['contrasena'], $usuario),

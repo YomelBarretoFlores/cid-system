@@ -13,7 +13,7 @@ use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Illuminate\Support\Str;
 
-// Staff give a teacher the identity document as username and a password at the office, with or without an email.
+// Staff give a teacher or a student the identity document as username and a password at the office, with or without an email.
 // A record that already has an account keeps it and only gets the username and the new password.
 final readonly class DarAccesoConDocumento implements AccesoConDocumento
 {

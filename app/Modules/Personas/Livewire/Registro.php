@@ -108,7 +108,7 @@ final class Registro extends Component
             'apellido_materno' => ['nullable', 'string', 'max:60'],
             'nombres' => ['required', 'string', 'max:80'],
             'fecha_nacimiento' => ['required', 'date_format:Y-m-d', 'after:1900-01-01', 'before:today'],
-            'email' => ['required', 'string', 'email', 'max:150'],
+            'email' => ['nullable', 'string', 'email', 'max:150'],
             'celular' => ['required', 'string', 'regex:'.Persona::FORMATO_CELULAR],
             'password' => ['required', 'string', 'max:255', 'confirmed', Password::defaults()],
             'acepta_tratamiento' => ['accepted'],

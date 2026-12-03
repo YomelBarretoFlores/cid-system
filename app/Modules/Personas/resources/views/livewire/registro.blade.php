@@ -1,4 +1,4 @@
-<x-portal.acceso titulo="Crear cuenta" descripcion="Si ya estás registrado en el CILN, usa el mismo correo que diste en la oficina.">
+<x-portal.acceso titulo="Crear cuenta" descripcion="Ingresarás con tu número de documento y la contraseña que elijas.">
     <form wire:submit="registrarse" class="flex flex-col gap-5" novalidate>
         @error('registro')
             <x-portal.alerta tipo="error">{{ $message }}</x-portal.alerta>
@@ -24,7 +24,7 @@
         <fieldset class="grid gap-3 border-t border-separador pt-5 sm:grid-cols-2">
             <legend class="sr-only">Acceso</legend>
             <div class="sm:col-span-2">
-                <x-portal.campo nombre="email" etiqueta="Correo" tipo="email" autocomplete="email" ayuda="Úsalo para ingresar y recuperar tu contraseña." required />
+                <x-portal.campo nombre="email" etiqueta="Correo (opcional)" tipo="email" autocomplete="email" ayuda="Solo para que el CILN pueda contactarte." />
             </div>
             <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="new-password" ayuda="Al menos 8 caracteres, con letras y números." required />
             <x-portal.campo nombre="password_confirmation" etiqueta="Repite la contraseña" tipo="password" autocomplete="new-password" required />

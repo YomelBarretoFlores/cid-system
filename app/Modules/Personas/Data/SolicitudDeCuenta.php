@@ -15,7 +15,7 @@ final readonly class SolicitudDeCuenta
         public ?string $apellidoMaterno,
         public string $nombres,
         public CarbonImmutable $fechaNacimiento,
-        public string $correo,
+        public ?string $correo,
         public ?string $celular,
         public bool $aceptaTratamiento,
         #[\SensitiveParameter]
