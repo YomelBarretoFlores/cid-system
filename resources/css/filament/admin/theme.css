@@ -86,8 +86,14 @@
     @apply mx-[18px] mb-1 border-separador px-0 pb-2;
 }
 
+/* The dropdown wrappers size to their content, so a long name would push the trigger past the sidebar. */
+.fi-sidebar-footer .fi-user-menu,
+.fi-sidebar-footer .fi-user-menu > .fi-dropdown-trigger {
+    @apply w-full min-w-0;
+}
+
 .fi-sidebar .fi-user-menu-trigger {
-    @apply justify-start gap-3 rounded-xl p-2.5 text-start hover:bg-hover-suave focus-visible:bg-hover-suave;
+    @apply w-full min-w-0 justify-start gap-3 rounded-xl p-2.5 text-start hover:bg-hover-suave focus-visible:bg-hover-suave;
 
     & .fi-user-menu-trigger-text {
         @apply min-w-0 flex-1 truncate text-[15px] font-medium text-tinta;
