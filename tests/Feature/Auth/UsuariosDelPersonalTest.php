@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Certificacion\Filament\Resources\Firmantes\FirmanteResource;
 use App\Modules\Pagos\Enums\PermisoPago;
 use App\Shared\Auth\Actions\AutenticarUsuario;
+use App\Shared\Auth\Actions\CambiarContrasenaDelPersonal;
 use App\Shared\Auth\Actions\DesactivarUsuario;
 use App\Shared\Auth\Actions\GuardarUsuarioDelPersonal;
 use App\Shared\Auth\Data\DatosDeUsuarioDelPersonal;
@@ -18,18 +19,16 @@ use App\Shared\Auth\Filament\Resources\Usuarios\UsuarioResource;
 use App\Shared\Auth\Livewire\IniciarSesion;
 use App\Shared\Auth\Models\User;
 use App\Shared\Auth\Notifications\CorreoDeCreacionDeContrasena;
-use App\Shared\Auth\Notifications\CorreoDeRestablecimiento;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Database\Seeders\DatabaseSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
-use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification as Correos;
-use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -51,26 +50,124 @@ function ingresarConCuentaDesactivable(User $usuario): mixed
     return Livewire::test(IniciarSesion::class)->set('email', $usuario->email)->set('password', 'password')->call('ingresar');
 }
 
-it('creates a staff account with panel access and the chosen access, and emails it the link to set its own password', function (): void {
+it('creates a staff account with the DNI as username and the password the administrator types, with no email needed', function (): void {
     $caja = Role::create(['name' => 'Caja', 'guard_name' => 'web'])->givePermissionTo(PermisoPago::Ver->value);
     $this->actingAs($this->gestor);
 
     Livewire::test(CreateUsuario::class)
-        ->assertFormFieldDoesNotExist('password')
-        ->fillForm(['name' => 'Ana Caja', 'email' => 'Ana.Caja@CILN.test', 'roles' => [$caja->id], 'permisos' => ['pagos' => [PermisoPago::Validar->value]]])
+        ->fillForm(['name' => 'Ana Caja', 'usuario' => ' 41234567 ', 'contrasena' => 'clave-nueva1', 'contrasena_confirmation' => 'clave-nueva1', 'roles' => [$caja->id], 'permisos' => ['pagos' => [PermisoPago::Validar->value]]])
         ->call('create')
-        ->assertHasNoFormErrors();
+        ->assertHasNoFormErrors()
+        ->assertNotified('Usuario creado. Ingresa con: 41234567');
 
-    $usuario = User::query()->where('email', 'ana.caja@ciln.test')->sole();
+    $usuario = User::query()->where('usuario', '41234567')->sole();
 
     expect($usuario->name)->toBe('Ana Caja')
-        ->and($usuario->hasDirectPermission(User::ADMIN_PANEL_PERMISSION))->toBeTrue()
+        ->and($usuario->email)->toBeNull()
+        ->and(Hash::check('clave-nueva1', $usuario->password))->toBeTrue()
         ->and($usuario->getDirectPermissions()->pluck('name')->sort()->values()->all())->toBe([User::ADMIN_PANEL_PERMISSION, PermisoPago::Validar->value])
         ->and($usuario->hasRole('Caja'))->toBeTrue()
         ->and($usuario->canAccessPanel(Filament::getPanel('admin')))->toBeTrue();
-    Correos::assertSentTo($usuario, CorreoDeCreacionDeContrasena::class, fn (CorreoDeCreacionDeContrasena $correo): bool => $correo->toMail($usuario)->subject === 'Crea tu contraseña del CILN'
-        && $correo->toMail($usuario)->actionText === 'Crear mi contraseña');
-    Correos::assertNotSentTo($usuario, CorreoDeRestablecimiento::class);
+    Correos::assertNothingSent();
+});
+
+it('creates a staff account with only an email, which signs in with it and the typed password, sending no email', function (): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateUsuario::class)
+        ->fillForm(['name' => 'Luis Caja', 'email' => 'Luis@CILN.test', 'contrasena' => 'clave-nueva1', 'contrasena_confirmation' => 'clave-nueva1'])
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified('Usuario creado. Ingresa con: luis@ciln.test');
+
+    $usuario = User::query()->where('email', 'luis@ciln.test')->sole();
+    expect($usuario->usuario)->toBeNull()->and(Hash::check('clave-nueva1', $usuario->password))->toBeTrue();
+    Correos::assertNothingSent();
+});
+
+it('refuses a staff account without DNI and email, with a taken DNI, a malformed DNI or without a valid password', function (array $datos, string $campo): void {
+    User::factory()->create(['usuario' => '41234567']);
+    $antes = User::query()->count();
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateUsuario::class)
+        ->fillForm(['name' => 'Otra persona', 'contrasena' => 'clave-nueva1', 'contrasena_confirmation' => 'clave-nueva1', ...$datos])
+        ->call('create')
+        ->assertHasFormErrors([$campo]);
+
+    expect(User::query()->count())->toBe($antes);
+})->with([
+    'neither DNI nor email' => [[], 'usuario'],
+    'taken DNI' => [['usuario' => '41234567'], 'usuario'],
+    'malformed DNI' => [['usuario' => '41-23 4'], 'usuario'],
+    'weak password' => [['usuario' => '45678912', 'contrasena' => 'corta', 'contrasena_confirmation' => 'corta'], 'contrasena'],
+    'password not repeated' => [['usuario' => '45678912', 'contrasena_confirmation' => 'otra-clave1'], 'contrasena'],
+]);
+
+it('refuses a taken DNI in the action too, when a stale form gets past the field check', function (): void {
+    User::factory()->create(['usuario' => '41234567']);
+
+    expect(fn () => app(GuardarUsuarioDelPersonal::class)(new DatosDeUsuarioDelPersonal('Otra', null, [], [], '41234567', 'clave-nueva1'), $this->gestor))
+        ->toThrow(ReglaDeNegocioIncumplida::class, GuardarUsuarioDelPersonal::DNI_REPETIDO);
+});
+
+it('lets staff sign in to the panel with the DNI or the email, and keeps refusing a wrong password', function (): void {
+    $cuenta = cuentaDelPersonal();
+    $cuenta->forceFill(['usuario' => '41234567', 'email' => 'ana@ciln.test'])->save();
+
+    foreach (['41234567', 'Ana@CILN.test'] as $identificador) {
+        Auth::logout();
+        Livewire::test(IngresarAlPanel::class)
+            ->assertSee('Correo o DNI')
+            ->fillForm(['email' => $identificador, 'password' => 'password'])
+            ->call('authenticate')
+            ->assertHasNoFormErrors();
+        $this->assertAuthenticatedAs($cuenta);
+    }
+
+    Auth::logout();
+    Livewire::test(IngresarAlPanel::class)->fillForm(['email' => '41234567', 'password' => 'otra-clave'])->call('authenticate')->assertHasFormErrors(['email']);
+    $this->assertGuest();
+});
+
+it('changes the password of another staff account, closing its sessions so the old one no longer works', function (): void {
+    $cuenta = cuentaDelPersonal();
+    $cuenta->createToken('movil');
+    $this->actingAs($this->gestor);
+
+    Livewire::test(ListUsuarios::class)
+        ->assertActionHidden(TestAction::make('cambiarContrasena')->table($this->gestor))
+        ->callAction(TestAction::make('cambiarContrasena')->table($cuenta), ['contrasena' => 'clave-nueva1', 'contrasena_confirmation' => 'clave-nueva1'])
+        ->assertHasNoActionErrors()
+        ->assertNotified('Contraseña cambiada');
+
+    $cuenta = User::query()->findOrFail($cuenta->id);
+    expect(Hash::check('clave-nueva1', $cuenta->password))->toBeTrue()
+        ->and(Hash::check('password', $cuenta->password))->toBeFalse()
+        ->and($cuenta->tokens()->count())->toBe(0);
+});
+
+it('lets only staff who manage users change a staff password, and never a portal account through it', function (): void {
+    $cuenta = cuentaDelPersonal();
+    $estudiante = User::factory()->create();
+
+    expect(fn () => app(CambiarContrasenaDelPersonal::class)($cuenta->id, 'clave-nueva1', cuentaDelPersonal()))->toThrow(ReglaDeNegocioIncumplida::class)
+        ->and(fn () => app(CambiarContrasenaDelPersonal::class)($estudiante->id, 'clave-nueva1', $this->gestor))->toThrow(ReglaDeNegocioIncumplida::class, 'No es una cuenta del personal.')
+        ->and(Hash::check('password', User::query()->findOrFail($cuenta->id)->password))->toBeTrue();
+});
+
+it('gives a DNI to an existing staff account that only had an email, and keeps it read-only afterwards', function (): void {
+    $cuenta = cuentaDelPersonal();
+    $this->actingAs($this->gestor);
+
+    Livewire::test(EditUsuario::class, ['record' => $cuenta->getRouteKey()])
+        ->assertFormFieldEnabled('usuario')
+        ->fillForm(['usuario' => '41234567'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(User::query()->findOrFail($cuenta->id)->usuario)->toBe('41234567');
+    Livewire::test(EditUsuario::class, ['record' => $cuenta->getRouteKey()])->assertFormFieldDisabled('usuario');
 });
 
 it('refuses an email that already has an account', function (): void {
@@ -78,7 +175,7 @@ it('refuses an email that already has an account', function (): void {
     $this->actingAs($this->gestor);
 
     Livewire::test(CreateUsuario::class)
-        ->fillForm(['name' => 'Otra persona', 'email' => 'Repetido@ciln.test'])
+        ->fillForm(['name' => 'Otra persona', 'email' => 'Repetido@ciln.test', 'contrasena' => 'clave-nueva1', 'contrasena_confirmation' => 'clave-nueva1'])
         ->call('create')
         ->assertHasFormErrors(['email']);
 
@@ -235,6 +332,19 @@ it('resends the link to set the password and resets the second factor of an acco
     expect(User::query()->findOrFail($cuenta->id)->getRawOriginal('app_authentication_secret'))->toBeNull();
 });
 
+it('offers no emailed link to an account without email, but still resets its second factor', function (): void {
+    $cuenta = User::factory()->create(['email' => null, 'usuario' => '41234567'])->givePermissionTo(User::ADMIN_PANEL_PERMISSION);
+    $cuenta->saveAppAuthenticationSecret(app(AppAuthentication::class)->generateSecret());
+    $this->actingAs($this->gestor);
+
+    Livewire::test(ListUsuarios::class)
+        ->assertActionHidden(TestAction::make('reenviarEnlace')->table($cuenta))
+        ->callAction(TestAction::make('reiniciarDobleFactor')->table($cuenta))
+        ->assertNotified('Doble factor reiniciado');
+
+    expect(User::query()->findOrFail($cuenta->id)->getRawOriginal('app_authentication_secret'))->toBeNull();
+});
+
 it('forbids both screens to staff without the permission to manage users', function (): void {
     $this->actingAs(cuentaDelPersonal(...PermisoPago::valores()));
 
@@ -282,19 +392,4 @@ it('reports success from the console when the account is ready but the password 
         ->assertExitCode(0);
 
     expect(User::query()->where('email', 'dsti@ciln.test')->sole()->hasPermissionTo(PermisoUsuario::Gestionar->value))->toBeTrue();
-});
-
-it('keeps the new account and warns how to resend when the password link cannot be sent', function (): void {
-    $this->actingAs($this->gestor);
-    Password::shouldReceive('broker')->andReturn(Mockery::mock(PasswordBroker::class, function ($broker): void {
-        $broker->shouldReceive('sendResetLink')->andThrow(new RuntimeException('Servidor de correo caído'));
-    }));
-
-    Livewire::test(CreateUsuario::class)
-        ->fillForm(['name' => 'Luis Caja', 'email' => 'luis@ciln.test'])
-        ->call('create')
-        ->assertHasNoFormErrors()
-        ->assertNotified('Usuario creado, pero no se pudo enviar el enlace para crear su contraseña.');
-
-    expect(User::query()->where('email', 'luis@ciln.test')->exists())->toBeTrue();
 });

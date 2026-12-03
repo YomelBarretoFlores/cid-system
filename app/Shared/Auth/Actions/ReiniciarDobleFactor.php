@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Shared\Auth\Actions;
 
 use App\Shared\Auth\Enums\CierreDeSesiones;
+use App\Shared\Auth\Models\User;
 use App\Shared\Auth\Support\CuentaPorCorreo;
 use App\Shared\Support\Database\Transaccion;
+use Closure;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -17,8 +19,22 @@ final readonly class ReiniciarDobleFactor
 
     public function __invoke(string $email): CierreDeSesiones
     {
-        $usuarioId = Transaccion::ejecutar(function () use ($email): int {
-            $usuario = CuentaPorCorreo::bloquear($email);
+        return $this->reiniciar(fn (): User => CuentaPorCorreo::bloquear($email));
+    }
+
+    // From the panel, where an account may have only a DNI.
+    public function deLaCuenta(int $usuarioId): CierreDeSesiones
+    {
+        return $this->reiniciar(fn (): User => User::query()->whereKey($usuarioId)->lockForUpdate()->firstOrFail());
+    }
+
+    /**
+     * @param  Closure(): User  $bloquear
+     */
+    private function reiniciar(Closure $bloquear): CierreDeSesiones
+    {
+        $usuarioId = Transaccion::ejecutar(function () use ($bloquear): int {
+            $usuario = $bloquear();
 
             // The remember token rotates with the reset, so a stolen phone's "remember me" never outlives it.
             $usuario->forceFill([

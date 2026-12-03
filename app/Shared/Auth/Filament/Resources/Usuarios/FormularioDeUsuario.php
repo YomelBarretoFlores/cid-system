@@ -22,6 +22,8 @@ final class FormularioDeUsuario
             correo: $correo,
             roles: array_values(array_map(intval(...), array_filter($roles, is_numeric(...)))),
             permisos: CatalogoDePermisos::aplanar($data['permisos'] ?? []),
+            usuario: is_string($data['usuario'] ?? null) ? $data['usuario'] : null,
+            contrasena: is_string($data['contrasena'] ?? null) ? $data['contrasena'] : null,
         );
     }
 
@@ -33,6 +35,7 @@ final class FormularioDeUsuario
         return [
             'name' => $usuario->name,
             'email' => $usuario->email,
+            'usuario' => $usuario->usuario,
             'roles' => $usuario->roles->pluck('id')->all(),
             'permisos' => CatalogoDePermisos::agrupar($usuario->getDirectPermissions()->pluck('name')),
         ];

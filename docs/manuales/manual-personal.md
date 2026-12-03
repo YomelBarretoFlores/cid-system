@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.14
+version: 1.15
 fecha: diciembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -25,6 +25,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.12 | 30/11/2026 | Control de clases con la columna «Llamados», la sección «Clases no dictadas» y el alterno como quien confirma; nuevo parámetro «Registro posterior (horas después del fin)»; reporte de asistencia con «Clases no dictadas» | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.13 | 01/12/2026 | La constancia de notas ya no se emite desde el acta: se obtiene por trámite pagado | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.14 | 02/12/2026 | Cuentas de estudiantes sin depender del correo: usuario = número de documento, **Crear cuenta del portal** con contraseña entregada en la oficina y nuevo **Cambiar contraseña** en la ficha de la persona | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.15 | 02/12/2026 | Personal sin depender del correo: ingreso al panel con **Correo o DNI**, el administrador escribe la contraseña inicial al crear el usuario y nueva acción **Cambiar contraseña** en Usuarios del personal | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -73,7 +74,7 @@ El permiso «Ingresar al panel» se concede automáticamente a toda cuenta del p
 Finalidad: iniciar una sesión de trabajo en el panel administrativo.
 
 1. Abra el navegador e ingrese a **https://ciln.unasam.edu.pe/admin/login** (enlace **Personal CILN** de la parte superior de la página pública).
-2. Escriba su **Correo electrónico** y su **Contraseña**.
+2. Escriba su **Correo o DNI** y su **Contraseña**.
 3. Pulse **Entrar**.
 4. Si su cuenta tiene el doble factor configurado, escriba el código de seis dígitos que muestra su aplicación autenticadora y confirme.
 
@@ -917,17 +918,21 @@ El sistema aún no registra la modalidad de pago del sistema anterior (normal, b
 Finalidad: crear y administrar las cuentas del personal.
 
 1. Ingrese a **Seguridad > Usuarios del personal** y pulse **Nuevo usuario**.
-2. Complete **Nombre** y **Correo**.
-3. Elija uno o más **Roles** y, si hace falta, marque **Permisos adicionales** (cada módulo tiene **Seleccionar todos**).
-4. Pulse **Crear**.
+2. Complete **Nombre** y el **DNI**, el **Correo (opcional)** o ambos. La persona ingresará al panel con cualquiera de los dos.
+3. Escriba la **Contraseña** inicial y repítala (al menos 8 caracteres, con letras y números).
+4. Elija uno o más **Roles** y, si hace falta, marque **Permisos adicionales** (cada módulo tiene **Seleccionar todos**).
+5. Pulse **Crear**.
 
-Resultado esperado: la cuenta se crea y el sistema envía al correo el mensaje «Crea tu contraseña del CILN», con un enlace para que la persona cree su contraseña. El administrador nunca conoce ni escribe la contraseña de otra persona. El listado de usuarios muestra el **Estado** de cada cuenta y si tiene el **Doble factor configurado**.
+Resultado esperado: se muestra «Usuario creado. Ingresa con: …». Entregue a la persona, por escrito, su usuario y su contraseña; no se envía ningún correo. El sistema rechaza un DNI o un correo que ya usa otra cuenta («Ya existe una cuenta con ese DNI.», «Ya existe una cuenta con ese correo.»). El listado de usuarios muestra el **DNI**, el **Correo**, el **Estado** de cada cuenta y si tiene el **Doble factor configurado**.
+
+Las cuentas del personal solo se crean aquí: nadie puede registrarse como personal desde la página pública. La cuenta del administrador inicial se crea en el servidor y conserva su correo. A una cuenta que solo tiene correo se le puede añadir el **DNI** desde **Editar**; una vez guardado, el DNI no cambia.
 
 ![Figura 36. Crear usuario del personal](figuras/p35-crear-usuario.png)
 
 Sobre una cuenta existente están disponibles:
 
-- **Reenviar enlace para crear contraseña**: envía al correo de la cuenta el mensaje «Crea tu contraseña del CILN» con un enlace para crear una nueva contraseña.
+- **Cambiar contraseña**: escriba la nueva contraseña y repítala. Se muestra «Contraseña cambiada» y se cierran las sesiones de la persona; su doble factor no cambia. Sirve cuando alguien olvidó su contraseña. No aparece en la propia cuenta: cada persona cambia la suya desde su **Perfil**.
+- **Reenviar enlace para crear contraseña**: solo en cuentas con correo; envía al correo de la cuenta el mensaje «Crea tu contraseña del CILN» con un enlace para crear una nueva contraseña.
 - **Reiniciar doble factor**: la persona deberá configurar de nuevo su aplicación autenticadora; también se cierran sus sesiones.
 - **Desactivar**: con un **Motivo**, impide que la persona ingrese al panel, al portal y a la API, y cierra sus sesiones. **Reactivar** devuelve el acceso. No aparece en la propia cuenta.
 
@@ -976,7 +981,7 @@ Resultado esperado: todas las cuentas con el rol reciben sus permisos. **Elimina
 | No veo una opción del menú que necesito. | Su cuenta no tiene el permiso correspondiente. Solicítelo al administrador (Tabla 1). Los catálogos, parámetros y textos están en **Administración > Configuración**, y los reportes en **Administración > Reportes**. |
 | Un estudiante creó su cuenta pero no ve la matrícula ni los trámites. | Su cuenta no está habilitada: falta validar su primer pago. Revise **Cuenta habilitada** en su ficha («Pendiente…») y valide el pago con la boleta original (sección 6.7). |
 | Una persona que ya estudió en el CILN no puede crear su cuenta en la web. | Es lo esperado: el registro web rechaza los documentos que ya figuran en el CILN. Verifique su documento y use **Crear cuenta del portal** en su ficha (sección 6.7). |
-| El sistema no me deja ingresar tras varios intentos. | Por seguridad se bloquean temporalmente los intentos y el sistema indica cuántos segundos esperar; si olvidó la contraseña, pida al administrador **Reenviar enlace para crear contraseña**. |
+| El sistema no me deja ingresar tras varios intentos. | Por seguridad se bloquean temporalmente los intentos y el sistema indica cuántos segundos esperar; si olvidó la contraseña, pida al administrador que use **Cambiar contraseña** en **Usuarios del personal**. |
 | Un docente olvidó su usuario o su contraseña. | Su usuario es su DNI. Verifique su documento y use **Cambiar contraseña** en **Seguridad > Cuentas de docentes** (sección 11.2). |
 | Perdí el teléfono con la aplicación autenticadora. | Use un código de recuperación o pida al administrador **Reiniciar doble factor**. |
 | No aparece el botón **Validar** en un pago. | Solo se validan pagos en estado **Pendiente** y con el permiso «Validar pagos». |

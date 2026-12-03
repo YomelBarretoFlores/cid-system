@@ -2544,7 +2544,7 @@ Cuentas de acceso al sistema (personal, docentes y estudiantes).
 |---|---|---|---|---|---|
 | 1 | `id` | bigint | No | Autoincremental | Identificador interno (llave primaria). |
 | 2 | `name` | varchar(255) | No |  | Nombre visible de la cuenta. |
-| 3 | `email` | varchar(255) | Sí |  | Correo de la cuenta, en minúsculas; opcional en las cuentas del portal, que ingresan con su usuario. |
+| 3 | `email` | varchar(255) | Sí |  | Correo de la cuenta, en minúsculas; opcional, también sirve para ingresar. La cuenta tiene usuario, correo o ambos. |
 | 4 | `email_verified_at` | timestamp | Sí |  | Fecha y hora en que se verificó el correo. |
 | 5 | `password` | varchar(255) | No |  | Contraseña cifrada con hash (bcrypt/argon); nunca se guarda en claro. |
 | 6 | `remember_token` | varchar(100) | Sí |  | Token de la opción "recordarme". |
@@ -2554,7 +2554,7 @@ Cuentas de acceso al sistema (personal, docentes y estudiantes).
 | 10 | `app_authentication_recovery_codes` | text | Sí |  | Códigos de recuperación cifrados del segundo factor. |
 | 11 | `desactivado_en` | timestamptz | Sí |  | Fecha y hora en que la cuenta fue desactivada; nulo si está activa. |
 | 12 | `tema` | varchar(10) | No | `'sistema'` | Preferencia de apariencia de la cuenta (claro, oscuro o del sistema). Valores: `claro`, `oscuro`, `sistema`. |
-| 13 | `usuario` | varchar(20) | Sí |  | Usuario de ingreso de las cuentas del portal (docentes y estudiantes): su número de documento; nulo en las cuentas del personal, que ingresan con su correo. |
+| 13 | `usuario` | varchar(20) | Sí |  | Usuario de ingreso: el número de documento (DNI) de docentes, estudiantes y del personal que lo tenga; nulo en las cuentas que solo ingresan con su correo. |
 
 **Llave primaria y restricciones únicas:**
 

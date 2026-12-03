@@ -9,6 +9,7 @@ use App\Shared\Auth\Filament\Resources\Usuarios\Pages\CreateUsuario;
 use App\Shared\Auth\Filament\Resources\Usuarios\Pages\EditUsuario;
 use App\Shared\Auth\Filament\Resources\Usuarios\Pages\ListUsuarios;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Filament\CamposDeContrasenaDeOficina;
 use App\Shared\Support\Filament\ClaveDeRegistroValidada;
 use App\Shared\Support\Filament\TitulosEnMayusculaInicial;
 use BackedEnum;
@@ -17,6 +18,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -77,18 +79,35 @@ final class UsuarioResource extends Resource
             ->columns(2)
             ->components([
                 TextInput::make('name')->label('Nombre')->required()->maxLength(255),
-                TextInput::make('email')->label('Correo')->email()->required()->maxLength(255)
+                self::campoDni(),
+                TextInput::make('email')->label('Correo (opcional)')->email()->maxLength(255)
                     ->disabledOn('edit')
-                    ->helperText('Recibirá en este correo el enlace para crear su contraseña.')
+                    ->helperText('También podrá ingresar con su correo.')
                     ->rule(fn (string $operation): Closure => function (string $attribute, mixed $value, Closure $fail) use ($operation): void {
-                        if ($operation === 'create' && is_string($value) && User::query()->where('email', mb_strtolower(trim($value)))->exists()) {
+                        if ($operation === 'create' && is_string($value) && User::query()->where('email', User::normalizarCorreo($value))->exists()) {
                             $fail('Ya existe una cuenta con ese correo.');
                         }
                     }),
+                ...array_map(fn (TextInput $campo): TextInput => $campo->visibleOn('create'), CamposDeContrasenaDeOficina::campos('a la persona')),
                 Select::make('roles')->label('Roles')->multiple()->columnSpanFull()
                     ->options(fn (): array => Role::query()->where('guard_name', 'web')->orderBy('name')->pluck('name', 'id')->all()),
                 CamposDePermisos::make('Permisos adicionales')->columnSpanFull(),
             ]);
+    }
+
+    private static function campoDni(): TextInput
+    {
+        return TextInput::make('usuario')->label('DNI')->maxLength(20)
+            ->required(fn (string $operation, Get $get): bool => $operation === 'create' && blank($get('email')))
+            ->validationMessages(['required' => 'Escribe el DNI o el correo de la cuenta.'])
+            ->regex('/^\s*[A-Za-z0-9]{8,20}\s*$/')
+            ->disabled(fn (?User $record): bool => $record?->usuario !== null)
+            ->helperText('Con este número ingresará al panel. Una vez guardado no cambia.')
+            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_string($value) && User::query()->where('usuario', User::normalizarUsuario($value))->exists()) {
+                    $fail('Ya existe una cuenta con ese DNI.');
+                }
+            });
     }
 
     public static function table(Table $table): Table
@@ -96,7 +115,8 @@ final class UsuarioResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')->label('Nombre')->searchable()->sortable(),
-                TextColumn::make('email')->label('Correo')->searchable(),
+                TextColumn::make('usuario')->label('DNI')->searchable()->placeholder('—'),
+                TextColumn::make('email')->label('Correo')->searchable()->placeholder('—'),
                 TextColumn::make('roles.name')->label('Roles')->listWithLineBreaks()->placeholder('Sin roles'),
                 TextColumn::make('estado')->label('Estado')
                     ->state(fn (User $record): string => $record->desactivado_en === null ? 'Activo' : 'Desactivado'),

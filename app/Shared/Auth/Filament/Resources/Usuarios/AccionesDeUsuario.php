@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Shared\Auth\Filament\Resources\Usuarios;
 
+use App\Shared\Auth\Actions\CambiarContrasenaDelPersonal;
 use App\Shared\Auth\Actions\DesactivarUsuario;
 use App\Shared\Auth\Actions\EnviarEnlaceDeContrasena;
 use App\Shared\Auth\Actions\ReactivarUsuario;
 use App\Shared\Auth\Actions\ReiniciarDobleFactor;
 use App\Shared\Auth\Models\User;
 use App\Shared\Auth\Support\GestoresDeUsuarios;
-use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use App\Shared\Support\Filament\AccionDeNegocio;
+use App\Shared\Support\Filament\CamposDeContrasenaDeOficina;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Support\Icons\Heroicon;
@@ -23,7 +24,24 @@ final class AccionesDeUsuario
      */
     public static function todas(): array
     {
-        return [self::desactivar(), self::reactivar(), self::reenviarEnlace(), self::reiniciarDobleFactor()];
+        return [self::cambiarContrasena(), self::desactivar(), self::reactivar(), self::reenviarEnlace(), self::reiniciarDobleFactor()];
+    }
+
+    public static function cambiarContrasena(): Action
+    {
+        return self::accion('cambiarContrasena')
+            ->label('Cambiar contraseña')
+            ->icon(Heroicon::OutlinedKey)
+            ->color('gray')
+            ->visible(fn (User $record): bool => $record->desactivado_en === null && $record->id !== auth()->id())
+            ->modalHeading('Cambiar contraseña')
+            ->modalDescription('Se cerrarán sus sesiones abiertas. Su doble factor no cambia.')
+            ->schema(CamposDeContrasenaDeOficina::campos('a la persona'))
+            ->action(fn (Action $action, User $record, array $data) => AccionDeNegocio::ejecutar(
+                $action,
+                fn (User $usuario) => app(CambiarContrasenaDelPersonal::class)($record->id, is_string($data['contrasena'] ?? null) ? $data['contrasena'] : '', $usuario),
+                'Contraseña cambiada',
+            ));
     }
 
     public static function desactivar(): Action
@@ -68,7 +86,7 @@ final class AccionesDeUsuario
             ->label('Reenviar enlace para crear contraseña')
             ->icon(Heroicon::OutlinedEnvelope)
             ->color('gray')
-            ->visible(fn (User $record): bool => $record->desactivado_en === null)
+            ->visible(fn (User $record): bool => $record->desactivado_en === null && $record->email !== null)
             ->requiresConfirmation()
             ->modalDescription('Se enviará al correo de la cuenta un enlace para crear una nueva contraseña.')
             ->action(fn (Action $action, User $record) => AccionDeNegocio::ejecutar(
@@ -91,7 +109,7 @@ final class AccionesDeUsuario
                 $action,
                 function (User $usuario) use ($record): void {
                     GestoresDeUsuarios::autorizar($usuario);
-                    app(ReiniciarDobleFactor::class)($record->email ?? throw new ReglaDeNegocioIncumplida('Esta cuenta no tiene correo.'));
+                    app(ReiniciarDobleFactor::class)->deLaCuenta($record->id);
                 },
                 'Doble factor reiniciado',
             ));
