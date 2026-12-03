@@ -25,7 +25,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.12 | 30/11/2026 | Control de clases con la columna «Llamados», la sección «Clases no dictadas» y el alterno como quien confirma; nuevo parámetro «Registro posterior (horas después del fin)»; reporte de asistencia con «Clases no dictadas» | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.13 | 01/12/2026 | La constancia de notas ya no se emite desde el acta: se obtiene por trámite pagado | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.14 | 02/12/2026 | Cuentas de estudiantes sin depender del correo: usuario = número de documento, **Crear cuenta del portal** con contraseña entregada en la oficina y nuevo **Cambiar contraseña** en la ficha de la persona | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
-| 1.15 | 02/12/2026 | Personal sin depender del correo: ingreso al panel con **Correo o DNI**, el administrador escribe la contraseña inicial al crear el usuario y nueva acción **Cambiar contraseña** en Usuarios del personal | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.15 | 02/12/2026 | Personal sin depender del correo: ingreso al panel con **Correo o DNI**, el administrador escribe la contraseña inicial al crear el usuario y nueva acción **Cambiar contraseña** en Usuarios del personal. Las contraseñas solo exigen al menos 8 caracteres | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -670,7 +670,7 @@ Resumen: cualquier persona crea su cuenta en la web con su número de documento 
 
 1. Verifique en persona el documento de identidad de quien solicita la cuenta.
 2. En **Matrícula > Personas**, abra la vista de la persona y, en el menú **Cuenta del portal**, pulse **Crear cuenta del portal**. El botón solo aparece si la persona aún no tiene cuenta y su cuenta del personal tiene el permiso «Gestionar personas».
-3. Escriba la **Contraseña** (al menos 8 caracteres, con letras y números) y repítala en **Repite la contraseña**.
+3. Escriba la **Contraseña** (al menos 8 caracteres) y repítala en **Repite la contraseña**.
 4. Pulse **Enviar** y entregue la contraseña a la persona por escrito.
 
 Resultado esperado: se muestra «Cuenta creada. Usuario: …», con el número de documento de la persona. Si la ficha tiene un correo libre, queda en la cuenta como dato de contacto. El sistema no crea la cuenta si la persona ya tiene una («Esta persona ya tiene una cuenta del portal.»), si otra cuenta ya usa ese número de documento como usuario, o si la contraseña no cumple la regla.
@@ -919,7 +919,7 @@ Finalidad: crear y administrar las cuentas del personal.
 
 1. Ingrese a **Seguridad > Usuarios del personal** y pulse **Nuevo usuario**.
 2. Complete **Nombre** y el **DNI**, el **Correo (opcional)** o ambos. La persona ingresará al panel con cualquiera de los dos.
-3. Escriba la **Contraseña** inicial y repítala (al menos 8 caracteres, con letras y números).
+3. Escriba la **Contraseña** inicial y repítala (al menos 8 caracteres).
 4. Elija uno o más **Roles** y, si hace falta, marque **Permisos adicionales** (cada módulo tiene **Seleccionar todos**).
 5. Pulse **Crear**.
 
@@ -950,7 +950,7 @@ Las mismas acciones están en la ficha de cada docente (sección 5.1), y la cuen
 
 | Acción | Cuándo aparece | Qué hace |
 |---|---|---|
-| **Crear cuenta** | El docente no tiene cuenta | Crea la cuenta con su DNI como usuario y la **Contraseña** que usted escribe (al menos 8 caracteres, con letras y números, repetida en **Repite la contraseña**). Si su ficha tiene un correo personal que ninguna otra cuenta usa, la cuenta lo conserva. Muestra «Cuenta creada. Usuario: …». |
+| **Crear cuenta** | El docente no tiene cuenta | Crea la cuenta con su DNI como usuario y la **Contraseña** que usted escribe (al menos 8 caracteres, repetida en **Repite la contraseña**). Si su ficha tiene un correo personal que ninguna otra cuenta usa, la cuenta lo conserva. Muestra «Cuenta creada. Usuario: …». |
 | **Asignar usuario** | El docente ya tiene una cuenta sin usuario (creada con su correo) | Agrega su DNI como usuario y le pone la contraseña que usted escribe; sigue pudiendo ingresar también con su correo. |
 | **Cambiar contraseña** | El docente tiene cuenta | Le pone una nueva contraseña cuando la olvidó y cierra las sesiones que tenga abiertas. Muestra «Contraseña cambiada». |
 | **Dar de baja** | La cuenta está activa | Con un **Motivo** (por ejemplo, dejó de enseñar en el CILN), impide que ingrese; no borra nada. Muestra «Cuenta dada de baja». |

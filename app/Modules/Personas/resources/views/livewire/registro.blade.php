@@ -26,7 +26,7 @@
             <div class="sm:col-span-2">
                 <x-portal.campo nombre="email" etiqueta="Correo (opcional)" tipo="email" autocomplete="email" ayuda="Solo para que el CILN pueda contactarte." />
             </div>
-            <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="new-password" ayuda="Al menos 8 caracteres, con letras y números." required />
+            <x-portal.campo nombre="password" etiqueta="Contraseña" tipo="password" autocomplete="new-password" ayuda="Al menos 8 caracteres." required />
             <x-portal.campo nombre="password_confirmation" etiqueta="Repite la contraseña" tipo="password" autocomplete="new-password" required />
         </fieldset>
 

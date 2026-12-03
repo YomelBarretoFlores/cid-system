@@ -152,15 +152,15 @@ it('caps the pending count at 99+', function (int $cantidad, ?string $insignia):
     'one hundred' => [100, '99+'],
 ]);
 
-it('swaps panel screens in place and prefetches them on hover, leaving the portals as full page loads', function (): void {
+it('swaps panel screens in place without prefetching on hover, so a list opened after saving never shows a copy taken before, leaving the portals as full page loads', function (): void {
     $panel = Filament::getPanel('admin');
     $staff = User::factory()->create();
     $staff->givePermissionTo(Permission::findOrCreate(User::ADMIN_PANEL_PERMISSION));
 
     expect($panel->hasSpaMode())->toBeTrue()
-        ->and($panel->hasSpaPrefetching())->toBeTrue()
+        ->and($panel->hasSpaPrefetching())->toBeFalse()
         ->and($panel->getSpaUrlExceptions())->toBe(['*/estudiante*', '*/docente*', '*/ingresar*']);
-    $this->actingAs($staff)->get('/admin')->assertOk()->assertSee('wire:navigate.hover', false);
+    $this->actingAs($staff)->get('/admin')->assertOk()->assertSee('wire:navigate', false)->assertDontSee('wire:navigate.hover', false);
 });
 
 it('keeps panel dropdowns open when only the window height changes, as a phone keyboard does', function (): void {

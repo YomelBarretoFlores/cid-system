@@ -137,7 +137,7 @@ it('validates the registration data', function (array $cambios, string $campo, s
     'bad phone' => [['celular' => '12-ab'], 'celular', 'Escribe un celular válido, solo con números.'],
     'missing phone' => [['celular' => '  '], 'celular', 'Escribe tu número de celular.'],
     'missing names' => [['nombres' => ''], 'nombres', 'Completa el campo nombres.'],
-    'weak password' => [['password' => 'solo-letras', 'password_confirmation' => 'solo-letras'], 'password', 'La contraseña debe incluir al menos una letra y un número.'],
+    'short password' => [['password' => 'corta1', 'password_confirmation' => 'corta1'], 'password', 'La contraseña debe tener al menos 8 caracteres.'],
     'no consent' => [['acepta_tratamiento' => false], 'acepta_tratamiento', 'Debes aceptar el tratamiento de tus datos personales para crear la cuenta.'],
 ]);
 
@@ -188,7 +188,7 @@ it('describes the password rule to screen readers on the password field', functi
     $this->get(route('estudiante.registro'))
         ->assertOk()
         ->assertSee('aria-describedby="campo-password-ayuda"', false)
-        ->assertSeeInOrder(['id="campo-password-ayuda"', 'Al menos 8 caracteres, con letras y números.'], false);
+        ->assertSeeInOrder(['id="campo-password-ayuda"', 'Al menos 8 caracteres.'], false);
 });
 
 it('gives the document number as username, so the student signs in without an email', function (string $correo, ?string $guardado): void {

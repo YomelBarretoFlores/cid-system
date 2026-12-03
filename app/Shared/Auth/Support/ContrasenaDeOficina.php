@@ -22,7 +22,7 @@ final class ContrasenaDeOficina
     {
         $validacion = Validator::make(['contrasena' => $contrasena], ['contrasena' => self::reglasDeLaContrasena()]);
 
-        throw_if($validacion->fails(), ReglaDeNegocioIncumplida::class, 'La contraseña debe tener al menos 8 caracteres, con letras y números.');
+        throw_if($validacion->fails(), ReglaDeNegocioIncumplida::class, 'La contraseña debe tener al menos 8 caracteres.');
     }
 
     /**

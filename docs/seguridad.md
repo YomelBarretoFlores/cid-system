@@ -11,7 +11,7 @@ Responde al Anexo II.2 (OWASP Top 10, Ley N° 29733, auditoría inmutable) y a l
 | CSRF | Middleware `PreventRequestForgery` de Laravel 13 (token + verificación de origen) |
 | Sesiones | Cookies `HttpOnly`, `secure`, `SameSite=lax`; regeneración al iniciar sesión; `SESSION_DRIVER=database`; contenido de la sesión cifrado con `APP_KEY` (`SESSION_ENCRYPT=true`, valor por defecto) |
 | Fuerza bruta | Rate limiting en login (5 intentos por minuto por correo e IP y 20 por IP), registro (20 por minuto por IP), recuperación de contraseña (5 por minuto por IP y un correo por minuto por cuenta) y verificación pública de QR |
-| Contraseñas | `Password::defaults()`: al menos 8 caracteres con letras y números. No se usa `uncompromised()` porque consulta un servicio externo (pendiente de aprobación de la DSTI) |
+| Contraseñas | `Password::defaults()`: al menos 8 caracteres, sin exigir letras, números, mayúsculas ni símbolos (decisión del CILN, 02/12/2026). No se usa `uncompromised()` porque consulta un servicio externo (pendiente de aprobación de la DSTI) |
 | Autorización | Una Policy por acción sensible; acceso al panel solo con el permiso `admin-panel.access` |
 | IDOR | IDs públicos con ULID; Policies en cada recurso |
 | Archivos subidos | Validar tipo real por contenido; guardar fuera de `public/`; servir por controlador con Policy |

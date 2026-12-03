@@ -18,7 +18,7 @@ final class CamposDeContrasenaDeOficina
         return [
             TextInput::make('contrasena')->label('Contraseña')->password()->revealable()->required()
                 ->rules(ContrasenaDeOficina::reglas())
-                ->helperText("Al menos 8 caracteres, con letras y números. Entrégala {$destinatario} por escrito."),
+                ->helperText("Al menos 8 caracteres. Entrégala {$destinatario} por escrito."),
             TextInput::make('contrasena_confirmation')->label('Repite la contraseña')->password()->revealable()->required(),
         ];
     }

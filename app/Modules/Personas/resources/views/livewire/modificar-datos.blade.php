@@ -28,7 +28,7 @@
             <x-portal.alerta>Ingresa primero tu contraseña actual. Luego escribe y confirma tu contraseña nueva. Cerraremos tus sesiones en otros dispositivos y te avisaremos por correo.</x-portal.alerta>
             <form wire:submit="cambiarContrasena" class="flex flex-col gap-3.5" novalidate>
                 <x-portal.campo nombre="password_actual" etiqueta="Contraseña actual" tipo="password" autocomplete="current-password" required />
-                <x-portal.campo nombre="password" etiqueta="Nueva contraseña" tipo="password" autocomplete="new-password" ayuda="Al menos 8 caracteres, con letras y números." required />
+                <x-portal.campo nombre="password" etiqueta="Nueva contraseña" tipo="password" autocomplete="new-password" ayuda="Al menos 8 caracteres." required />
                 <x-portal.campo nombre="password_confirmation" etiqueta="Confirma la nueva contraseña" tipo="password" autocomplete="new-password" required />
                 <x-portal.boton class="self-center" accion="cambiarContrasena">Cambiar contraseña</x-portal.boton>
             </form>

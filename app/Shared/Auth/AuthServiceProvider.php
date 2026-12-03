@@ -34,7 +34,7 @@ final class AuthServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)->by((string) ($request->user('sanctum')?->getAuthIdentifier() ?? $request->ip())));
         Gate::define('viewApiDocs', fn (?User $usuario): bool => $usuario?->can(User::ADMIN_PANEL_PERMISSION) ?? false);
 
-        Password::defaults(fn (): Password => Password::min(8)->letters()->numbers());
+        Password::defaults(fn (): Password => Password::min(8));
         ResetPassword::toMailUsing(fn (CanResetPassword $notifiable, string $token): MailMessage => (new MailMessage)
             ->subject('Restablece tu contraseña del CILN')
             ->greeting('¡Hola!')

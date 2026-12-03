@@ -65,7 +65,7 @@ it('refuses a record that already has an account or a weak password, creating no
         ->and(User::query()->count())->toBe($antes);
 })->with([
     'already has an account' => [['user_id' => fn (): int => User::factory()->create()->id], 'clave-nueva1', 'Esta persona ya tiene una cuenta del portal.'],
-    'weak password' => [[], 'corta', 'La contraseña debe tener al menos 8 caracteres, con letras y números.'],
+    'weak password' => [[], 'corta', 'La contraseña debe tener al menos 8 caracteres.'],
 ]);
 
 it('changes the password of a student who forgot it, so the old one no longer works', function (): void {

@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Estudiante
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.8
+version: 1.9
 fecha: diciembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -21,6 +21,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.6 | 30/11/2026 | Confirmación de clases por el alterno del delegado; el porcentaje de asistencia se calcula sobre las clases dictadas y las clases no dictadas se informan aparte | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.7 | 30/11/2026 | Nuevo diseño de las pantallas del portal: perfil, reportes y matrícula con la estructura del SGA, asistencia sesión por sesión, avance de notas en tabla, y nuevas pantallas de Trámites y Registro de pagos | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.8 | 02/12/2026 | Ingreso con el número de documento como usuario; el correo es opcional y la contraseña olvidada se cambia en la oficina del CILN | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.9 | 02/12/2026 | La contraseña solo exige al menos 8 caracteres, sin letras ni números obligatorios | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -85,7 +86,7 @@ Si usted ya figura en el CILN (por ejemplo, porque estudió antes o se registró
 1. En la web pública, presione **Crear cuenta**.
 2. En **Documento de identidad**, elija el **Tipo de documento** (DNI, carné de extranjería o pasaporte) y escriba el **Número de documento**: el DNI tiene 8 dígitos; los otros documentos, de 6 a 12 letras o números.
 3. En **Datos personales**, complete **Apellido paterno**, **Apellido materno (opcional)**, **Nombres**, **Fecha de nacimiento** (se elige en el calendario) y **Celular**.
-4. En **Acceso**, escriba una **Contraseña** (al menos 8 caracteres, con letras y números) y vuelva a escribirla en **Repite la contraseña**. El **Correo (opcional)** es solo un dato de contacto. Su usuario para ingresar será su número de documento.
+4. En **Acceso**, escriba una **Contraseña** (al menos 8 caracteres) y vuelva a escribirla en **Repite la contraseña**. El **Correo (opcional)** es solo un dato de contacto. Su usuario para ingresar será su número de documento.
 5. Marque la casilla de aceptación del tratamiento de sus datos personales conforme a la Ley N.° 29733, Ley de Protección de Datos Personales. El enlace **política de privacidad** de la casilla abre, en otra pestaña, la política que explica qué datos se tratan, para qué, cuánto tiempo se conservan y cómo ejercer sus derechos de acceso, rectificación, cancelación y oposición. La misma política está enlazada en el pie de las páginas públicas y en la pantalla de inicio de sesión.
 6. Presione **Crear mi cuenta**.
 
@@ -186,7 +187,7 @@ Permite mantener actualizados sus datos de contacto. Sus nombres, documento, fec
 
 1. En **Modificar datos**, ubique el recuadro **Cambio de contraseña**.
 2. Escriba su **Contraseña actual**.
-3. Escriba la **Nueva contraseña** (al menos 8 caracteres, con letras y números) y repítala en **Confirma la nueva contraseña**.
+3. Escriba la **Nueva contraseña** (al menos 8 caracteres) y repítala en **Confirma la nueva contraseña**.
 4. Presione **Cambiar contraseña**.
 
 **Resultado:** se muestra el mensaje «Cambiamos tu contraseña y cerramos tus sesiones en otros dispositivos.». Si registró un correo, también recibirá un aviso en él.

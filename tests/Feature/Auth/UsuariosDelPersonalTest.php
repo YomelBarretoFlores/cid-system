@@ -393,3 +393,18 @@ it('reports success from the console when the account is ready but the password 
 
     expect(User::query()->where('email', 'dsti@ciln.test')->sole()->hasPermissionTo(PermisoUsuario::Gestionar->value))->toBeTrue();
 });
+
+it('accepts any password of at least 8 characters, with no letters, numbers, capitals or symbols required', function (string $contrasena): void {
+    $cuenta = cuentaDelPersonal();
+
+    app(CambiarContrasenaDelPersonal::class)($cuenta->id, $contrasena, $this->gestor);
+
+    expect(Hash::check($contrasena, User::query()->findOrFail($cuenta->id)->password))->toBeTrue();
+})->with(['only letters' => 'abcdefgh', 'only numbers' => '12345678']);
+
+it('still refuses a password shorter than 8 characters', function (): void {
+    $cuenta = cuentaDelPersonal();
+
+    expect(fn () => app(CambiarContrasenaDelPersonal::class)($cuenta->id, 'abc1234', $this->gestor))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'La contraseña debe tener al menos 8 caracteres.');
+});

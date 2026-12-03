@@ -48,8 +48,9 @@ final class AparienciaDelPanel
             ->sidebarWidth('268px')
             ->sidebarCollapsibleOnDesktop()
             ->userMenu(position: UserMenuPosition::Sidebar)
-            // Behind a high-latency link each full page load costs several round trips, so screens swap in place and are prefetched on hover.
-            ->spa(hasPrefetching: true)
+            // Behind a high-latency link each full page load costs several round trips, so screens swap in place. No hover prefetch: a
+            // redirect after saving would reuse a copy of the list taken before the save and hide the new record.
+            ->spa()
             ->colors([
                 'primary' => PaletaCiln::ORO,
                 'gray' => PaletaCiln::PIEDRA,

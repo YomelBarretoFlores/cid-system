@@ -49,7 +49,7 @@ it('refuses an invalid token and keeps the old password', function (): void {
     expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
 });
 
-it('requires a password with letters and numbers', function (string $clave, string $mensaje): void {
+it('requires a password of at least 8 characters and nothing else', function (string $clave, ?string $mensaje): void {
     $user = User::factory()->create();
 
     Livewire::test(RestablecerClave::class, ['token' => Password::createToken($user)])
@@ -57,9 +57,9 @@ it('requires a password with letters and numbers', function (string $clave, stri
         ->set('password', $clave)
         ->set('password_confirmation', $clave)
         ->call('restablecer')
-        ->assertHasErrors(['password' => $mensaje]);
+        ->tap(fn ($prueba) => $mensaje === null ? $prueba->assertHasNoErrors('password') : $prueba->assertHasErrors(['password' => $mensaje]));
 })->with([
     'too short' => ['abc12', 'La contraseña debe tener al menos 8 caracteres.'],
-    'no numbers' => ['solo-letras', 'La contraseña debe incluir al menos una letra y un número.'],
-    'no letters' => ['12345678', 'La contraseña debe incluir al menos una letra y un número.'],
+    'only letters' => ['solo-letras', null],
+    'only numbers' => ['12345678', null],
 ]);
