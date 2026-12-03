@@ -48,15 +48,16 @@ final class DocenteForm
                             ->visibleOn('edit')
                             ->columnSpanFull(),
                         TextInput::make('correo_institucional')->label('Correo institucional')->email()->maxLength(120)->helperText('Opcional: los locadores de servicio no tienen.'),
-                        Select::make('condicion_laboral_id')->label('Condición laboral')->options(fn (?Docente $record): array => self::opciones(CondicionLaboral::query(), $record?->condicion_laboral_id))->default(fn (): ?int => self::condicionPorDefecto())->required(),
+                        Select::make('condicion_laboral_id')->label('Condición laboral')->options(fn (?Docente $record): array => self::opciones(CondicionLaboral::query(), $record?->condicion_laboral_id))->default(fn (): ?int => self::condicionPorDefecto())->placeholder('Sin registrar'),
                         Select::make('grado_academico_id')->label('Grado académico')->options(fn (?Docente $record): array => self::opciones(GradoAcademico::query(), $record?->grado_academico_id))->placeholder('Sin registrar')->helperText('Define el costo por hora.'),
                     ]),
                 Section::make('Datos para el expediente')
+                    ->description('Opcionales al registrar; complétalos antes de su primer expediente de horas.')
                     ->columns(3)
                     ->schema([
-                        TextInput::make('ruc')->label('RUC')->required()->length(11),
-                        Select::make('banco')->label('Banco')->options(fn (?Docente $record): array => self::bancos($record?->banco))->required(),
-                        TextInput::make('cuenta_bancaria')->label('Número de cuenta')->required()->maxLength(30)->password()->revealable(),
+                        TextInput::make('ruc')->label('RUC')->length(11),
+                        Select::make('banco')->label('Banco')->options(fn (?Docente $record): array => self::bancos($record?->banco))->placeholder('Sin registrar')->requiredWith('cuenta_bancaria'),
+                        TextInput::make('cuenta_bancaria')->label('Número de cuenta')->maxLength(30)->requiredWith('banco')->password()->revealable(),
                     ]),
                 Section::make('Perfil académico')
                     ->schema([
@@ -64,7 +65,7 @@ final class DocenteForm
                             ->label('Idiomas habilitados para dictar')
                             ->addActionLabel('Habilitar otro idioma')
                             ->columns(2)
-                            ->minItems(1)
+                            ->defaultItems(0)
                             ->schema([
                                 Select::make('idioma_id')->label('Idioma')->options(fn (): array => self::idiomas())->distinct()->required(),
                                 Select::make('nivel_maximo')->label('Nivel máximo autorizado')->options(self::niveles())->required(),
@@ -127,10 +128,10 @@ final class DocenteForm
         return new DatosDeDocente(
             personaId: $personaId ?? self::entero($data['persona_id'] ?? null),
             correoInstitucional: is_string($data['correo_institucional'] ?? null) ? $data['correo_institucional'] : null,
-            ruc: trim(self::texto($data['ruc'] ?? null)),
+            ruc: self::texto($data['ruc'] ?? null),
             banco: self::texto($data['banco'] ?? null),
             cuentaBancaria: self::texto($data['cuenta_bancaria'] ?? null),
-            condicionLaboralId: self::entero($data['condicion_laboral_id'] ?? null),
+            condicionLaboralId: is_numeric($data['condicion_laboral_id'] ?? null) ? (int) $data['condicion_laboral_id'] : null,
             gradoAcademicoId: is_numeric($data['grado_academico_id'] ?? null) ? (int) $data['grado_academico_id'] : null,
             idiomas: array_values(array_map(fn (mixed $fila): IdiomaHabilitado => new IdiomaHabilitado(
                 self::entero(is_array($fila) ? ($fila['idioma_id'] ?? null) : null),

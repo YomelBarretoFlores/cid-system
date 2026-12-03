@@ -55,7 +55,7 @@ final readonly class ConsolidarHorasDictadas
             docenteId: $docente->id,
             codigo: $docente->codigo,
             nombre: isset($nombres[$docente->persona_id]) ? $nombres[$docente->persona_id]->nombreCompleto : $docente->codigo,
-            categoria: $docente->gradoAcademico->nombre ?? $docente->condicionLaboral->nombre,
+            categoria: $docente->gradoAcademico->nombre ?? $docente->condicionLaboral->nombre ?? 'Sin registrar',
             anio: $anio,
             mes: $mes,
             lineas: $this->lineas($clases->where('docente_id', $docente->id), $grupos, $this->costosDe($docente, $costos)),
@@ -74,7 +74,9 @@ final readonly class ConsolidarHorasDictadas
     {
         $delGrado = $docente->grado_academico_id === null ? new Collection : $costos->where('grado_academico_id', $docente->grado_academico_id);
 
-        return $delGrado->concat($costos->where('condicion_laboral_id', $docente->condicion_laboral_id))->values();
+        $deLaCondicion = $docente->condicion_laboral_id === null ? new Collection : $costos->where('condicion_laboral_id', $docente->condicion_laboral_id);
+
+        return $delGrado->concat($deLaCondicion)->values();
     }
 
     /**

@@ -106,6 +106,20 @@ it('updates the profile and replaces the enabled languages, keeping the person',
         ->toBe([[$this->quechua->id, NivelCurricular::Intermedio]]);
 });
 
+it('registers a teacher with only the person, leaving RUC, bank, account, labour condition, degree and languages to complete later', function (): void {
+    $docente = app(GuardarDocente::class)(datosDeDocente([
+        'correoInstitucional' => null, 'ruc' => ' ', 'banco' => '', 'cuentaBancaria' => '', 'condicionLaboralId' => null, 'gradoAcademicoId' => null, 'idiomas' => [],
+    ]));
+
+    expect($docente->persona_id)->toBe($this->persona->id)
+        ->and([$docente->ruc, $docente->banco, $docente->cuenta_bancaria, $docente->condicion_laboral_id, $docente->grado_academico_id])->toBe([null, null, null, null, null])
+        ->and($docente->codigo)->not->toBeEmpty()
+        ->and($docente->idiomas()->count())->toBe(0);
+
+    app(GuardarDocente::class)(datosDeDocente(), $docente->id);
+    expect($docente->refresh()->ruc)->toBe('10456789012')->and($docente->idiomas()->count())->toBe(2);
+});
+
 it('refuses an invalid profile and leaves the roster unchanged', function (Closure $cambios, string $mensaje): void {
     app(GuardarDocente::class)(datosDeDocente());
     $antes = [DB::table('doc_docentes')->count(), DB::table('doc_docente_idiomas')->count()];
@@ -120,8 +134,8 @@ it('refuses an invalid profile and leaves the roster unchanged', function (Closu
     'short RUC' => [fn (): array => ['ruc' => '1045678901'], 'El RUC debe tener 11 dígitos.'],
     'letters in the account' => [fn (): array => ['cuentaBancaria' => '04-ABC-1234'], 'El número de cuenta solo admite dígitos y guiones, entre 6 y 30 caracteres.'],
     'invalid email' => [fn (): array => ['correoInstitucional' => 'docente@'], 'Escribe un correo institucional válido o déjalo en blanco.'],
-    'no bank' => [fn (): array => ['banco' => '  '], 'Indica el banco de la cuenta.'],
-    'no languages' => [fn (): array => ['idiomas' => []], 'Habilita al menos un idioma para dictar.'],
+    'account without a bank' => [fn (): array => ['banco' => '  '], 'Indica el banco de la cuenta.'],
+    'bank without an account' => [fn (): array => ['cuentaBancaria' => ' '], 'Escribe el número de cuenta del banco.'],
     'repeated language' => [fn (): array => ['idiomas' => [new IdiomaHabilitado(test()->ingles->id, NivelCurricular::Basico), new IdiomaHabilitado(test()->ingles->id, NivelCurricular::Avanzado)]], 'Cada idioma se habilita una sola vez.'],
     'unknown language' => [fn (): array => ['idiomas' => [new IdiomaHabilitado(999999, NivelCurricular::Basico)]], 'El idioma elegido no existe.'],
 ]);

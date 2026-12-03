@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_08_100000_add_alterno_to_doc_delegados` |
+| Última migración aplicada | `2026_12_10_110000_let_teachers_be_registered_before_their_payment_data` |
 
 **Convenciones:**
 
@@ -1406,13 +1406,13 @@ Legajo del docente: datos laborales, académicos y bancarios.
 | 3 | `persona_id` | bigint | No |  | Persona del docente. Referencia a `per_personas`. |
 | 4 | `codigo` | varchar(12) | No | Calculada | Código del docente (DOC-NNNN), generado a partir del identificador. |
 | 5 | `correo_institucional` | varchar(120) | Sí |  | Correo institucional; opcional, los locadores de servicio no lo tienen. |
-| 6 | `ruc` | char(11) | No |  | RUC de 11 dígitos. |
-| 7 | `banco` | varchar(40) | No |  | Banco de la cuenta de abono. Referencia a `doc_bancos` por su código. Referencia a `doc_bancos`. |
-| 8 | `cuenta_bancaria` | text | No |  | Cuenta bancaria de abono, cifrada. |
+| 6 | `ruc` | char(11) | Sí |  | RUC de 11 dígitos; nulo mientras no se registre. |
+| 7 | `banco` | varchar(40) | Sí |  | Banco de la cuenta de abono. Referencia a `doc_bancos` por su código. Referencia a `doc_bancos`. |
+| 8 | `cuenta_bancaria` | text | Sí |  | Cuenta bancaria de abono, cifrada; nula junto con el banco mientras no se registre. |
 | 9 | `estado` | varchar(20) | No | `'activo'` | Estado del docente. Valores: `activo`, `inactivo`, `licencia`. |
 | 10 | `created_at` | timestamptz | Sí |  | Fecha y hora de creación del registro. |
 | 11 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
-| 12 | `condicion_laboral_id` | bigint | No |  | Condición laboral. Referencia a `doc_condiciones_laborales`. |
+| 12 | `condicion_laboral_id` | bigint | Sí |  | Condición laboral; nula mientras no se registre. Referencia a `doc_condiciones_laborales`. |
 | 13 | `grado_academico_id` | bigint | Sí |  | Grado académico. Referencia a `doc_grados_academicos`. |
 
 **Llave primaria y restricciones únicas:**
@@ -1433,6 +1433,7 @@ Legajo del docente: datos laborales, académicos y bancarios.
 
 **Reglas de validación:**
 
+- `doc_docentes_banco_con_cuenta_check`: `CHECK (((banco IS NULL) = (cuenta_bancaria IS NULL)))`
 - `doc_docentes_estado_valido_check`: `CHECK (((estado) = ANY ((ARRAY['activo', 'inactivo', 'licencia']))))`
 - `doc_docentes_ruc_formato_check`: `CHECK ((ruc ~ '^[0-9]{11}$'))`
 

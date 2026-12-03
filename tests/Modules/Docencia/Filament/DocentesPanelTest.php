@@ -106,6 +106,20 @@ it('registers a teacher from the panel', function (): void {
         ->toBe(['10777777777', '0011-0222-0333', 'tercero', 1]);
 });
 
+it('registers a teacher from the panel with only the person, every other field left blank', function (): void {
+    $datos = formularioDeDocente(['correo_institucional' => '', 'ruc' => '', 'banco' => null, 'cuenta_bancaria' => '', 'condicion_laboral_id' => null, 'idiomas' => []]);
+
+    Livewire::actingAs($this->gestor)->test(CreateDocente::class)
+        ->fillForm($datos)
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $docente = Docente::query()->where('persona_id', Persona::query()->where('numero_documento', $datos['persona']['numero_documento'])->value('id'))->sole();
+    expect([$docente->ruc, $docente->banco, $docente->cuenta_bancaria, $docente->condicion_laboral_id, $docente->idiomas()->count()])->toBe([null, null, null, null, 0]);
+
+    $this->actingAs($this->gestor)->get(DocenteResource::getUrl('view', ['record' => $docente]))->assertOk()->assertSee('Sin registrar');
+});
+
 it('tells why a teacher cannot be registered and saves nothing', function (): void {
     Livewire::actingAs($this->gestor)->test(CreateDocente::class)
         ->fillForm(formularioDeDocente(['persona' => documentoDe($this->persona)]))

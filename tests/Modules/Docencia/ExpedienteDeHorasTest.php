@@ -13,6 +13,7 @@ use App\Modules\Docencia\Models\ClaseDictada;
 use App\Modules\Docencia\Models\CondicionLaboral;
 use App\Modules\Docencia\Models\CostoPorHora;
 use App\Modules\Docencia\Models\Docente;
+use App\Modules\Docencia\Models\GradoAcademico;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
@@ -65,6 +66,18 @@ it('adds up the hours the teacher took in the month by language and level, with 
             new LineaDeHoras('Quechua', 'Intermedio', 200, 4000, 8000),
         ])
         ->and([$expediente->horasTotales(), $expediente->montoTotal(), $expediente->tieneHorasSinCosto()])->toBe(['5.50', '220.00', false]);
+});
+
+it('leaves the hours without cost for a teacher with no labour condition nor degree, never taking the rate of a degree', function (): void {
+    CostoPorHora::query()->create(['grado_academico_id' => GradoAcademico::idDe('magister'), 'costo_hora' => '60.00', 'vigente_desde' => '2027-01-01', 'registrado_por' => $this->usuario->id]);
+    $sinDatos = Docente::factory()->create(['ruc' => null, 'banco' => null, 'cuenta_bancaria' => null, 'condicion_laboral_id' => null, 'grado_academico_id' => null]);
+    claseDictada($this->ingles, '2027-03-01', '18:00', '20:00', $sinDatos);
+
+    $expediente = expedienteDe(2027, 3, $sinDatos);
+
+    expect($expediente->categoria)->toBe('Sin registrar')
+        ->and($expediente->lineas)->toEqual([new LineaDeHoras('Inglés', 'Básico', 200, null, null)])
+        ->and($expediente->tieneHorasSinCosto())->toBeTrue();
 });
 
 it('splits the hours when the cost changes within the month', function (): void {

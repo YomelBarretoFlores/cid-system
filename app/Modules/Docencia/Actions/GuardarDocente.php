@@ -33,24 +33,27 @@ final readonly class GuardarDocente
 
     public function __invoke(DatosDeDocente $datos, ?int $docenteId = null): Docente
     {
-        $correo = mb_strtolower(trim((string) $datos->correoInstitucional));
-        $correo = $correo === '' ? null : $correo;
-        $cuenta = (string) preg_replace('/\s+/', '', $datos->cuentaBancaria);
-        $this->asegurarPerfil($datos, $correo, $cuenta);
+        $correo = $this->opcional(mb_strtolower(trim((string) $datos->correoInstitucional)));
+        $cuenta = $this->opcional((string) preg_replace('/\s+/', '', (string) $datos->cuentaBancaria));
+        $ruc = $this->opcional(trim((string) $datos->ruc));
+        $banco = $this->opcional(trim((string) $datos->banco));
+        $this->asegurarPerfil($correo, $ruc, $banco, $cuenta);
         $this->asegurarIdiomas($datos->idiomas);
 
         try {
-            return Transaccion::ejecutar(fn (): Docente => $this->guardar($datos, $correo, $cuenta, $docenteId));
+            return Transaccion::ejecutar(fn (): Docente => $this->guardar($datos, $correo, $ruc, $banco, $cuenta, $docenteId));
         } catch (UniqueConstraintViolationException $error) {
             throw $this->traducir($error, $datos, $correo);
         }
     }
 
-    private function guardar(DatosDeDocente $datos, ?string $correo, string $cuenta, ?int $docenteId): Docente
+    private function guardar(DatosDeDocente $datos, ?string $correo, ?string $ruc, ?string $banco, ?string $cuenta, ?int $docenteId): Docente
     {
         $docente = $docenteId === null ? new Docente : Docente::query()->whereKey($docenteId)->lockForUpdate()->firstOrFail();
 
-        $this->asegurarBanco($docente, trim($datos->banco));
+        if ($banco !== null) {
+            $this->asegurarBanco($docente, $banco);
+        }
 
         if (! $docente->exists) {
             $this->asegurarPersona($datos->personaId);
@@ -59,8 +62,8 @@ final readonly class GuardarDocente
 
         $docente->fill([
             'correo_institucional' => $correo,
-            'ruc' => $datos->ruc,
-            'banco' => trim($datos->banco),
+            'ruc' => $ruc,
+            'banco' => $banco,
             'cuenta_bancaria' => $cuenta,
             'condicion_laboral_id' => $datos->condicionLaboralId,
             'grado_academico_id' => $datos->gradoAcademicoId,
@@ -78,13 +81,19 @@ final readonly class GuardarDocente
         return $docente->refresh();
     }
 
-    private function asegurarPerfil(DatosDeDocente $datos, ?string $correo, string $cuenta): void
+    private function opcional(string $valor): ?string
+    {
+        return $valor === '' ? null : $valor;
+    }
+
+    private function asegurarPerfil(?string $correo, ?string $ruc, ?string $banco, ?string $cuenta): void
     {
         $reglas = [
             'Escribe un correo institucional válido o déjalo en blanco.' => $correo === null || filter_var($correo, FILTER_VALIDATE_EMAIL) !== false,
-            'El RUC debe tener 11 dígitos.' => preg_match('/^\d{11}$/', $datos->ruc) === 1,
-            'Indica el banco de la cuenta.' => trim($datos->banco) !== '',
-            'El número de cuenta solo admite dígitos y guiones, entre 6 y 30 caracteres.' => preg_match('/^[0-9-]{6,30}$/', $cuenta) === 1,
+            'El RUC debe tener 11 dígitos.' => $ruc === null || preg_match('/^\d{11}$/', $ruc) === 1,
+            'Indica el banco de la cuenta.' => $cuenta === null || $banco !== null,
+            'Escribe el número de cuenta del banco.' => $banco === null || $cuenta !== null,
+            'El número de cuenta solo admite dígitos y guiones, entre 6 y 30 caracteres.' => $cuenta === null || preg_match('/^[0-9-]{6,30}$/', $cuenta) === 1,
         ];
 
         foreach ($reglas as $mensaje => $cumple) {
@@ -99,10 +108,6 @@ final readonly class GuardarDocente
      */
     private function asegurarIdiomas(array $idiomas): void
     {
-        if ($idiomas === []) {
-            throw new ReglaDeNegocioIncumplida('Habilita al menos un idioma para dictar.');
-        }
-
         $ids = array_map(fn (IdiomaHabilitado $idioma): int => $idioma->idiomaId, $idiomas);
 
         if (count(array_unique($ids)) !== count($ids)) {
@@ -137,7 +142,7 @@ final readonly class GuardarDocente
     {
         foreach (self::RESTRICCIONES as $indice => $mensaje) {
             if (RestriccionUnica::es($error, $indice)) {
-                return new ReglaDeNegocioIncumplida(sprintf($mensaje, str_contains($indice, 'ruc') ? $datos->ruc : $correo));
+                return new ReglaDeNegocioIncumplida(sprintf($mensaje, str_contains($indice, 'ruc') ? trim((string) $datos->ruc) : $correo));
             }
         }
 

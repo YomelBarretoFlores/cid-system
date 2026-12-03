@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $codigo
  * @property ?string $correo_institucional
  * @property ?string $cuenta_bancaria
- * @property int $condicion_laboral_id
+ * @property int|null $condicion_laboral_id
  * @property ?int $grado_academico_id
  * @property string $banco
  * @property-read Banco $bancoDeLaCuenta
