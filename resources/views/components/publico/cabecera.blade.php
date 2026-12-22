@@ -1,3 +1,4 @@
+@use('App\Shared\Ui\RecursoPublico')
 @props(['secciones' => null])
 @php
     $secciones ??= $marcoDelSitio->secciones()->enlacesDeCabecera();
@@ -15,7 +16,7 @@
     </div>
     <div class="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
         <a href="{{ route('portada') }}" class="flex min-w-0 items-center gap-2.5 text-marino-900 sm:shrink-0 sm:gap-3">
-            <img src="{{ asset('images/unasam/logo.png') }}" alt="Universidad Nacional Santiago Antúnez de Mayolo" width="900" height="264" class="hidden h-13 w-auto sm:block">
+            <img src="{{ RecursoPublico::url('images/unasam/logo.png') }}" alt="Universidad Nacional Santiago Antúnez de Mayolo" width="900" height="264" class="hidden h-13 w-auto sm:block">
             <span aria-hidden="true" class="hidden h-10 w-px bg-marino-900/20 sm:block"></span>
             <x-ciln.emblema decorativo class="w-9 shrink-0 sm:w-10" />
             <span class="flex min-w-0 flex-col leading-[1.15]">

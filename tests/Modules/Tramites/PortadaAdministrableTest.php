@@ -10,6 +10,7 @@ use App\Modules\Tramites\Filament\Pages\EditarContenidoDePortada;
 use App\Modules\Tramites\Filament\Pages\Schemas\FormularioDeContenidoDePortada;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
+use App\Shared\Ui\RecursoPublico;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
@@ -43,7 +44,7 @@ function seccionCambiada(string $clave, array $cambios): array
 it('shows today\'s cover, section titles and footer by default, with the address and phone of the institutional data', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('src="'.asset('images/portada/portada.jpg').'"', false)
+        ->assertSee('src="'.RecursoPublico::url('images/portada/portada.jpg').'"', false)
         ->assertSeeText('para estudiantes universitarios, profesionales y público en general.')
         ->assertSeeTextInOrder(['Ver horarios', 'Crear cuenta'])
         ->assertSeeTextInOrder(['El centro', 'Idiomas para la universidad y la región'])
@@ -144,7 +145,7 @@ it('keeps the cover photo when other texts are saved and falls back to the bundl
 
     expect(app(ConsultarTextosDePortada::class)()->fotoPortada)->toBeNull();
     Storage::disk('public')->assertMissing($foto);
-    $this->get('/')->assertSee('src="'.asset('images/portada/portada.jpg').'"', false);
+    $this->get('/')->assertSee('src="'.RecursoPublico::url('images/portada/portada.jpg').'"', false);
 });
 
 it('refuses a cover photo that is not a JPG, PNG or WebP image', function (): void {

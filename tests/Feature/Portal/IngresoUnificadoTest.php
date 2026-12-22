@@ -6,6 +6,7 @@ use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Livewire\IniciarSesion;
 use App\Shared\Auth\Models\User;
 use App\Shared\Auth\Support\DestinoTrasIngreso;
+use App\Shared\Ui\RecursoPublico;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Tests\Support\PortalDocente;
@@ -123,7 +124,7 @@ it('shows the sign-in as a centered institutional card with the UNASAM and CILN 
     $this->get(route('ingresar'))
         ->assertOk()
         ->assertSee('data-acceso-institucional', false)
-        ->assertSee(asset('images/unasam/logo.png'), false)
+        ->assertSee(RecursoPublico::url('images/unasam/logo.png'), false)
         ->assertSeeInOrder(['Ingresar', 'Sistema de Gestión Académica del Centro de Idiomas y Lenguas Nativas · UNASAM', 'Usuario o correo'])
         ->assertDontSee('Bienvenido al')
         ->assertDontSee('Perfil');

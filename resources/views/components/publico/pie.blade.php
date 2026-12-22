@@ -1,3 +1,4 @@
+@use('App\Shared\Ui\RecursoPublico')
 @props([
     'verificar' => true,
     'secciones' => null,
@@ -21,7 +22,7 @@
     <div @class(['mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-14 pb-10 sm:px-6 lg:px-8', 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.3fr)]' => $verificar, 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' => ! $verificar])>
         <div class="flex flex-col gap-4">
             <span class="flex items-center gap-3">
-                <img src="{{ asset('images/unasam/escudo-blanco.webp') }}" alt="Escudo de la UNASAM" width="220" height="268" loading="lazy" class="h-14 w-auto">
+                <img src="{{ RecursoPublico::url('images/unasam/escudo-blanco.webp') }}" alt="Escudo de la UNASAM" width="220" height="268" loading="lazy" class="h-14 w-auto">
                 <x-ciln.emblema blanco decorativo class="w-12" />
                 <span class="flex flex-col leading-[1.2]">
                     <span class="font-display text-[18px] font-semibold">Centro de Idiomas y Lenguas Nativas</span>

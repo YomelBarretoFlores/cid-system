@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tramites\Support;
 
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
+use App\Shared\Ui\RecursoPublico;
 use finfo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +25,7 @@ final class FotoDePortada
 
     public static function url(?string $ruta): string
     {
-        return $ruta === null ? asset('images/portada/portada.jpg') : Storage::disk(self::DISCO)->url($ruta);
+        return $ruta === null ? RecursoPublico::url('images/portada/portada.jpg') : Storage::disk(self::DISCO)->url($ruta);
     }
 
     /**

@@ -1,3 +1,4 @@
+@use('App\Shared\Ui\RecursoPublico')
 @use('App\Modules\Tramites\Support\InformacionDelCentro')
 @use('Illuminate\Support\Arr')
 @php
@@ -26,7 +27,7 @@
         <li data-idioma="{{ $nombre }}" class="flex min-w-0 flex-col gap-3">
             <div @class(['relative isolate flex aspect-[4/5] items-end overflow-hidden bg-marino-900 text-white'])>
                 @if ($oficial)
-                    <img src="{{ asset($oficial['foto']) }}" alt="" width="508" height="635" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 ease-salida motion-safe:hover:scale-105">
+                    <img src="{{ RecursoPublico::url($oficial['foto']) }}" alt="" width="508" height="635" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 ease-salida motion-safe:hover:scale-105">
                     <span aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-marino-950 via-marino-950/45 via-25% to-transparent to-50%"></span>
                 @endif
                 <p class="p-4 font-display text-[clamp(18px,2vw,26px)] leading-tight font-bold text-balance">{{ $oficial['saludo'] ?? $nombre }}</p>

@@ -17,6 +17,7 @@ use App\Modules\Pagos\Models\FuenteDeConcepto;
 use App\Modules\Pagos\Models\Tarifa;
 use App\Modules\Personas\Models\Persona;
 use App\Modules\Tramites\Support\InformacionDelCentro;
+use App\Shared\Ui\RecursoPublico;
 use Carbon\CarbonImmutable;
 use Tests\Support\PortalDocente;
 
@@ -279,7 +280,7 @@ it('shows every official language with its greeting and a picture that exists', 
     $portada = $this->get('/')->assertOk()->assertSeeText('Bonjour')->assertSeeText('Konnichiwa');
 
     foreach (InformacionDelCentro::IDIOMAS as ['foto' => $foto]) {
-        $portada->assertSee(asset($foto), false);
+        $portada->assertSee(RecursoPublico::url($foto), false);
         expect(public_path($foto))->toBeFile();
     }
 });
@@ -287,7 +288,7 @@ it('shows every official language with its greeting and a picture that exists', 
 it('offers the request form to download, with the requirements and cost of each procedure, and the news of the center', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('href="'.asset('documentos/fut-centro-de-idiomas.pdf').'"', false)
+        ->assertSee('href="'.RecursoPublico::url('documentos/fut-centro-de-idiomas.pdf').'"', false)
         ->assertSeeTextInOrder(['Trámites y formularios', 'Certificado de estudios', 'Avanzado S/ 70.00', '2 fotografías tamaño carné por nivel'])
         ->assertSeeTextInOrder(['Noticias y comunicados', 'Matrícula del ciclo de diciembre en siete idiomas'])
         ->assertSee('href="https://www.facebook.com/Cidunasam"', false);
@@ -320,6 +321,6 @@ it('starts with direct links to what visitors come for', function (): void {
 
     expect($accesos[0] ?? '')
         ->toContain('href="#requisitos"')->toContain('href="#oferta"')->toContain('href="#costos"')->toContain('href="#tramites"')
-        ->toContain('href="'.asset('documentos/fut-centro-de-idiomas.pdf').'"')
+        ->toContain('href="'.RecursoPublico::url('documentos/fut-centro-de-idiomas.pdf').'"')
         ->toContain('href="'.route('verificacion.documento').'"');
 });

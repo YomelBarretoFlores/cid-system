@@ -1,3 +1,4 @@
+@use('App\Shared\Ui\RecursoPublico')
 @props(['title' => null, 'indexable' => true, 'marco' => true, 'tema' => null, 'modo' => null])
 <!DOCTYPE html>
 <html lang="es"@if ($modo === 'oscuro') class="oscuro"@endif>
@@ -21,7 +22,7 @@
         @endunless
         <title>{{ $title ? "{$title} · " : '' }}CILN UNASAM</title>
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-        <link rel="apple-touch-icon" href="{{ asset('images/ciln/apple-touch-icon.png') }}">
+        <link rel="apple-touch-icon" href="{{ RecursoPublico::url('images/ciln/apple-touch-icon.png') }}">
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
