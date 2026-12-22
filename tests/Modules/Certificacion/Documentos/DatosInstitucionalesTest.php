@@ -46,7 +46,7 @@ it('starts with the texts the documents print today and the real address of the 
     $datos = app(DatosInstitucionales::class)();
 
     expect($datos->universidad)->toBe('Universidad Nacional Santiago Antúnez de Mayolo')
-        ->and($datos->lema)->toBe('Una Nueva Universidad para el Desarrollo')
+        ->and($datos->lema)->toBe('Del esfuerzo de sus hijos depende el progreso de los pueblos')
         ->and($datos->centro)->toBe('Centro de Idiomas y Lenguas Nativas')
         ->and($datos->direccion)->toBe('Prolongación Simón Bolívar S/N – Huaraz')
         ->and($datos->telefono)->toBe('043-640020 / Anexo 3105')
@@ -60,6 +60,8 @@ it('starts with the texts the documents print today and the real address of the 
 });
 
 it('saves the institutional data from the settings page and the documents print them', function (): void {
+    $cambios = fn (): int => DB::table('aud_registros')->where(['tabla' => 'cer_datos_institucionales', 'operacion' => 'UPDATE'])->count();
+    $antes = $cambios();
     $ana = Persona::factory()->create(['numero_documento' => '70000001']);
     ActasFinales::historial($ana, 'Italiano', [[1, '15.00', 'aprobado']]);
 
@@ -82,7 +84,7 @@ it('saves the institutional data from the settings page and the documents print 
         ->and($html)->toContain('Web: prueba.test / Facebook: pruebaciln')
         ->and($html)->toContain('CONSTANCIA DE NOTAS CN-2026/001')
         ->and(app(GenerarDocumentoPdf::class)($matricula->id)->viewData['lugarYFecha'])->toBe('Ciudad Prueba, 16 de noviembre de 2026')
-        ->and(DB::table('aud_registros')->where(['tabla' => 'cer_datos_institucionales', 'operacion' => 'UPDATE'])->count())->toBe(1);
+        ->and($cambios())->toBe($antes + 1);
 });
 
 it('keeps the number an issued document printed when the pattern changes later', function (): void {
@@ -134,4 +136,15 @@ it('lets only staff with the documents and actas permissions see and save the in
 })->with([
     'documents only' => [[PermisoCertificacion::Documentos->value]],
     'actas only' => [[PermisoCertificacion::Actas->value]],
+]);
+
+it('replaces the former motto with the official one and keeps a motto the staff edited', function (string $guardado, string $esperado): void {
+    DB::table('cer_datos_institucionales')->update(['lema' => $guardado]);
+
+    (require app_path('Modules/Certificacion/Database/Migrations/2026_12_22_190000_use_the_official_motto_in_cer_datos_institucionales.php'))->up();
+
+    expect(DB::table('cer_datos_institucionales')->value('lema'))->toBe($esperado);
+})->with([
+    'former motto' => ['Una Nueva Universidad para el Desarrollo', 'Del esfuerzo de sus hijos depende el progreso de los pueblos'],
+    'edited motto' => ['Un lema de prueba', 'Un lema de prueba'],
 ]);

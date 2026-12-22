@@ -118,7 +118,7 @@ it('prints the real format: header, opening, student data, table, curricular pro
     $html = htmlDelDocumento($documento);
 
     expect($html)->toContain('UNIVERSIDAD NACIONAL SANTIAGO ANTÚNEZ DE MAYOLO')
-        ->toContain('Una Nueva Universidad para el Desarrollo')
+        ->toContain('Del esfuerzo de sus hijos depende el progreso de los pueblos')
         ->toContain('EL DIRECTOR DEL CENTRO DE IDIOMAS Y LENGUAS NATIVAS DE LA UNIVERSIDAD NACIONAL &quot;SANTIAGO ANTÚNEZ DE MAYOLO&quot; QUIEN SUSCRIBE AL FINAL, HACE CONSTAR LO SIGUIENTE:')
         ->toContain('CONSTANCIA DE NOTAS N° 2026 - 00001')
         ->toContain('ALVA PRUEBA, ANA')

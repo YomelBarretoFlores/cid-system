@@ -7,7 +7,7 @@ namespace App\Shared\Ui;
 // The letterhead image holds the shield beside the university name; documents that print the name as text take only the shield.
 final class EscudoUnasam
 {
-    private const int ANCHO_DEL_ESCUDO = 176;
+    private const int ANCHO_DEL_ESCUDO = 180;
 
     public static function comoDataUri(): string
     {

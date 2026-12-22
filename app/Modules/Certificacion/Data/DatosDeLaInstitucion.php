@@ -10,7 +10,7 @@ final readonly class DatosDeLaInstitucion
 {
     public function __construct(
         public string $universidad = 'Universidad Nacional Santiago Antúnez de Mayolo',
-        public string $lema = 'Una Nueva Universidad para el Desarrollo',
+        public string $lema = 'Del esfuerzo de sus hijos depende el progreso de los pueblos',
         public string $centro = 'Centro de Idiomas y Lenguas Nativas',
         public string $direccion = 'Prolongación Simón Bolívar S/N – Huaraz',
         public string $telefono = '043-640020 / Anexo 3105',
