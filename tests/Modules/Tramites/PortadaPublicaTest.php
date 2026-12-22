@@ -72,13 +72,13 @@ it('marks a full group and a group not yet open for enrollment', function (): vo
     Grupo::factory()->for($periodo)->for($ciclo)->create(['estado' => EstadoGrupo::Abierto, 'cupo_maximo' => 20, 'matriculados' => 20]);
     Grupo::factory()->for($periodo)->for($ciclo)->create(['estado' => EstadoGrupo::Programado]);
 
-    $this->get('/')->assertOk()->assertSeeText('Sin vacantes')->assertSeeText('Próximamente')->assertSeeText('Ciclo II');
+    $this->get('/')->assertOk()->assertSeeText('Sin vacantes')->assertSeeText('Matrícula por abrir')->assertDontSeeText('Próximamente')->assertSeeText('Ciclo II');
 });
 
 it('still shows the fees and requirements when no period is open or planned', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSeeText('La oferta del próximo periodo se publicará pronto.')
+        ->assertSeeText('Listado oficial de cursos de diciembre de 2026.')
         ->assertSeeText('S/ 120.00')
         ->assertSeeText('Cree su cuenta')
         ->assertDontSeeText('Fechas del periodo');
@@ -234,10 +234,39 @@ it('adds a modality and the modality filter as soon as a group of it is publishe
         ->assertDontSeeText('Semipresencial');
 });
 
-it('presents in-person classes when no group is published yet', function (): void {
+it('presents the modalities of the official course list when no group is published yet', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSeeText('Modalidad: Presencial.')
-        ->assertDontSeeText('Virtual')
+        ->assertSeeText('Modalidades: Presencial y Virtual.')
         ->assertDontSeeText('Semipresencial');
+});
+
+it('names the seven languages, their schedules and fees from the official lists while the catalogs are empty, with nothing announced as coming soon', function (): void {
+    DB::table('pag_tarifas')->delete();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeTextInOrder(['Inglés', 'Francés', 'Italiano', 'Portugués', 'Quechua ancashino', 'Alemán', 'Japonés'])
+        ->assertSeeText('Básico: 10 ciclos · Intermedio: 10 ciclos · Avanzado: 6 ciclos.')
+        ->assertSeeTextInOrder(['Listado oficial de cursos de diciembre de 2026.', 'Básico I', '8:00 a. m. – 9:30 a. m.', 'Presencial'])
+        ->assertSeeTextInOrder(['Matrícula', 'S/ 10.00', 'Pensión mensual', 'S/ 100.00'])
+        ->assertDontSeeText('pronto')
+        ->assertDontSeeText('Próximamente');
+});
+
+it('lets the catalog replace the official lists as soon as the center registers its own languages', function (): void {
+    Idioma::factory()->create(['nombre' => 'Inglés']);
+
+    $this->get('/')->assertOk()->assertSee('data-idioma="Inglés"', false)->assertDontSee('data-idioma="Japonés"', false);
+});
+
+it('offers the request form to download, with the requirements and cost of each procedure, and the news of the center', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('href="'.asset('documentos/fut-centro-de-idiomas.pdf').'"', false)
+        ->assertSeeTextInOrder(['Trámites y formularios', 'Certificado de estudios', '2 fotografías tamaño carné por nivel', 'Avanzado S/ 70.00'])
+        ->assertSeeTextInOrder(['Noticias y comunicados', 'Matrícula del ciclo de diciembre en siete idiomas'])
+        ->assertSee('href="https://www.facebook.com/Cidunasam"', false);
+
+    expect(file_get_contents(public_path('documentos/fut-centro-de-idiomas.pdf'), length: 5))->toBe('%PDF-');
 });

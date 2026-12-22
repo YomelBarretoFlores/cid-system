@@ -187,7 +187,16 @@ final readonly class ContenidoDePortada
      */
     private function cifras(array $idiomas, int $gruposConVacantes, ?OfertaDelPeriodo $oferta): array
     {
-        $ciclos = $idiomas === [] ? 0 : max(array_column($idiomas, 'ciclos'));
+        if ($idiomas === []) {
+            return [
+                ['etiqueta' => 'Idiomas', 'valor' => (string) count(InformacionDelCentro::IDIOMAS)],
+                ['etiqueta' => 'Grupos en '.InformacionDelCentro::MES, 'valor' => (string) array_sum(array_map(count(...), InformacionDelCentro::HORARIOS))],
+                ['etiqueta' => 'Niveles: básico, intermedio y avanzado', 'valor' => '3'],
+                ['etiqueta' => 'Inicio de clases', 'valor' => 'Cada mes'],
+            ];
+        }
+
+        $ciclos = max(array_column($idiomas, 'ciclos'));
 
         return [
             ['etiqueta' => 'Idiomas', 'valor' => (string) count($idiomas)],
@@ -198,7 +207,7 @@ final readonly class ContenidoDePortada
     }
 
     /**
-     * Until a group is published the home states the first active modality of the catalog (presencial as shipped).
+     * Until a group is published the home states the modalities of the official course list it shows instead.
      *
      * @param  list<GrupoOfertado>  $grupos
      * @param  list<ModalidadDelCatalogo>  $catalogo
@@ -206,7 +215,9 @@ final readonly class ContenidoDePortada
      */
     private function modalidades(array $grupos, array $catalogo): array
     {
-        $publicadas = array_map(fn (GrupoOfertado $grupo): string => $grupo->modalidad, $grupos);
+        $publicadas = $grupos === []
+            ? array_merge(...array_values(array_map(fn (array $filas): array => array_column($filas, 2), InformacionDelCentro::HORARIOS)))
+            : array_map(fn (GrupoOfertado $grupo): string => $grupo->modalidad, $grupos);
         $modalidades = array_values(array_filter($catalogo, fn (ModalidadDelCatalogo $modalidad): bool => in_array($modalidad->nombre, $publicadas, true)));
         $activas = array_values(array_filter($catalogo, fn (ModalidadDelCatalogo $modalidad): bool => $modalidad->activo));
 

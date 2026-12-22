@@ -9,7 +9,7 @@ use App\Modules\Tramites\Enums\SeccionDePortada;
 // Which home sections are shown and linked from the menus, so no page links to a hidden one.
 final readonly class SeccionesVisibles
 {
-    private const array EN_LA_CABECERA = ['idiomas', 'requisitos', 'oferta', 'costos', 'preguntas'];
+    private const array EN_LA_CABECERA = ['idiomas', 'requisitos', 'oferta', 'costos', 'tramites', 'noticias'];
 
     /**
      * @param  array<string, array{visible: bool}>  $apartados  keyed by SeccionDePortada value

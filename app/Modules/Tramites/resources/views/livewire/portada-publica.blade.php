@@ -1,19 +1,21 @@
 @php
+    use App\Modules\Tramites\Enums\SeccionDePortada;
+    use App\Modules\Tramites\Support\InformacionDelCentro;
     use App\Modules\Tramites\Support\SeccionesVisibles;
     use App\Shared\Ui\Formato;
     use Illuminate\Support\Arr;
 
     $primerIdioma = collect($idiomas)->firstWhere('grupos', '>', 0)['nombre'] ?? ($idiomas[0]['nombre'] ?? '');
-    $nombresDeIdiomas = array_column($idiomas, 'nombre');
+    $nombresDeIdiomas = array_column($idiomas ?: InformacionDelCentro::IDIOMAS, 'nombre');
     $etiquetasDeModalidad = array_column($modalidades, 'nombre');
     $conteos = collect($grupos)->groupBy('idioma')->map(fn ($deIdioma) => $deIdioma->countBy('modalidad')->put('Todas', $deIdioma->count()));
     $vacantes = fn ($grupo) => match (true) {
-        ! $grupo->abierto => ['Próximamente', 'text-marino-800/75'],
+        ! $grupo->abierto => [$oferta->matriculaAbierta ? 'Matrícula por abrir' : 'Matrícula desde el '.Formato::diaYMes($oferta->matriculaInicio), 'text-marino-800/75'],
         $grupo->vacantes === 0 => ['Sin vacantes', 'text-marino-800/75'],
         default => [$grupo->vacantes.($grupo->vacantes === 1 ? ' vacante' : ' vacantes'), $grupo->vacantes <= $umbralDePocasVacantes ? 'text-ambar-texto' : 'text-verde-texto'],
     };
     $ciclosDe = fn (int $ciclos): string => match ($ciclos) {
-        0 => 'Por publicar',
+        0 => 'Informes en la oficina',
         1 => '1 (I)',
         default => $ciclos.' (I a '.Formato::romano($ciclos).')',
     };
@@ -30,6 +32,9 @@
     $contenedor = 'mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8';
     $seccion = 'scroll-mt-32 py-20 sm:py-28';
     $nota = 'text-[16px] leading-relaxed text-pretty text-marino-800/80';
+    // The default title speaks of fees by link, which the published list does not split.
+    $tituloDeCostos = $vinculos === [] && $apartados['costos']['titulo'] === SeccionDePortada::Costos->porDefecto()['titulo'] ? 'Costos y tarifas' : $apartados['costos']['titulo'];
+    $tituloDeOferta = $grupos === [] && $apartados['oferta']['titulo'] === SeccionDePortada::Oferta->porDefecto()['titulo'] ? 'Horarios de los cursos' : $apartados['oferta']['titulo'];
     $numero = fn (int $indice): string => str_pad((string) ($indice + 1), 2, '0', STR_PAD_LEFT);
 @endphp
 <div x-data="{ idioma: @js($primerIdioma), modalidad: 'Todas', conteos: @js($conteos) }" class="tema-publico min-h-screen overflow-x-clip bg-white text-marino-900">
@@ -61,10 +66,10 @@
 
     <main id="contenido" x-data="revelarCiln">
         <section id="inicio" class="sobre-oscuro relative isolate flex min-h-[min(86vh,780px)] items-end overflow-hidden bg-marino-950 text-white">
-            <img src="{{ $portada['foto'] }}" alt="" width="2200" height="1238" fetchpriority="high"
-                class="foto-portada absolute inset-0 -z-20 size-full object-cover object-[center_35%]">
-            <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-t from-marino-950/85 via-marino-950/30 to-transparent"></div>
-            <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-r from-marino-950/55 via-marino-950/10 to-transparent"></div>
+            <img src="{{ $portada['foto'] }}" alt="" width="2200" height="1178" fetchpriority="high"
+                class="foto-portada absolute inset-0 -z-20 size-full object-cover object-[center_70%]">
+            <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-t from-marino-950/90 via-marino-950/50 to-marino-950/10"></div>
+            <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-r from-marino-950/70 via-marino-950/35 to-marino-950/20"></div>
             <div class="{{ $contenedor }} w-full pt-28 pb-12 sm:pb-16 lg:pb-20">
                 <div class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-end lg:gap-16">
                     <div class="flex flex-col gap-6">
@@ -127,7 +132,7 @@
                 <div class="py-14 lg:border-r lg:border-marino-900/12 lg:py-24 lg:pr-12">
                     <div class="lg:sticky lg:top-40">
                         <figure data-cortina class="aspect-[3/2] overflow-hidden bg-marino-900/5 lg:aspect-[4/5]">
-                            <img src="{{ asset('images/portada/idiomas.jpg') }}" alt="Estudiante leyendo un libro en la biblioteca" width="1100" height="1650" loading="lazy" class="size-full object-cover">
+                            <img src="{{ asset('images/portada/idiomas.jpg') }}" alt="Obelisco y pabellón de la ciudad universitaria de la UNASAM, en Huaraz" width="1100" height="1650" loading="lazy" class="size-full object-cover">
                         </figure>
                     </div>
                 </div>
@@ -139,7 +144,7 @@
                         @endif
                     </div>
                     @if ($idiomas === [])
-                        <x-portal.vacio titulo="Los idiomas del CILN se publicarán pronto." />
+                        @include('tramites::portada.idiomas')
                     @else
                         <ol class="border-t border-marino-900/15">
                             @foreach ($idiomas as $idioma)
@@ -205,7 +210,7 @@
                     </div>
                 </div>
                 <figure data-cortina class="mt-12 aspect-[16/9] overflow-hidden bg-white/10 sm:aspect-[21/9]">
-                    <img src="{{ asset('images/portada/aula.jpg') }}" alt="Docente dictando clase a un grupo de estudiantes" width="2000" height="1125" loading="lazy" class="size-full object-cover">
+                    <img src="{{ asset('images/portada/aula.jpg') }}" alt="Vista panorámica de la ciudad universitaria de la UNASAM" width="2000" height="551" loading="lazy" class="size-full object-cover">
                 </figure>
                 <ol class="grid grid-cols-[minmax(0,1fr)] pt-4 pb-20 sm:-mx-6 sm:grid-cols-2 lg:-mx-8 sm:pb-28 lg:grid-cols-4">
                     @foreach ($pasos as ['titulo' => $paso, 'detalle' => $detalle])
@@ -228,7 +233,7 @@
         <section id="oferta" aria-labelledby="titulo-oferta" class="{{ $seccion }}">
             <div class="{{ $contenedor }} flex flex-col gap-8">
                 <div data-revelar class="flex flex-wrap items-end justify-between gap-6">
-                    <x-publico.titulo id="titulo-oferta" :editar="$atajos['oferta'] ?? null" :etiqueta="trim($apartados['oferta']['etiqueta'].' '.$oferta?->periodo)">{{ $apartados['oferta']['titulo'] }}</x-publico.titulo>
+                    <x-publico.titulo id="titulo-oferta" :editar="$atajos['oferta'] ?? null" :etiqueta="trim($apartados['oferta']['etiqueta'].' '.$oferta?->periodo)">{{ $tituloDeOferta }}</x-publico.titulo>
                     @if ($grupos !== [] && count($modalidades) > 1)
                         <div role="group" aria-label="Modalidad" class="flex max-w-full flex-wrap border border-marino-900/25">
                             @foreach (['Todas', ...$etiquetasDeModalidad] as $modalidad)
@@ -240,7 +245,7 @@
                 </div>
 
                 @if ($grupos === [])
-                    <x-portal.vacio titulo="La oferta del próximo periodo se publicará pronto.">Mientras tanto, cree su cuenta para matricularse cuando abra la matrícula.</x-portal.vacio>
+                    @include('tramites::portada.horarios')
                 @else
                     <div data-revelar class="flex flex-col gap-6">
                         <div role="group" aria-label="Idioma" class="flex gap-1 overflow-x-auto border-b border-marino-900/15">
@@ -353,7 +358,7 @@
                     </div>
                 </div>
                 <figure data-cortina class="relative min-h-[360px] overflow-hidden bg-marino-900/5 sm:min-h-[460px]">
-                    <img src="{{ asset('images/portada/clasificacion.jpg') }}" alt="Estudiantes escribiendo en sus cuadernos durante una clase" width="1600" height="900" loading="lazy" class="absolute inset-0 size-full object-cover">
+                    <img src="{{ asset('images/portada/clasificacion.jpg') }}" alt="Ciudad universitaria de la UNASAM, con los cerros de Huaraz al fondo" width="1600" height="804" loading="lazy" class="absolute inset-0 size-full object-cover">
                 </figure>
             </div>
         </section>
@@ -408,14 +413,14 @@
             <div class="{{ $contenedor }} flex flex-col gap-12">
                 <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-24">
                     <div data-revelar>
-                        <x-publico.titulo id="titulo-costos" :editar="$atajos['costos'] ?? null" :etiqueta="$apartados['costos']['etiqueta']">{{ $apartados['costos']['titulo'] }}</x-publico.titulo>
+                        <x-publico.titulo id="titulo-costos" :editar="$atajos['costos'] ?? null" :etiqueta="$apartados['costos']['etiqueta']">{{ $tituloDeCostos }}</x-publico.titulo>
                     </div>
                     @if ($apartados['costos']['introduccion'])
                         <p data-revelar style="--orden: 1" class="{{ $nota }}">{{ $apartados['costos']['introduccion'] }}</p>
                     @endif
                 </div>
                 @if ($vinculos === [])
-                    <x-portal.vacio titulo="Las tarifas se publicarán pronto." />
+                    @include('tramites::portada.costos')
                 @else
                     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,330px),1fr))] gap-x-10 gap-y-12">
                         @foreach ($vinculos as $vinculo)
@@ -442,6 +447,20 @@
                 @if ($tarifasDesde)
                     <span class="text-[13.5px] text-marino-800/75">Tarifas vigentes desde el {{ Formato::fechaLarga($tarifasDesde) }}.</span>
                 @endif
+            </div>
+        </section>
+        @endif
+
+        @if ($visible('tramites'))
+        <section id="tramites" aria-labelledby="titulo-tramites" class="{{ $seccion }}">
+            <div class="{{ $contenedor }} flex flex-col gap-12">
+                <div data-revelar class="flex flex-col gap-5">
+                    <x-publico.titulo id="titulo-tramites" :editar="$atajos['tramites'] ?? null" :etiqueta="$apartados['tramites']['etiqueta']">{{ $apartados['tramites']['titulo'] }}</x-publico.titulo>
+                    @if ($apartados['tramites']['introduccion'])
+                        <p class="max-w-[620px] {{ $nota }}">{{ $apartados['tramites']['introduccion'] }}</p>
+                    @endif
+                </div>
+                @include('tramites::portada.tramites')
             </div>
         </section>
         @endif
@@ -473,6 +492,20 @@
                     </ol>
                 </div>
             </section>
+        @endif
+
+        @if ($visible('noticias'))
+        <section id="noticias" aria-labelledby="titulo-noticias" class="{{ $seccion }} border-t border-marino-900/10 bg-papel">
+            <div class="{{ $contenedor }} flex flex-col gap-12">
+                <div data-revelar class="flex flex-col gap-5">
+                    <x-publico.titulo id="titulo-noticias" :editar="$atajos['noticias'] ?? null" :etiqueta="$apartados['noticias']['etiqueta']">{{ $apartados['noticias']['titulo'] }}</x-publico.titulo>
+                    @if ($apartados['noticias']['introduccion'])
+                        <p class="max-w-[620px] {{ $nota }}">{{ $apartados['noticias']['introduccion'] }}</p>
+                    @endif
+                </div>
+                @include('tramites::portada.noticias')
+            </div>
+        </section>
         @endif
 
         @if ($visible('preguntas'))

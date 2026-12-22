@@ -2,7 +2,7 @@
 <div {{ $attributes->class(['flex flex-col gap-4', 'items-center text-center' => $centrado]) }}>
     @if ($etiqueta)
         <span @class(['flex items-center gap-2 text-[13.5px] font-medium', 'text-celeste-200' => $claro, 'text-marino-800/80' => ! $claro])>
-            <span aria-hidden="true" @class(['size-1.5', 'bg-celeste-300' => $claro, 'bg-real-600' => ! $claro])></span>
+            <span aria-hidden="true" class="size-1.5 bg-dorado-500"></span>
             {{ $etiqueta }}
         </span>
     @endif

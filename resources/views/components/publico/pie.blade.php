@@ -16,7 +16,7 @@
         $redes ??= $marco['redes'];
     }
 @endphp
-<footer {{ $attributes->class('sobre-oscuro border-t-4 border-real-600 bg-marino-950 text-white') }}>
+<footer {{ $attributes->class('sobre-oscuro border-t-4 border-dorado-500 bg-marino-950 text-white') }}>
     <div @class(['mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-14 pb-10 sm:px-6 lg:px-8', 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.3fr)]' => $verificar, 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' => ! $verificar])>
         <div class="flex flex-col gap-4">
             <span class="flex items-center gap-3">

@@ -4,7 +4,7 @@
 @endphp
 <header x-data="cabeceraCiln" x-bind:class="{ 'shadow-cabecera': desplazada || menu }"
     {{ $attributes->class('sticky top-0 z-30 border-b border-marino-900/12 bg-white transition-shadow duration-300') }}>
-    <div class="sobre-oscuro bg-marino-900 text-[13px] text-celeste-100/85">
+    <div class="sobre-oscuro border-b-3 border-dorado-500 bg-marino-900 text-[13px] text-celeste-100/85">
         <div class="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-1.5 sm:px-6 lg:px-8">
             <a href="https://www.unasam.edu.pe" class="truncate transition-colors hover:text-white">Universidad Nacional Santiago Antúnez de Mayolo</a>
             <nav aria-label="Accesos" class="flex shrink-0 items-center divide-x divide-white/20">

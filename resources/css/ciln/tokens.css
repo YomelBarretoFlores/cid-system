@@ -54,16 +54,18 @@
     --color-institucional: #33465e;
     --color-institucional-oscuro: #26364a;
 
-    /* Public website: marino follows the petrol blue of the CILN emblem (#045484), real the UNASAM blue (#0058a4) and celeste the UNASAM light blue (#1484c0). */
-    --color-marino-950: #021a29;
-    --color-marino-900: #032b45;
-    --color-marino-800: #033d60;
-    --color-marino-700: #045484;
-    --color-real-600: #0058a4;
-    --color-real-500: #1471b8;
-    --color-celeste-500: #1484c0;
-    --color-celeste-400: #45a5d9;
-    --color-celeste-300: #83c4e7;
+    /* Public website, in the UNASAM colours: marino and dorado are the blue and gold of the university's own notice pages, real and celeste the blues of unasam.edu.pe. */
+    --color-dorado-500: #f2b705;
+    --color-dorado-300: #f8d668;
+    --color-marino-950: #071d40;
+    --color-marino-900: #0b2a5b;
+    --color-marino-800: #173b75;
+    --color-marino-700: #214a8f;
+    --color-real-600: #2d529f;
+    --color-real-500: #3f68bd;
+    --color-celeste-500: #1b86b8;
+    --color-celeste-400: #3aabdd;
+    --color-celeste-300: #83c9ea;
     --color-celeste-200: #b5ddf2;
     --color-celeste-100: #daeef9;
     --color-celeste-50: #eef7fd;

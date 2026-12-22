@@ -14,7 +14,9 @@ enum SeccionDePortada: string
     case Clasificacion = 'clasificacion';
     case Ruta = 'ruta';
     case Costos = 'costos';
+    case Tramites = 'tramites';
     case Fechas = 'fechas';
+    case Noticias = 'noticias';
     case Preguntas = 'preguntas';
     case Empieza = 'empieza';
 
@@ -28,7 +30,9 @@ enum SeccionDePortada: string
             self::Clasificacion => 'Examen de clasificación',
             self::Ruta => 'Ruta de aprendizaje',
             self::Costos => 'Costos',
+            self::Tramites => 'Trámites y formularios',
             self::Fechas => 'Calendario',
+            self::Noticias => 'Noticias y comunicados',
             self::Preguntas => 'Preguntas frecuentes',
             self::Empieza => 'Matrícula en línea',
         };
@@ -43,7 +47,9 @@ enum SeccionDePortada: string
             self::Oferta => 'Horarios',
             self::Clasificacion => 'Clasificación',
             self::Costos => 'Costos',
+            self::Tramites => 'Trámites',
             self::Fechas => 'Calendario',
+            self::Noticias => 'Noticias',
             self::Preguntas => 'Preguntas',
             default => null,
         };
@@ -51,7 +57,7 @@ enum SeccionDePortada: string
 
     public function tieneIntroduccion(): bool
     {
-        return ! in_array($this, [self::Centro, self::Oferta, self::Fechas], true);
+        return ! in_array($this, [self::Centro, self::Oferta, self::Fechas, self::Noticias], true);
     }
 
     /**
@@ -69,7 +75,9 @@ enum SeccionDePortada: string
             self::Clasificacion => ['Examen de clasificación', '¿Ya conoce el idioma?', 'Rinda el examen de clasificación y, según su resultado, empiece en un ciclo superior sin cursar desde el ciclo I.'],
             self::Ruta => ['Plan de estudios', 'Ruta de aprendizaje', 'Cada nivel agrupa varios ciclos. El estudiante avanza de un ciclo al siguiente al aprobarlo.'],
             self::Costos => ['TUPA / TUSNE', 'Costos según su vínculo con la UNASAM', 'Pague en el Banco de la Nación, Págalo.pe o la caja de la universidad y registre su recibo en el portal.'],
+            self::Tramites => ['Trámites', 'Trámites y formularios', 'Requisitos, costos y formato de solicitud de las constancias, los certificados y los exámenes.'],
             self::Fechas => ['Calendario', 'Fechas del periodo', null],
+            self::Noticias => ['Actualidad', 'Noticias y comunicados', null],
             self::Preguntas => ['Orientación', 'Preguntas frecuentes', 'Lo que más consultan los postulantes y estudiantes del CILN.'],
             self::Empieza => ['Huaraz, Áncash', 'Matrícula en línea', 'Cree su cuenta, registre su pago y elija su horario. El CILN valida su recibo y su ficha de matrícula se descarga al instante.'],
         };
