@@ -6,7 +6,7 @@
     use Illuminate\Support\Arr;
 
     $primerIdioma = collect($idiomas)->firstWhere('grupos', '>', 0)['nombre'] ?? ($idiomas[0]['nombre'] ?? '');
-    $nombresDeIdiomas = array_column($idiomas ?: InformacionDelCentro::IDIOMAS, 'nombre');
+    $nombresDeIdiomas = [...array_column($idiomas, 'nombre'), ...$otrosIdiomas];
     $etiquetasDeModalidad = array_column($modalidades, 'nombre');
     $conteos = collect($grupos)->groupBy('idioma')->map(fn ($deIdioma) => $deIdioma->countBy('modalidad')->put('Todas', $deIdioma->count()));
     $vacantes = fn ($grupo) => match (true) {
@@ -109,72 +109,15 @@
         @endif
 
         @if ($visible('idiomas'))
-        <section id="idiomas" aria-labelledby="titulo-idiomas" class="scroll-mt-32 border-t border-marino-900/12">
-            <div class="{{ $contenedor }} grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                <div class="py-14 lg:border-r lg:border-marino-900/12 lg:py-20 lg:pr-12">
-                    <div class="lg:sticky lg:top-40">
-                        <figure data-cortina class="aspect-[3/2] overflow-hidden bg-marino-900/5 lg:aspect-[4/5]">
-                            <img src="{{ asset('images/portada/idiomas.jpg') }}" alt="Obelisco y pabellón de la ciudad universitaria de la UNASAM, en Huaraz" width="1100" height="1650" loading="lazy" class="size-full object-cover">
-                        </figure>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-10 pb-14 lg:py-20 lg:pl-12">
-                    <div data-revelar class="flex flex-col gap-5">
-                        <x-publico.titulo id="titulo-idiomas" :editar="$atajos['idiomas'] ?? null" :etiqueta="$apartados['idiomas']['etiqueta']">{{ $apartados['idiomas']['titulo'] }}</x-publico.titulo>
-                        @if ($apartados['idiomas']['introduccion'])
-                            <p class="max-w-[520px] {{ $nota }}">{{ $apartados['idiomas']['introduccion'] }}</p>
-                        @endif
-                    </div>
-                    @if ($idiomas === [])
-                        @include('tramites::portada.idiomas')
-                    @else
-                        <ol class="border-t border-marino-900/15">
-                            @foreach ($idiomas as $idioma)
-                                <li data-idioma="{{ $idioma['nombre'] }}" class="border-b border-marino-900/15">
-                                    <div data-revelar style="--orden: {{ $loop->index % 4 }}" class="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 py-8 sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-                                        <span class="pt-2 font-display text-[15px] font-semibold text-real-600 tabular-nums">{{ $numero($loop->index) }}</span>
-                                        <div class="flex flex-col gap-5">
-                                            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                                                <span class="flex items-center gap-3">
-                                                    <x-ciln.hoja-bandera :idioma="$idioma['nombre']" size="30" forma="rect" />
-                                                    <span class="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]">{{ $idioma['nombre'] }}</span>
-                                                </span>
-                                                @if ($visible('oferta'))
-                                                    <a href="#oferta" x-on:click="idioma = @js($idioma['nombre'])" class="group flex items-center gap-2 text-[14.5px] font-semibold text-real-600 hover:text-marino-900">
-                                                        <span>{{ $idioma['grupos'] }} {{ $idioma['grupos'] === 1 ? 'grupo' : 'grupos' }} · Ver horarios</span>
-                                                        <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
-                                                    </a>
-                                                @endif
-                                            </div>
-                                            <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-[14.5px] xl:grid-cols-[auto_auto_minmax(0,1fr)_auto]">
-                                                <div class="flex flex-col gap-0.5">
-                                                    <dt class="text-[13px] text-marino-900/80">Ciclos</dt>
-                                                    <dd class="font-semibold">{{ $ciclosDe($idioma['ciclos']) }}</dd>
-                                                </div>
-                                                @if ($idioma['horas'])
-                                                    <div class="flex flex-col gap-0.5">
-                                                        <dt class="text-[13px] text-marino-900/80">Horas lectivas por ciclo</dt>
-                                                        <dd class="font-semibold tabular-nums">{{ $idioma['horas'][0] === $idioma['horas'][1] ? $idioma['horas'][0] : $idioma['horas'][0].' a '.$idioma['horas'][1] }}</dd>
-                                                    </div>
-                                                @endif
-                                                <div class="flex flex-col gap-0.5">
-                                                    <dt class="text-[13px] text-marino-900/80">Modalidades</dt>
-                                                    <dd class="font-semibold">{{ $idioma['modalidades'] === [] ? 'Sin grupos en este periodo' : Arr::join($idioma['modalidades'], ', ', ' y ') }}</dd>
-                                                </div>
-                                                @if ($idioma['matriculaDesde'])
-                                                    <div class="flex flex-col gap-0.5">
-                                                        <dt class="text-[13px] text-marino-900/80">Matrícula desde</dt>
-                                                        <dd class="font-semibold whitespace-nowrap tabular-nums">S/ {{ $idioma['matriculaDesde'] }}</dd>
-                                                    </div>
-                                                @endif
-                                            </dl>
-                                        </div>
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ol>
+        <section id="idiomas" aria-labelledby="titulo-idiomas" class="{{ $seccion }}">
+            <div class="{{ $contenedor }} flex flex-col gap-10">
+                <div data-revelar class="flex flex-col gap-4">
+                    <x-publico.titulo id="titulo-idiomas" :editar="$atajos['idiomas'] ?? null" :etiqueta="$apartados['idiomas']['etiqueta']">{{ $apartados['idiomas']['titulo'] }}</x-publico.titulo>
+                    @if ($apartados['idiomas']['introduccion'])
+                        <p class="max-w-[620px] {{ $nota }}">{{ $apartados['idiomas']['introduccion'] }}</p>
                     @endif
                 </div>
+                @include('tramites::portada.idiomas')
             </div>
         </section>
         @endif
@@ -366,7 +309,7 @@
                     </div>
                 </div>
                 <figure data-cortina class="relative min-h-[360px] overflow-hidden bg-marino-900/5 sm:min-h-[460px]">
-                    <img src="{{ asset('images/portada/clasificacion.jpg') }}" alt="Ciudad universitaria de la UNASAM, con los cerros de Huaraz al fondo" width="1600" height="804" loading="lazy" class="absolute inset-0 size-full object-cover">
+                    <img src="{{ asset('images/portada/clasificacion.jpg') }}" alt="Estudiantes y docentes atentos en el auditorio de la UNASAM" width="1200" height="1080" loading="lazy" class="absolute inset-0 size-full object-cover">
                 </figure>
             </div>
         </section>

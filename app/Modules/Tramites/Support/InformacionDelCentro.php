@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Support;
 
+use Illuminate\Support\Str;
+
 // What the CILN has officially published (course list of December 2026, fee and requirement posters). The home shows
 // the programs, languages, schedules and fees below only while the catalogs of the system are empty.
 final class InformacionDelCentro
@@ -12,15 +14,15 @@ final class InformacionDelCentro
 
     public const string FUT = 'documentos/fut-centro-de-idiomas.pdf';
 
-    /** @var list<array{nombre: string, ciclos: array{int, int, int}|null}> cycles of the basic, intermediate and advanced levels */
+    /** @var list<array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string}> cycles of the basic, intermediate and advanced levels */
     public const array IDIOMAS = [
-        ['nombre' => 'Inglés', 'ciclos' => [10, 10, 6]],
-        ['nombre' => 'Francés', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Italiano', 'ciclos' => [4, 4, 4]],
-        ['nombre' => 'Portugués', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Quechua ancashino', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Alemán', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Japonés', 'ciclos' => null],
+        ['nombre' => 'Inglés', 'ciclos' => [10, 10, 6], 'saludo' => 'Hello', 'foto' => 'images/portada/idiomas/ingles.webp'],
+        ['nombre' => 'Francés', 'ciclos' => [6, 6, 6], 'saludo' => 'Bonjour', 'foto' => 'images/portada/idiomas/frances.webp'],
+        ['nombre' => 'Italiano', 'ciclos' => [4, 4, 4], 'saludo' => 'Ciao', 'foto' => 'images/portada/idiomas/italiano.webp'],
+        ['nombre' => 'Portugués', 'ciclos' => [6, 6, 6], 'saludo' => 'Olá', 'foto' => 'images/portada/idiomas/portugues.webp'],
+        ['nombre' => 'Quechua ancashino', 'ciclos' => [6, 6, 6], 'saludo' => 'Nuestra lengua está viva', 'foto' => 'images/portada/idiomas/quechua.webp'],
+        ['nombre' => 'Alemán', 'ciclos' => [6, 6, 6], 'saludo' => 'Hallo', 'foto' => 'images/portada/idiomas/aleman.webp'],
+        ['nombre' => 'Japonés', 'ciclos' => null, 'saludo' => 'Konnichiwa', 'foto' => 'images/portada/idiomas/japones.webp'],
     ];
 
     /** @var array<string, list<array{string, string, string}>> level, hours and modality of each group */
@@ -86,7 +88,7 @@ final class InformacionDelCentro
             'nombre' => 'Idiomas para posgrado',
             'para' => 'Inglés e italiano para el requisito de idioma de maestrías y doctorados.',
             'inicio' => null,
-            'datos' => ['Días' => 'Lunes a viernes; inglés intermedio, sábados y domingos', 'Horario' => '7:00 a 10:00 p. m., de lunes a viernes', 'Duración del nivel' => '3 meses', 'Modalidad' => 'Virtual', 'Matrícula' => 'S/ 50.00', 'Pensión mensual' => 'S/ 240.00'],
+            'datos' => ['Días' => 'Lunes a viernes; inglés intermedio, sábados y domingos', 'Horario' => '7:00 a 10:00 p. m., de lunes a viernes', 'Duración del nivel' => '3 meses', 'Modalidad' => 'Virtual, con clases en vivo', 'Matrícula' => 'S/ 50.00', 'Pensión mensual' => 'S/ 240.00'],
             'primerMes' => 'S/ 290.00',
         ],
     ];
@@ -146,6 +148,9 @@ final class InformacionDelCentro
             ['nombre' => 'Examen de suficiencia, pregrado', 'para' => 'Para demostrar el dominio de un nivel sin cursarlo.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 200.00 por nivel', 'aviso' => self::AVISO_DE_SUFICIENCIA],
             ['nombre' => 'Examen de suficiencia, posgrado', 'para' => 'Para demostrar el dominio de un nivel exigido en maestrías y doctorados.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 320.00 por nivel', 'aviso' => self::AVISO_DE_SUFICIENCIA],
         ],
+        'Otros' => [
+            ['nombre' => 'Media beca', 'para' => 'Se solicita con el FUT. La oficina del centro informa sobre las modalidades.', 'requisitos' => ['FUT, indicando la modalidad de la beca'], 'costo' => 'Informes en la oficina'],
+        ],
     ];
 
     /** @var list<array{fecha: string, titulo: string, detalle: string, enlace: string, accion: string}> */
@@ -163,4 +168,19 @@ final class InformacionDelCentro
         'Instagram' => 'https://www.instagram.com/centro_de_idiomas_unasam',
         'TikTok' => 'https://www.tiktok.com/@cid.unasam',
     ];
+
+    /**
+     * The center may register a language under a longer or shorter name ("Quechua", "Inglés británico"), so the first word decides.
+     *
+     * @return array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string}|null
+     */
+    public static function idioma(string $nombre): ?array
+    {
+        return array_find(self::IDIOMAS, fn (array $idioma): bool => self::raiz($idioma['nombre']) === self::raiz($nombre));
+    }
+
+    private static function raiz(string $nombre): string
+    {
+        return Str::lower(Str::before(Str::ascii($nombre).' ', ' '));
+    }
 }

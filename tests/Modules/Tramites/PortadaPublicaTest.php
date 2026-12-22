@@ -16,6 +16,7 @@ use App\Modules\Pagos\Models\Concepto;
 use App\Modules\Pagos\Models\FuenteDeConcepto;
 use App\Modules\Pagos\Models\Tarifa;
 use App\Modules\Personas\Models\Persona;
+use App\Modules\Tramites\Support\InformacionDelCentro;
 use Carbon\CarbonImmutable;
 use Tests\Support\PortalDocente;
 
@@ -188,7 +189,7 @@ it('sums up the period in a band of figures under the headline', function (): vo
     preg_match('/<dl[^>]*aria-label="Cifras del periodo"[^>]*>.*?<\/dl>/s', $this->get('/')->assertOk()->getContent(), $banda);
 
     expect(preg_replace('/\s+/', ' ', trim(strip_tags($banda[0] ?? ''))))
-        ->toBe('Idiomas 2 Grupos con vacantes 1 Ciclos por idioma 3 Inicio de clases 3 nov');
+        ->toBe('Idiomas 7 Grupos con vacantes 1 Ciclos por idioma 3 Inicio de clases 3 nov');
 });
 
 it('describes each language with its cycles, teaching hours, modalities with groups and the lowest enrollment fee', function (): void {
@@ -255,10 +256,23 @@ it('names the seven languages, their schedules and fees from the official lists 
         ->assertDontSeeText('Próximamente');
 });
 
-it('lets the catalog replace the official lists as soon as the center registers its own languages', function (): void {
-    Idioma::factory()->create(['nombre' => 'Inglés']);
+it('keeps the seven official languages when the center has registered only some, without repeating one or showing a retired one', function (): void {
+    Idioma::factory()->create(['nombre' => 'Inglés británico']);
+    Idioma::factory()->create(['nombre' => 'Quechua']);
+    Idioma::factory()->create(['nombre' => 'Japonés', 'activo' => false]);
 
-    $this->get('/')->assertOk()->assertSee('data-idioma="Inglés"', false)->assertDontSee('data-idioma="Japonés"', false);
+    preg_match_all('/data-idioma="([^"]+)"/', $this->get('/')->assertOk()->getContent(), $idiomas);
+
+    expect($idiomas[1])->toEqualCanonicalizing(['Inglés británico', 'Quechua', 'Francés', 'Italiano', 'Portugués', 'Alemán']);
+});
+
+it('shows every official language with its greeting and a picture that exists', function (): void {
+    $portada = $this->get('/')->assertOk()->assertSeeText('Bonjour')->assertSeeText('Konnichiwa');
+
+    foreach (InformacionDelCentro::IDIOMAS as ['foto' => $foto]) {
+        $portada->assertSee(asset($foto), false);
+        expect(public_path($foto))->toBeFile();
+    }
 });
 
 it('offers the request form to download, with the requirements and cost of each procedure, and the news of the center', function (): void {

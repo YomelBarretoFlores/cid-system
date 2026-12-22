@@ -1,6 +1,6 @@
 @use('App\Modules\Tramites\Support\InformacionDelCentro')
 @php($primero = array_key_first(InformacionDelCentro::HORARIOS))
-<div data-revelar x-data="{ curso: @js($primero) }" class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-14">
+<div data-revelar x-data="{ curso: @js($primero) }" x-on:elegir-idioma.window="curso = $event.detail" class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-14">
     <div class="flex min-w-0 flex-col gap-5">
         <p class="text-[14px] text-plomo">Listado oficial de cursos de {{ InformacionDelCentro::MES }}.</p>
         <div role="group" aria-label="Idioma" class="flex flex-wrap gap-2">

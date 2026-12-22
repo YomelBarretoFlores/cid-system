@@ -73,6 +73,7 @@ final readonly class ContenidoDePortada
         $tarifas = ($this->tarifasVigentes)($ahora->startOfDay());
         $catalogo = ($this->catalogoDeModalidades)();
         $idiomas = $this->idiomas($grupos, $catalogo, $this->menorMonto($tarifas, TipoConcepto::Matricula));
+        $otrosIdiomas = $this->otrosIdiomas();
         $gruposConVacantes = count(array_filter($grupos, fn (GrupoOfertado $grupo): bool => $grupo->abierto && $grupo->vacantes > 0));
         $institucion = ($this->datosInstitucionales)();
         $parametros = ($this->parametrosDelSistema)();
@@ -86,8 +87,9 @@ final readonly class ContenidoDePortada
             'grupos' => $grupos,
             'modalidades' => $this->modalidades($grupos, $catalogo),
             'idiomas' => $idiomas,
+            'otrosIdiomas' => $otrosIdiomas,
             'gruposConVacantes' => $gruposConVacantes,
-            'cifras' => $this->cifras($idiomas, $gruposConVacantes, $oferta),
+            'cifras' => $this->cifras($idiomas, count($otrosIdiomas), $gruposConVacantes, $oferta),
             'examen' => [
                 'tarifas' => array_values(array_filter($tarifas, fn (TarifaVigente $tarifa): bool => $tarifa->tipo === TipoConcepto::ExamenClasificacion)),
                 'diasDeVigencia' => $parametros->diasVigenciaClasificacion,
@@ -182,14 +184,26 @@ final readonly class ContenidoDePortada
     }
 
     /**
+     * The official languages the center has not registered yet; one it registered and retired stays out.
+     *
+     * @return list<string>
+     */
+    private function otrosIdiomas(): array
+    {
+        $registrados = array_map(fn (IdiomaDelCatalogo $idioma): ?string => InformacionDelCentro::idioma($idioma->nombre)['nombre'] ?? null, ($this->catalogoDeIdiomas)());
+
+        return array_values(array_diff(array_column(InformacionDelCentro::IDIOMAS, 'nombre'), $registrados));
+    }
+
+    /**
      * @param  list<array{nombre: string, ciclos: int, grupos: int, horas: array{int, int}|null, modalidades: list<string>, matriculaDesde: string|null}>  $idiomas
      * @return list<array{etiqueta: string, valor: string}>
      */
-    private function cifras(array $idiomas, int $gruposConVacantes, ?OfertaDelPeriodo $oferta): array
+    private function cifras(array $idiomas, int $otrosIdiomas, int $gruposConVacantes, ?OfertaDelPeriodo $oferta): array
     {
         if ($idiomas === []) {
             return [
-                ['etiqueta' => 'Idiomas', 'valor' => (string) count(InformacionDelCentro::IDIOMAS)],
+                ['etiqueta' => 'Idiomas', 'valor' => (string) $otrosIdiomas],
                 ['etiqueta' => 'Grupos en '.InformacionDelCentro::MES, 'valor' => (string) array_sum(array_map(count(...), InformacionDelCentro::HORARIOS))],
                 ['etiqueta' => 'Niveles: básico, intermedio y avanzado', 'valor' => '3'],
                 ['etiqueta' => 'Inicio de clases', 'valor' => 'Cada mes'],
@@ -199,7 +213,7 @@ final readonly class ContenidoDePortada
         $ciclos = max(array_column($idiomas, 'ciclos'));
 
         return [
-            ['etiqueta' => 'Idiomas', 'valor' => (string) count($idiomas)],
+            ['etiqueta' => 'Idiomas', 'valor' => (string) (count($idiomas) + $otrosIdiomas)],
             ['etiqueta' => 'Grupos con vacantes', 'valor' => (string) $gruposConVacantes],
             ['etiqueta' => 'Ciclos por idioma', 'valor' => (string) $ciclos],
             ['etiqueta' => 'Inicio de clases', 'valor' => $oferta instanceof OfertaDelPeriodo ? Formato::diaYMes($oferta->clasesInicio) : 'Por anunciar'],
