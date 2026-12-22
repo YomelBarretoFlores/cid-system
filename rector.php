@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -20,4 +21,6 @@ return RectorConfig::configure()
         codeQuality: true,
         earlyReturn: true,
         typeDeclarations: true,
-    );
+    )
+    // Laravel calls run() on every seeder, and an empty down() documents a migration that cannot be undone.
+    ->withSkip([RemoveEmptyClassMethodRector::class]);

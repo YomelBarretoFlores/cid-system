@@ -117,7 +117,7 @@ final class Formato
         $centena = intdiv($numero, 100);
         $resto = $numero % 100;
         $partes = array_filter([
-            $centena === 0 ? null : ($numero === 100 ? 'cien' : self::CENTENAS[$centena] ?? ''),
+            $centena === 0 ? null : ($numero === 100 ? 'cien' : self::CENTENAS[$centena]),
             $resto === 0 && $numero > 0 ? null : self::decenas($resto),
         ]);
         $texto = implode(' ', $partes);

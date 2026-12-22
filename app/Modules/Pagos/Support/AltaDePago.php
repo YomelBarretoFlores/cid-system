@@ -49,7 +49,7 @@ final readonly class AltaDePago
         // Fail fast before storing the receipt; the binding read happens under lock below.
         $this->asegurarMedioDisponible($registro->medioPagoId);
         $this->tarifaAplicable($registro);
-        $archivo = $recibo instanceof UploadedFile && $extension !== null ? $this->guardarRecibo($registro, $recibo, $extension) : [];
+        $archivo = $recibo instanceof UploadedFile ? $this->guardarRecibo($registro, $recibo, $extension) : [];
 
         try {
             // The savepoint keeps a caller's transaction usable after a duplicate number.

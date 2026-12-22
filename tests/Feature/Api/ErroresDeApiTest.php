@@ -6,8 +6,8 @@ use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function (): void {
-    Route::middleware('api')->get('/api/v1/sonda-de-regla', fn () => throw new ReglaDeNegocioIncumplida('El periodo ya está cerrado.'));
-    Route::middleware('web')->get('/sonda-de-regla-web', fn () => throw new ReglaDeNegocioIncumplida('El periodo ya está cerrado.'));
+    Route::middleware('api')->get('/api/v1/sonda-de-regla', fn (): never => throw new ReglaDeNegocioIncumplida('El periodo ya está cerrado.'));
+    Route::middleware('web')->get('/sonda-de-regla-web', fn (): never => throw new ReglaDeNegocioIncumplida('El periodo ya está cerrado.'));
 });
 
 it('answers a business refusal on the API with 422 and its message only', function (): void {
