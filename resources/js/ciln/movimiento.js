@@ -35,28 +35,3 @@ export const revelar = () => ({
         this.observador?.disconnect();
     },
 });
-
-// Splits the headline into words that rise one after another from behind their own line; the server text stays as is for crawlers and screen readers.
-export const titular = () => ({
-    init() {
-        if (quieto()) {
-            return;
-        }
-
-        const palabras = this.$el.textContent.trim().split(/\s+/);
-        this.$el.replaceChildren(
-            ...palabras.flatMap((palabra, orden) => {
-                const marco = document.createElement('span');
-                const envoltura = document.createElement('span');
-                marco.className = 'palabra-marco';
-                envoltura.className = 'palabra';
-                envoltura.textContent = palabra;
-                envoltura.style.setProperty('--orden', String(orden));
-                marco.append(envoltura);
-
-                return orden === 0 ? [marco] : [document.createTextNode(' '), marco];
-            }),
-        );
-        this.$el.classList.add('titular-listo');
-    },
-});

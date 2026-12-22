@@ -54,25 +54,26 @@
     --color-institucional: #33465e;
     --color-institucional-oscuro: #26364a;
 
-    /* Public website, in the UNASAM colours: marino and dorado are the blue and gold of the university's own notice pages, real and celeste the blues of unasam.edu.pe. */
-    --color-dorado-500: #f2b705;
-    --color-dorado-300: #f8d668;
-    --color-marino-950: #071d40;
-    --color-marino-900: #0b2a5b;
-    --color-marino-800: #173b75;
-    --color-marino-700: #214a8f;
-    --color-real-600: #2d529f;
-    --color-real-500: #3f68bd;
-    --color-celeste-500: #1b86b8;
-    --color-celeste-400: #3aabdd;
-    --color-celeste-300: #83c9ea;
-    --color-celeste-200: #b5ddf2;
-    --color-celeste-100: #daeef9;
-    --color-celeste-50: #eef7fd;
+    /* Public website: real-600, real-500, dorado-500 and plomo are the exact RGB values of the UNASAM identity manual (RCU 095-2024), and marino darkens its main blue. */
+    --color-dorado-500: #f2c668;
+    --color-dorado-300: #f8dfa6;
+    --color-marino-950: #0a2447;
+    --color-marino-900: #0f3463;
+    --color-marino-800: #174880;
+    --color-marino-700: #1a559c;
+    --color-real-600: #1d61b5;
+    --color-real-500: #2385f7;
+    --color-plomo: #6c6877;
+    --color-celeste-500: #1b78c8;
+    --color-celeste-400: #4d9ff9;
+    --color-celeste-300: #8cc1fb;
+    --color-celeste-200: #bddcfd;
+    --color-celeste-100: #deedfe;
+    --color-celeste-50: #f1f7ff;
     --color-plata-300: #c5cad3;
     --color-plata-100: #eceef2;
-    --color-papel: #f7f6f2;
-    --color-papel-oscuro: #eeece5;
+    --color-papel: #f5f7fa;
+    --color-papel-oscuro: #e9edf3;
     /* Soft tints of the flag leaves, for the language cards. */
     --color-hoja-celeste: #dcebfa;
     --color-hoja-rojo: #fbe2de;

@@ -7,6 +7,7 @@
         'border-marino-900/40 bg-white text-marino-900 hover:border-marino-900 hover:bg-celeste-50' => $variante === 'claro',
         'border-white/60 bg-transparent text-white hover:border-white hover:bg-white/10' => $variante === 'contorno',
         'border-white bg-white text-marino-900 hover:border-celeste-100 hover:bg-celeste-100' => $variante === 'blanco',
+        'border-dorado-500 bg-dorado-500 text-marino-950 hover:border-dorado-300 hover:bg-dorado-300' => $variante === 'dorado',
         'px-6 py-3 text-[15px]' => $tamano === 'grande',
         'px-5 py-2.5 text-[14.5px]' => $tamano === 'normal',
         'px-3.5 py-2 text-[14px]' => $tamano === 'compacto',

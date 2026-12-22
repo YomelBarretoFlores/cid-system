@@ -15,6 +15,15 @@ export default defineConfig({
                 bunny('Schibsted Grotesk', {
                     weights: [500, 600, 700],
                 }),
+                // The public pages use the typefaces of the UNASAM identity manual.
+                bunny('Montserrat', {
+                    weights: [500, 600, 700],
+                    preload: false,
+                }),
+                bunny('Roboto', {
+                    weights: [400, 500, 600, 700],
+                    preload: false,
+                }),
             ],
         }),
         tailwindcss(),

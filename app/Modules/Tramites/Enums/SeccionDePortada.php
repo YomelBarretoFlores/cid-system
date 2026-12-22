@@ -7,15 +7,16 @@ namespace App\Modules\Tramites\Enums;
 // The sections of the public home page below the cover, in page order; the cover itself is always shown.
 enum SeccionDePortada: string
 {
-    case Centro = 'centro';
+    case Programas = 'programas';
     case Idiomas = 'idiomas';
-    case Requisitos = 'requisitos';
     case Oferta = 'oferta';
+    case Fechas = 'fechas';
+    case Requisitos = 'requisitos';
     case Clasificacion = 'clasificacion';
-    case Ruta = 'ruta';
     case Costos = 'costos';
     case Tramites = 'tramites';
-    case Fechas = 'fechas';
+    case Ruta = 'ruta';
+    case Centro = 'centro';
     case Noticias = 'noticias';
     case Preguntas = 'preguntas';
     case Empieza = 'empieza';
@@ -24,6 +25,7 @@ enum SeccionDePortada: string
     {
         return match ($this) {
             self::Centro => 'El centro',
+            self::Programas => 'Programas e inicio de clases',
             self::Idiomas => 'Idiomas',
             self::Requisitos => 'Cómo matricularse',
             self::Oferta => 'Horarios y vacantes',
@@ -69,6 +71,7 @@ enum SeccionDePortada: string
     {
         [$etiqueta, $titulo, $introduccion] = match ($this) {
             self::Centro => ['El centro', 'Idiomas para la universidad y la región', null],
+            self::Programas => ['Programas', 'Elija el ritmo que se ajusta a su horario', 'Fechas de inicio, horarios y costo del primer mes de cada programa.'],
             self::Idiomas => ['Oferta académica', 'Idiomas', 'Cada idioma se estudia por ciclos, organizados en niveles. Al aprobar un nivel se solicita el certificado correspondiente.'],
             self::Requisitos => ['Matrícula', 'Cómo matricularse', 'Todo el proceso es en línea: cree su cuenta, registre su pago y elija un grupo con vacantes.'],
             self::Oferta => ['Oferta', 'Horarios y vacantes', null],

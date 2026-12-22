@@ -49,7 +49,7 @@ it('shows today\'s cover, section titles and footer by default, with the address
         ->assertSeeTextInOrder(['El centro', 'Idiomas para la universidad y la región'])
         ->assertSeeTextInOrder(['Oferta académica', 'Cada idioma se estudia por ciclos, organizados en niveles.'])
         ->assertSeeText('Todo el proceso es en línea: cree su cuenta, registre su pago y elija un grupo con vacantes.')
-        ->assertSeeTextInOrder(['TUPA / TUSNE', 'Costos y tarifas', 'Pague en el Banco de la Nación, Págalo.pe o la caja de la universidad y registre su recibo en el portal.'])
+        ->assertSeeTextInOrder(['TUPA / TUSNE', 'Costos y tarifas', 'Pague en la Tesorería del local central de la UNASAM'])
         ->assertSeeText('Quien ya conoce el idioma puede rendir el examen de clasificación.')
         ->assertSeeTextInOrder(['Huaraz, Áncash', 'Matrícula en línea'])
         ->assertSeeText('Huaraz, Áncash. Idiomas extranjeros y lenguas originarias en ciclos por nivel.')

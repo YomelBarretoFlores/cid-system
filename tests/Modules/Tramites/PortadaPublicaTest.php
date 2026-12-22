@@ -249,7 +249,8 @@ it('names the seven languages, their schedules and fees from the official lists 
         ->assertSeeTextInOrder(['Inglés', 'Francés', 'Italiano', 'Portugués', 'Quechua ancashino', 'Alemán', 'Japonés'])
         ->assertSeeText('Básico: 10 ciclos · Intermedio: 10 ciclos · Avanzado: 6 ciclos.')
         ->assertSeeTextInOrder(['Listado oficial de cursos de diciembre de 2026.', 'Básico I', '8:00 a. m. – 9:30 a. m.', 'Presencial'])
-        ->assertSeeTextInOrder(['Matrícula', 'S/ 10.00', 'Pensión mensual', 'S/ 100.00'])
+        ->assertSeeTextInOrder(['Matrícula', 'S/ 20.00', 'Pensión mensual, ciclo regular', 'S/ 100.00', 'Pensión mensual, ciclo acelerado', 'S/ 200.00'])
+        ->assertSeeTextInOrder(['Suficiencia de pregrado, por nivel', 'S/ 200.00', 'Suficiencia de posgrado, por nivel', 'S/ 320.00'])
         ->assertDontSeeText('pronto')
         ->assertDontSeeText('Próximamente');
 });
@@ -264,9 +265,38 @@ it('offers the request form to download, with the requirements and cost of each 
     $this->get('/')
         ->assertOk()
         ->assertSee('href="'.asset('documentos/fut-centro-de-idiomas.pdf').'"', false)
-        ->assertSeeTextInOrder(['Trámites y formularios', 'Certificado de estudios', '2 fotografías tamaño carné por nivel', 'Avanzado S/ 70.00'])
+        ->assertSeeTextInOrder(['Trámites y formularios', 'Certificado de estudios', 'Avanzado S/ 70.00', '2 fotografías tamaño carné por nivel'])
         ->assertSeeTextInOrder(['Noticias y comunicados', 'Matrícula del ciclo de diciembre en siete idiomas'])
         ->assertSee('href="https://www.facebook.com/Cidunasam"', false);
 
     expect(file_get_contents(public_path('documentos/fut-centro-de-idiomas.pdf'), length: 5))->toBe('%PDF-');
+});
+
+it('announces the start date of each program only until that day, with the cost of the first month', function (string $hoy, bool $anunciado): void {
+    $this->travelTo(CarbonImmutable::parse($hoy, 'America/Lima'));
+    DB::table('pag_tarifas')->delete();
+
+    preg_match('/<section id="programas".*?<\/section>/s', $this->get('/')->assertOk()->getContent(), $seccion);
+    $programas = preg_replace('/\s+/', ' ', strip_tags($seccion[0] ?? ''));
+
+    expect($programas)->toMatch('/Inglés básico, ciclo regular .*S\/ 120\.00.* Inglés básico, ciclo acelerado .*S\/ 220\.00.* Idiomas para posgrado .*S\/ 290\.00/u')
+        ->and(str_contains((string) $programas, 'Lunes 4 de enero'))->toBe($anunciado)
+        ->and(str_contains((string) $programas, 'Sábado 9 de enero'))->toBe($anunciado)
+        ->and(str_contains((string) $programas, 'Todos los meses'))->toBe(! $anunciado);
+})->with([
+    'before the start' => ['2026-12-22 10:00', true],
+    'after the start' => ['2027-01-10 00:30', false],
+]);
+
+it('leaves the published programs out once the center registers its own fees', function (): void {
+    $this->get('/')->assertOk()->assertDontSeeText('Inglés básico, ciclo acelerado')->assertDontSee('#programas', false);
+});
+
+it('starts with direct links to what visitors come for', function (): void {
+    preg_match('/<nav[^>]*aria-label="Accesos rápidos".*?<\/nav>/s', $this->get('/')->assertOk()->getContent(), $accesos);
+
+    expect($accesos[0] ?? '')
+        ->toContain('href="#requisitos"')->toContain('href="#oferta"')->toContain('href="#costos"')->toContain('href="#tramites"')
+        ->toContain('href="'.asset('documentos/fut-centro-de-idiomas.pdf').'"')
+        ->toContain('href="'.route('verificacion.documento').'"');
 });

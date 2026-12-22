@@ -1,5 +1,8 @@
 /* Public pages (home, verification, sign-in) speak in the logo blues with near-square corners: shared portal components read these tokens, so they follow without a copy. */
 .tema-publico {
+    --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Montserrat', 'Roboto', ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
     --color-tinta: var(--color-marino-900);
     --color-tinta-hover: var(--color-marino-800);
     --color-secundario: var(--color-marino-800);
@@ -32,25 +35,11 @@
     }
 }
 
-/* Announcement strip: the list runs twice so the loop never shows a gap; it stops on hover and stays still for reduced motion. */
-@utility cinta-avisos {
-    display: flex;
-    width: max-content;
-    animation: cinta 46s linear infinite;
-
-    &:hover {
-        animation-play-state: paused;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        animation: none;
-    }
-}
-
-@keyframes cinta {
-    to {
-        transform: translateX(-50%);
-    }
+/* Stepped fret of the Chavín and Recuay motifs in the identity manual, repeated as a band; it takes the text colour. */
+@utility greca {
+    height: 12px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 12V9h4V6h4V3h4V0h8v3h4v3h4v3h4v3zM14 9h4V5h-4z' fill-rule='evenodd'/%3E%3C/svg%3E") repeat-x left bottom / 32px 12px;
 }
 
 @utility tabla-publica {
