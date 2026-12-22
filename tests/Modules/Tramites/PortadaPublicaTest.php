@@ -192,6 +192,15 @@ it('sums up the period in a band of figures under the headline', function (): vo
         ->toBe('Idiomas 7 Grupos con vacantes 1 Ciclos por idioma 3 Inicio de clases 3 nov');
 });
 
+it('sums up the official course list, with classes starting every month, while no group is published', function (): void {
+    Ciclo::factory()->for(Idioma::factory()->create(['nombre' => 'Inglés']))->create(['numero' => 1]);
+
+    preg_match('/<dl[^>]*aria-label="Cifras del periodo"[^>]*>.*?<\/dl>/s', $this->get('/')->assertOk()->assertDontSeeText('Por anunciar')->getContent(), $banda);
+
+    expect(preg_replace('/\s+/', ' ', trim(strip_tags($banda[0] ?? ''))))
+        ->toBe('Idiomas 7 Grupos en diciembre de 2026 23 Niveles: básico, intermedio y avanzado 3 Inicio de clases Cada mes');
+});
+
 it('describes each language with its cycles, teaching hours, modalities with groups and the lowest enrollment fee', function (): void {
     $ingles = Idioma::factory()->create(['nombre' => 'Inglés']);
     $cicloI = Ciclo::factory()->for($ingles)->create(['numero' => 1, 'horas_lectivas' => 60]);

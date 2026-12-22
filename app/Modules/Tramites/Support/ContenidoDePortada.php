@@ -201,12 +201,14 @@ final readonly class ContenidoDePortada
      */
     private function cifras(array $idiomas, int $otrosIdiomas, int $gruposConVacantes, ?OfertaDelPeriodo $oferta): array
     {
-        if ($idiomas === []) {
+        $inicio = $oferta instanceof OfertaDelPeriodo ? Formato::diaYMes($oferta->clasesInicio) : 'Cada mes';
+
+        if ($idiomas === [] || ($oferta->grupos ?? []) === []) {
             return [
-                ['etiqueta' => 'Idiomas', 'valor' => (string) $otrosIdiomas],
+                ['etiqueta' => 'Idiomas', 'valor' => (string) (count($idiomas) + $otrosIdiomas)],
                 ['etiqueta' => 'Grupos en '.InformacionDelCentro::MES, 'valor' => (string) array_sum(array_map(count(...), InformacionDelCentro::HORARIOS))],
                 ['etiqueta' => 'Niveles: básico, intermedio y avanzado', 'valor' => '3'],
-                ['etiqueta' => 'Inicio de clases', 'valor' => 'Cada mes'],
+                ['etiqueta' => 'Inicio de clases', 'valor' => $inicio],
             ];
         }
 
@@ -216,7 +218,7 @@ final readonly class ContenidoDePortada
             ['etiqueta' => 'Idiomas', 'valor' => (string) (count($idiomas) + $otrosIdiomas)],
             ['etiqueta' => 'Grupos con vacantes', 'valor' => (string) $gruposConVacantes],
             ['etiqueta' => 'Ciclos por idioma', 'valor' => (string) $ciclos],
-            ['etiqueta' => 'Inicio de clases', 'valor' => $oferta instanceof OfertaDelPeriodo ? Formato::diaYMes($oferta->clasesInicio) : 'Por anunciar'],
+            ['etiqueta' => 'Inicio de clases', 'valor' => $inicio],
         ];
     }
 
