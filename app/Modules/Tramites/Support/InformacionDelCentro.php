@@ -14,15 +14,15 @@ final class InformacionDelCentro
 
     public const string FUT = 'documentos/fut-centro-de-idiomas.pdf';
 
-    /** @var list<array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string}> cycles of the basic, intermediate and advanced levels */
+    /** @var list<array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string, lugar: string, coordenadas: array{float, float}}> cycles of the basic, intermediate and advanced levels */
     public const array IDIOMAS = [
-        ['nombre' => 'Inglés', 'ciclos' => [10, 10, 6], 'saludo' => 'Hello', 'foto' => 'images/portada/idiomas/ingles.webp'],
-        ['nombre' => 'Francés', 'ciclos' => [6, 6, 6], 'saludo' => 'Bonjour', 'foto' => 'images/portada/idiomas/frances.webp'],
-        ['nombre' => 'Italiano', 'ciclos' => [4, 4, 4], 'saludo' => 'Ciao', 'foto' => 'images/portada/idiomas/italiano.webp'],
-        ['nombre' => 'Portugués', 'ciclos' => [6, 6, 6], 'saludo' => 'Olá', 'foto' => 'images/portada/idiomas/portugues.webp'],
-        ['nombre' => 'Quechua ancashino', 'ciclos' => [6, 6, 6], 'saludo' => 'Nuestra lengua está viva', 'foto' => 'images/portada/idiomas/quechua.webp'],
-        ['nombre' => 'Alemán', 'ciclos' => [6, 6, 6], 'saludo' => 'Hallo', 'foto' => 'images/portada/idiomas/aleman.webp'],
-        ['nombre' => 'Japonés', 'ciclos' => null, 'saludo' => 'Konnichiwa', 'foto' => 'images/portada/idiomas/japones.webp'],
+        ['nombre' => 'Inglés', 'ciclos' => [10, 10, 6], 'saludo' => 'Hello', 'foto' => 'images/portada/idiomas/ingles.webp', 'lugar' => 'Estados Unidos', 'coordenadas' => [39.0, -98.0]],
+        ['nombre' => 'Francés', 'ciclos' => [6, 6, 6], 'saludo' => 'Bonjour', 'foto' => 'images/portada/idiomas/frances.webp', 'lugar' => 'Francia', 'coordenadas' => [48.9, 2.4]],
+        ['nombre' => 'Italiano', 'ciclos' => [4, 4, 4], 'saludo' => 'Ciao', 'foto' => 'images/portada/idiomas/italiano.webp', 'lugar' => 'Italia', 'coordenadas' => [41.9, 12.5]],
+        ['nombre' => 'Portugués', 'ciclos' => [6, 6, 6], 'saludo' => 'Olá', 'foto' => 'images/portada/idiomas/portugues.webp', 'lugar' => 'Brasil', 'coordenadas' => [-15.8, -47.9]],
+        ['nombre' => 'Quechua ancashino', 'ciclos' => [6, 6, 6], 'saludo' => 'Nuestra lengua está viva', 'foto' => 'images/portada/idiomas/quechua.webp', 'lugar' => 'Áncash, Perú', 'coordenadas' => [-9.53, -77.53]],
+        ['nombre' => 'Alemán', 'ciclos' => [6, 6, 6], 'saludo' => 'Hallo', 'foto' => 'images/portada/idiomas/aleman.webp', 'lugar' => 'Alemania', 'coordenadas' => [52.5, 13.4]],
+        ['nombre' => 'Japonés', 'ciclos' => null, 'saludo' => 'Konnichiwa', 'foto' => 'images/portada/idiomas/japones.webp', 'lugar' => 'Japón', 'coordenadas' => [35.7, 139.7]],
     ];
 
     /** @var array<string, list<array{string, string, string}>> level, hours and modality of each group */
@@ -172,7 +172,7 @@ final class InformacionDelCentro
     /**
      * The center may register a language under a longer or shorter name ("Quechua", "Inglés británico"), so the first word decides.
      *
-     * @return array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string}|null
+     * @return array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string, lugar: string, coordenadas: array{float, float}}|null
      */
     public static function idioma(string $nombre): ?array
     {

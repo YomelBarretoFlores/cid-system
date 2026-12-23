@@ -110,14 +110,9 @@
         @endif
 
         @if ($visible('idiomas'))
-        <section id="idiomas" aria-labelledby="titulo-idiomas" class="{{ $seccion }}">
-            <div class="{{ $contenedor }} flex flex-col gap-10">
-                <div data-revelar class="flex flex-col gap-4">
-                    <x-publico.titulo id="titulo-idiomas" :editar="$atajos['idiomas'] ?? null" :etiqueta="$apartados['idiomas']['etiqueta']">{{ $apartados['idiomas']['titulo'] }}</x-publico.titulo>
-                    @if ($apartados['idiomas']['introduccion'])
-                        <p class="max-w-[620px] {{ $nota }}">{{ $apartados['idiomas']['introduccion'] }}</p>
-                    @endif
-                </div>
+        <section id="idiomas" aria-labelledby="titulo-idiomas" class="scroll-mt-24">
+            @include('tramites::portada.globo')
+            <div class="{{ $contenedor }} flex flex-col gap-10 py-14 sm:py-20">
                 @include('tramites::portada.idiomas')
             </div>
         </section>

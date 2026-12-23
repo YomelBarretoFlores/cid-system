@@ -285,6 +285,18 @@ it('shows every official language with its greeting and a picture that exists', 
     }
 });
 
+it('places each taught language on the globe, starting from Huaraz, and leaves out one without a known place', function (): void {
+    Idioma::factory()->create(['nombre' => 'Ruso']);
+    Idioma::factory()->create(['nombre' => 'Japonés', 'activo' => false]);
+
+    preg_match('/aria-label="Ver el idioma en el globo".*?<\/div>/s', $this->get('/')->assertOk()->getContent(), $botones);
+    preg_match_all('/<button.*?<\/button>/s', $botones[0] ?? '', $idiomas);
+    $nombres = array_map(fn (string $boton): string => trim(strip_tags($boton)), $idiomas[0]);
+
+    expect($nombres)->toEqualCanonicalizing(['Inglés', 'Francés', 'Italiano', 'Portugués', 'Quechua ancashino', 'Alemán'])
+        ->and(implode('', preg_grep('/aria-pressed="true"/', $idiomas[0]) ?: []))->toContain('Quechua ancashino');
+});
+
 it('offers the request form to download, with the requirements and cost of each procedure, and the news of the center', function (): void {
     $this->get('/')
         ->assertOk()
