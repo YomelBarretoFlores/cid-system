@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Modules\Academico\Actions\BuscarPeriodoEnCurso;
+use App\Modules\Academico\Actions\GuardarCiclo;
 use App\Modules\Academico\Actions\GuardarEsquemaDeEvaluacion;
 use App\Modules\Academico\Actions\GuardarGrupo;
 use App\Modules\Academico\Contracts\CursoDelGrupo;
 use App\Modules\Academico\Contracts\DetalleDeGrupos;
 use App\Modules\Academico\Contracts\EsquemaDelGrupo;
 use App\Modules\Academico\Contracts\OfertaPublica;
+use App\Modules\Academico\Data\DatosDeCiclo;
 use App\Modules\Academico\Data\DatosDeEsquema;
 use App\Modules\Academico\Data\DatosDeGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
@@ -173,4 +175,32 @@ it('refuses an accelerated scheme for a whole-level program', function (): void 
         nombre: 'X', idiomaId: null, nivel: null, notaMaxima: '20', notaMinimaAprobatoria: '15', vigenteDesde: CarbonImmutable::parse('2020-01-01'), vigenteHasta: null,
         componentes: [['codigo' => 'final', 'nombre' => 'Final', 'tipo' => 'ingresada', 'ciclo' => 1]], programaId: $this->posgrado->id, regimen: RegimenDeEsquema::Acelerado,
     )))->toThrow(ReglaDeNegocioIncumplida::class, 'El programa Posgrado no tiene grupos de régimen Acelerado.');
+});
+
+it('keeps the number, level and hours of every cycle a group covers', function (int $numero): void {
+    app(GuardarGrupo::class)(grupoDePosgrado(3));
+    $ciclo = $this->ciclos[$numero];
+
+    expect(fn (): Ciclo => app(GuardarCiclo::class)($this->ingles->id, new DatosDeCiclo($ciclo->numero, $ciclo->nivel, $ciclo->nombre, 99, true), $ciclo->id))
+        ->toThrow(ReglaDeNegocioIncumplida::class, "El ciclo {$ciclo->nombre} ya tiene grupos");
+})->with(['first' => 3, 'middle' => 4, 'last' => 5]);
+
+it('still lets the plan of a cycle no group covers change', function (): void {
+    app(GuardarGrupo::class)(grupoDePosgrado(3));
+
+    expect(app(GuardarCiclo::class)($this->ingles->id, new DatosDeCiclo(2, NivelCurricular::Basico, 'Básico II', 99, true), $this->ciclos[2]->id)->horas_lectivas)->toBe(99);
+});
+
+it('still lets an accelerated scheme Posgrado had before be closed', function (): void {
+    $this->posgrado->update(['regimen' => 'acelerado']);
+    $datos = fn (?CarbonImmutable $hasta): DatosDeEsquema => new DatosDeEsquema(
+        nombre: 'Anterior', idiomaId: null, nivel: null, notaMaxima: '20', notaMinimaAprobatoria: '15', vigenteDesde: CarbonImmutable::parse('2020-01-01'), vigenteHasta: $hasta,
+        componentes: [['codigo' => 'final', 'nombre' => 'Final', 'tipo' => 'ingresada', 'ciclo' => 1]], programaId: $this->posgrado->id, regimen: RegimenDeEsquema::Acelerado,
+    );
+    $esquema = app(GuardarEsquemaDeEvaluacion::class)($datos(null));
+    $this->posgrado->update(['regimen' => 'nivel']);
+
+    app(GuardarEsquemaDeEvaluacion::class)($datos(CarbonImmutable::parse('2099-12-31')), $esquema->id);
+
+    expect($esquema->refresh()->vigente_hasta?->toDateString())->toBe('2099-12-31');
 });

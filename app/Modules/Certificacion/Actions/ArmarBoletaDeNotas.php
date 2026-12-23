@@ -11,7 +11,7 @@ use App\Modules\Certificacion\Data\FilaDeLaBoleta;
 use App\Modules\Certificacion\Data\NotaDelHistorial;
 use App\Modules\Certificacion\Support\HistorialDeNotas;
 
-// A closed acta gives the grade with the course as it was closed; otherwise the current course and no grade yet.
+// A closed acta gives the grade of each cycle with the course as it was closed; otherwise the current course and no grade yet.
 final readonly class ArmarBoletaDeNotas implements BoletaDeNotas
 {
     public function __construct(private CursoDelGrupo $cursoDelGrupo) {}
@@ -22,11 +22,7 @@ final readonly class ArmarBoletaDeNotas implements BoletaDeNotas
         $filas = [];
 
         foreach ($grupoPorMatricula as $matriculaId => $grupoId) {
-            $fila = isset($cerradas[$matriculaId]) ? $this->cerrada($cerradas[$matriculaId]) : $this->abierta($matriculaId, $grupoId);
-
-            if ($fila instanceof FilaDeLaBoleta) {
-                $filas[] = $fila;
-            }
+            $filas = [...$filas, ...(isset($cerradas[$matriculaId]) ? array_map($this->cerrada(...), $cerradas[$matriculaId]) : $this->abierta($matriculaId, $grupoId))];
         }
 
         return $filas;
@@ -37,10 +33,15 @@ final readonly class ArmarBoletaDeNotas implements BoletaDeNotas
         return new FilaDeLaBoleta((int) $nota->matriculaId, (string) $nota->grupoCodigo, $nota->idioma, $nota->cicloNumero, $nota->cicloNombre, $nota->horasLectivas, $nota->promedio, $nota->estadoFinal);
     }
 
-    private function abierta(int $matriculaId, int $grupoId): ?FilaDeLaBoleta
+    /**
+     * @return list<FilaDeLaBoleta>
+     */
+    private function abierta(int $matriculaId, int $grupoId): array
     {
         $curso = ($this->cursoDelGrupo)($grupoId);
 
-        return $curso instanceof DatosDelCurso ? new FilaDeLaBoleta($matriculaId, $curso->codigo, $curso->idioma, $curso->cicloNumero, $curso->cicloNombre, $curso->horasLectivas, null, null) : null;
+        return $curso instanceof DatosDelCurso
+            ? [new FilaDeLaBoleta($matriculaId, $curso->codigo, $curso->idioma, $curso->cicloNumero, $curso->ciclos(), $curso->horasLectivas, null, null, $curso->cicloNumeroHasta)]
+            : [];
     }
 }

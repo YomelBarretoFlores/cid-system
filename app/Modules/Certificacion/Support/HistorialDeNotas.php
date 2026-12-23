@@ -52,14 +52,14 @@ final class HistorialDeNotas
 
     /**
      * @param  list<int>  $matriculaIds
-     * @return array<int, NotaDelHistorial> by enrollment id, only enrollments whose acta is closed
+     * @return array<int, non-empty-list<NotaDelHistorial>> by enrollment id, one per cycle its acta covers; only enrollments whose acta is closed
      */
     public static function deMatriculas(array $matriculaIds): array
     {
         $actas = self::cerradas()->whereIntegerInRaw('cer_notas_finales.matricula_id', $matriculaIds)->get(self::COLUMNAS);
         $inicios = self::inicios($actas);
 
-        return $actas->mapWithKeys(fn (NotaFinal $nota): array => [$nota->matricula_id => self::notas($nota, $inicios)[0]])->all();
+        return $actas->mapWithKeys(fn (NotaFinal $nota): array => [$nota->matricula_id => self::notas($nota, $inicios)])->all();
     }
 
     /**

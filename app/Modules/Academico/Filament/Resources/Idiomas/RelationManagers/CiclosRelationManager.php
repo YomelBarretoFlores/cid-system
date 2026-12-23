@@ -95,7 +95,7 @@ final class CiclosRelationManager extends RelationManager
 
     private function tieneGrupos(?Ciclo $ciclo): bool
     {
-        return $ciclo instanceof Ciclo && Grupo::query()->where('ciclo_id', $ciclo->id)->exists();
+        return $ciclo instanceof Ciclo && Grupo::query()->queCubren($ciclo)->exists();
     }
 
     /**

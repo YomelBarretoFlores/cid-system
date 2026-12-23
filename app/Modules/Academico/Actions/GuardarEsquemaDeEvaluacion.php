@@ -27,7 +27,6 @@ final readonly class GuardarEsquemaDeEvaluacion
     {
         $componentes = ComponentesDelEsquema::validar($datos->componentes, $datos->regimen);
         [$maxima, $minima] = $this->notas($datos);
-        $this->asegurarProgramaCompatible($datos);
 
         if ($datos->vigenteHasta instanceof CarbonImmutable && $datos->vigenteHasta->lt($datos->vigenteDesde)) {
             throw new ReglaDeNegocioIncumplida('La vigencia debe terminar en o después de su inicio.');
@@ -37,6 +36,7 @@ final readonly class GuardarEsquemaDeEvaluacion
             // Two saves for one scope run one after the other, so neither misses the other's validity.
             DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['aca_esquemas:'.implode(':', $this->alcance($datos))]);
             $esquema = $esquemaId === null ? new EsquemaEvaluacion : EsquemaEvaluacion::query()->whereKey($esquemaId)->lockForUpdate()->firstOrFail();
+            $this->asegurarProgramaCompatible($datos, $esquema);
             $this->asegurarSinCruce($datos, $esquemaId);
 
             if ($esquema->exists && $esquema->vigente_desde->lte(CarbonImmutable::today('America/Lima'))) {
@@ -74,8 +74,13 @@ final readonly class GuardarEsquemaDeEvaluacion
         return [$maxima, $minima];
     }
 
-    private function asegurarProgramaCompatible(DatosDeEsquema $datos): void
+    private function asegurarProgramaCompatible(DatosDeEsquema $datos, EsquemaEvaluacion $esquema): void
     {
+        // A scheme saved before its program changed regime can still be renamed or closed.
+        if ($esquema->exists && [$esquema->programa_id, $esquema->regimen] === [$datos->programaId, $datos->regimen]) {
+            return;
+        }
+
         $programa = $datos->programaId === null ? null : Programa::query()->find($datos->programaId);
 
         if ($programa !== null && $datos->regimen instanceof RegimenDeEsquema && ! $programa->regimen->admiteEsquema($datos->regimen)) {

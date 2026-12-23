@@ -11,7 +11,7 @@
                 <tr>
                     <td>{{ $fila->grupoCodigo }}</td>
                     <td>{{ $fila->idioma }}</td>
-                    <td>{{ $fila->cicloNombre }} ({{ $fila->cicloNumero }})</td>
+                    <td>{{ $fila->cicloNombre }} ({{ $fila->numerosDeCiclo() }})</td>
                     <td class="num">{{ $fila->horasLectivas }}</td>
                     <td class="num"><strong>{{ $fila->promedio ?? '—' }}</strong></td>
                     <td>{{ $fila->estado() }}</td>

@@ -6,7 +6,6 @@ namespace App\Modules\Matricula\Actions;
 
 use App\Modules\Academico\Contracts\CatalogoDeIdiomas;
 use App\Modules\Academico\Contracts\CiclosDeGrupos;
-use App\Modules\Academico\Data\GrupoData;
 use App\Modules\Academico\Data\IdiomaDelCatalogo;
 use App\Modules\Certificacion\Contracts\RecordDeNotas;
 use App\Modules\Certificacion\Data\CicloDelRecord;
@@ -20,6 +19,7 @@ use App\Modules\Matricula\Support\MovimientoDeMatricula;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
+use Illuminate\Support\Collection;
 
 // Places a student in any cycle of a language (continuing students of the previous system, corrections); going back to a passed cycle must be confirmed.
 final readonly class AjustarHabilitacion
@@ -78,14 +78,17 @@ final readonly class AjustarHabilitacion
             return null;
         }
 
-        $matriculas = collect($record->ciclos)
+        // The highest cycle number passed in each enrollment, since a group may cover several cycles.
+        $pasados = collect($record->ciclos)
             ->filter(fn (CicloDelRecord $ciclo): bool => $ciclo->resultado->estadoFinal === EstadoFinal::Aprobado && $ciclo->resultado->matriculaId !== null)
-            ->map(fn (CicloDelRecord $ciclo): int => (int) $ciclo->resultado->matriculaId);
-        $grupos = array_values(array_unique(array_map(intval(...), Matricula::query()->whereKey($matriculas->all())->pluck('grupo_id')->all())));
+            ->groupBy(fn (CicloDelRecord $ciclo): int => (int) $ciclo->resultado->matriculaId)
+            ->map(fn (Collection $ciclos): int => (int) $ciclos->max(fn (CicloDelRecord $ciclo): int => $ciclo->resultado->cicloNumero));
+        $grupoDe = Matricula::query()->whereKey($pasados->keys()->all())->pluck('grupo_id', 'id')->map(fn (mixed $grupo): int => (int) $grupo);
+        $grupos = ($this->ciclosDeGrupos)(array_values($grupoDe->unique()->all()));
         $orden = array_keys($idioma->ciclos);
 
-        return collect(($this->ciclosDeGrupos)($grupos))
-            ->map(fn (GrupoData $grupo): int => $grupo->cicloId)
+        return $grupoDe
+            ->map(fn (int $grupoId, int $matriculaId): int => $pasados[$matriculaId] > $grupos[$grupoId]->cicloNumero ? ($grupos[$grupoId]->cicloHastaId ?? $grupos[$grupoId]->cicloId) : $grupos[$grupoId]->cicloId)
             ->filter(fn (int $ciclo): bool => in_array($ciclo, $orden, true))
             ->sortBy(fn (int $ciclo): int|false => array_search($ciclo, $orden, true))
             ->last();

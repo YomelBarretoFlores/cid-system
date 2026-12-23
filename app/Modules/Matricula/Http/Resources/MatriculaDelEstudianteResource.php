@@ -34,6 +34,7 @@ final class MatriculaDelEstudianteResource extends JsonResource
                 'codigo' => $grupo->codigo,
                 'idioma' => $grupo->idioma,
                 'ciclo' => $grupo->cicloNumero,
+                'ciclo_hasta' => $grupo->cicloNumeroHasta,
                 'nivel' => $grupo->nivel,
                 'modalidad' => $grupo->modalidad,
                 'acelerado' => $grupo->esAcelerado,

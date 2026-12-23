@@ -8,15 +8,20 @@ use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Certificacion\Actions\CerrarActa;
 use App\Modules\Certificacion\Actions\EmitirCertificadoDeNivel;
 use App\Modules\Certificacion\Actions\GenerarPreActaPdf;
+use App\Modules\Certificacion\Contracts\BoletaDeNotas;
 use App\Modules\Certificacion\Contracts\NivelesPorCertificar;
 use App\Modules\Certificacion\Contracts\RecordDeNotas;
 use App\Modules\Certificacion\Data\ActaDelGrupo;
 use App\Modules\Certificacion\Data\CicloDelRecord;
+use App\Modules\Certificacion\Data\FilaDeLaBoleta;
 use App\Modules\Certificacion\Data\NivelPorCertificar;
 use App\Modules\Certificacion\Enums\PermisoCertificacion;
 use App\Modules\Certificacion\Models\Acta;
+use App\Modules\Matricula\Actions\AjustarHabilitacion;
+use App\Modules\Matricula\Enums\PermisoMatricula;
 use App\Modules\Matricula\Models\Habilitacion;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -114,4 +119,34 @@ it('prints a register of many columns with initials and their meaning, and a sho
 
     expect($pdf($columnas(13)))->toContain('<th class="centro">EM1</th>', 'EM1: Escuchar, mes 1;')
         ->and($pdf($columnas(12)))->toContain('<th class="centro">Escuchar, mes 1</th>')->not->toContain('EM1: ');
+});
+
+it('lists in the report card every cycle of the level once the acta is closed, and the whole course before', function (): void {
+    $boleta = fn (): array => array_map(
+        fn (FilaDeLaBoleta $fila): array => [$fila->cicloNombre, $fila->horasLectivas, $fila->promedio],
+        app(BoletaDeNotas::class)([$this->ana->id => $this->grupo->id]),
+    );
+
+    expect($boleta())->toBe([['Básico I a Básico IV', 180, null]]);
+
+    cerrarActaDeNivel();
+
+    expect($boleta())->toBe([['Básico I', 60, '15.00'], ['Básico II', 40, '15.00'], ['Básico III', 40, '15.00'], ['Básico IV', 40, '15.00']]);
+});
+
+it('skips the inactive cycles when it enables the cycle after the level', function (): void {
+    $this->grupo->update(['ciclo_hasta_id' => Ciclo::query()->where('nombre', 'Básico III')->value('id')]);
+    $this->ultimo->update(['activo' => false]);
+
+    cerrarActaDeNivel();
+
+    expect(Habilitacion::query()->sole()->ciclo_id)->toBe($this->intermedio->id);
+});
+
+it('asks to confirm sending back a student to a middle cycle of the level already passed', function (): void {
+    cerrarActaDeNivel();
+    $gestor = User::factory()->create()->givePermissionTo(PermisoMatricula::valores());
+
+    expect(fn () => app(AjustarHabilitacion::class)($this->ana->persona_id, $this->ultimo->idioma_id, Ciclo::query()->where('nombre', 'Básico III')->value('id'), 'Reubicado tras entrevista', $gestor))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'El estudiante ya aprobó el ciclo 4 (Básico) de Inglés.');
 });

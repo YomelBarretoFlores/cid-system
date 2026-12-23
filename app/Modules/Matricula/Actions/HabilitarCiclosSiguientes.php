@@ -31,40 +31,36 @@ final readonly class HabilitarCiclosSiguientes
     {
         $matriculas = Matricula::query()->whereKey([...$matriculasAprobadas, ...$conSoloElPrimerCiclo])->get(['id', 'persona_id', 'grupo_id']);
         $grupos = ($this->ciclosDeGrupos)(array_values(array_map(intval(...), $matriculas->pluck('grupo_id')->unique()->all())));
-        $ordenPorIdioma = collect(($this->catalogoDeIdiomas)())
-            ->mapWithKeys(fn (IdiomaDelCatalogo $idioma): array => [$idioma->id => array_keys($idioma->ciclos)]);
+        $idiomas = collect(($this->catalogoDeIdiomas)())->keyBy(fn (IdiomaDelCatalogo $idioma): int => $idioma->id);
 
-        return $matriculas->sum(function (Matricula $matricula) use ($grupos, $ordenPorIdioma, $conSoloElPrimerCiclo): int {
+        return $matriculas->sum(function (Matricula $matricula) use ($grupos, $idiomas, $conSoloElPrimerCiclo): int {
             $grupo = $grupos[$matricula->grupo_id];
             $ultimoAprobado = in_array($matricula->id, $conSoloElPrimerCiclo, true) ? $grupo->cicloId : ($grupo->cicloHastaId ?? $grupo->cicloId);
 
-            return (int) $this->habilitar($matricula->persona_id, $grupo, $ultimoAprobado, $ordenPorIdioma->get($grupo->idiomaId, []));
+            $idioma = $idiomas->get($grupo->idiomaId);
+            $siguiente = $idioma?->siguienteActivo($ultimoAprobado);
+
+            return $idioma === null || $siguiente === null ? 0 : (int) $this->habilitar($matricula->persona_id, $grupo, $siguiente, array_keys($idioma->ciclos));
         });
     }
 
     /**
      * @param  list<int>  $orden  cycle ids of the language in study order
      */
-    private function habilitar(int $personaId, GrupoData $grupo, int $ultimoAprobado, array $orden): bool
+    private function habilitar(int $personaId, GrupoData $grupo, int $cicloId, array $orden): bool
     {
-        $siguiente = (int) array_search($ultimoAprobado, $orden, true) + 1;
-
-        if (! isset($orden[$siguiente])) {
-            return false;
-        }
-
-        return Transaccion::ejecutar(function () use ($personaId, $grupo, $orden, $siguiente): bool {
+        return Transaccion::ejecutar(function () use ($personaId, $grupo, $cicloId, $orden): bool {
             MovimientoDeMatricula::bloquearPersona($personaId);
             $actual = Habilitacion::query()->where(['persona_id' => $personaId, 'idioma_id' => $grupo->idiomaId])->lockForUpdate()->first();
 
             // No row means the first cycle, the lowest position.
-            if ($actual !== null && (int) array_search($actual->ciclo_id, $orden, true) >= $siguiente) {
+            if ($actual !== null && (int) array_search($actual->ciclo_id, $orden, true) >= (int) array_search($cicloId, $orden, true)) {
                 return false;
             }
 
             Habilitacion::query()->updateOrCreate(
                 ['persona_id' => $personaId, 'idioma_id' => $grupo->idiomaId],
-                ['ciclo_id' => $orden[$siguiente], 'origen' => OrigenHabilitacion::Aprobacion, 'motivo' => null, 'actualizado_por' => null],
+                ['ciclo_id' => $cicloId, 'origen' => OrigenHabilitacion::Aprobacion, 'motivo' => null, 'actualizado_por' => null],
             );
 
             return true;

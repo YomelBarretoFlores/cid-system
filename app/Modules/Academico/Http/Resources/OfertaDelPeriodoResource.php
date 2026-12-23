@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class OfertaDelPeriodoResource extends JsonResource
 {
     /**
-     * @return array{periodo: string, matricula_abierta: bool, matricula_inicio: string, matricula_fin: string, clases_inicio: string, clases_fin: string, grupos: list<array{idioma: string, ciclo: int, nivel: string, modalidad: string, acelerado: bool, horario: list<string>, vacantes: int, abierto: bool}>}
+     * @return array{periodo: string, matricula_abierta: bool, matricula_inicio: string, matricula_fin: string, clases_inicio: string, clases_fin: string, grupos: list<array{idioma: string, ciclo: int, ciclo_hasta: ?int, nivel: string, modalidad: string, acelerado: bool, horario: list<string>, vacantes: int, abierto: bool}>}
      */
     public function toArray(Request $request): array
     {
@@ -31,6 +31,7 @@ final class OfertaDelPeriodoResource extends JsonResource
             'grupos' => array_map(fn (GrupoOfertado $grupo): array => [
                 'idioma' => $grupo->idioma,
                 'ciclo' => $grupo->cicloNumero,
+                'ciclo_hasta' => $grupo->cicloNumeroHasta,
                 'nivel' => $grupo->nivel,
                 'modalidad' => $grupo->modalidad,
                 'acelerado' => $grupo->esAcelerado,

@@ -24,6 +24,7 @@ final readonly class ListarCatalogoDeIdiomas implements CatalogoDeIdiomas
                 ciclos: $idioma->ciclos->mapWithKeys(fn (Ciclo $ciclo): array => [$ciclo->id => "Ciclo {$ciclo->numero} ({$ciclo->nivel->etiqueta()})"])->all(),
                 horasPorCiclo: $idioma->ciclos->mapWithKeys(fn (Ciclo $ciclo): array => [$ciclo->id => $ciclo->horas_lectivas])->all(),
                 curriculo: $idioma->curriculo,
+                ciclosInactivos: array_values($idioma->ciclos->where('activo', false)->map(fn (Ciclo $ciclo): int => $ciclo->id)->all()),
             ))
             ->all());
     }

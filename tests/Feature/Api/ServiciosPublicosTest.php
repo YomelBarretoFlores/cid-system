@@ -45,7 +45,7 @@ it('publishes the offer of the period without a token and without private group 
             'clases_inicio' => '2026-11-03',
             'clases_fin' => '2026-12-20',
             'grupos' => [[
-                'idioma' => 'Inglés', 'ciclo' => 1, 'nivel' => 'Básico', 'modalidad' => 'Virtual', 'acelerado' => false,
+                'idioma' => 'Inglés', 'ciclo' => 1, 'ciclo_hasta' => null, 'nivel' => 'Básico', 'modalidad' => 'Virtual', 'acelerado' => false,
                 'horario' => [SesionDeClase::compactar([new SesionDeClase(1, '07:00', '09:00')])[0]], 'vacantes' => 25, 'abierto' => true,
             ]],
         ]])

@@ -140,6 +140,23 @@ final class Grupo extends Model
     }
 
     /**
+     * Groups that study the cycle: as their first or last one, or in between when they cover the whole level.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function queCubren(Builder $query, Ciclo $ciclo): void
+    {
+        $query->where(fn (Builder $grupos): Builder => $grupos
+            ->where('ciclo_id', $ciclo->id)
+            ->orWhere('ciclo_hasta_id', $ciclo->id)
+            ->orWhere(fn (Builder $deNivel): Builder => $deNivel
+                ->where('cubre_nivel', true)
+                ->whereHas('ciclo', fn (Builder $primero): Builder => $primero->where(['idioma_id' => $ciclo->idioma_id, 'nivel' => $ciclo->nivel])->where('numero', '<', $ciclo->numero))
+                ->whereHas('cicloHasta', fn (Builder $ultimo): Builder => $ultimo->where('numero', '>', $ciclo->numero))));
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

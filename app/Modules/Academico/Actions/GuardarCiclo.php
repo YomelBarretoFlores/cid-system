@@ -20,7 +20,7 @@ final readonly class GuardarCiclo
                 ? new Ciclo(['idioma_id' => $idiomaId])
                 : Ciclo::query()->where('idioma_id', $idiomaId)->whereKey($cicloId)->lockForUpdate()->firstOrFail();
 
-            if ($ciclo->exists && $this->cambiaElPlan($ciclo, $datos) && Grupo::query()->where('ciclo_id', $ciclo->id)->exists()) {
+            if ($ciclo->exists && $this->cambiaElPlan($ciclo, $datos) && Grupo::query()->queCubren($ciclo)->exists()) {
                 throw new ReglaDeNegocioIncumplida("El ciclo {$ciclo->nombre} ya tiene grupos: su número, nivel y horas lectivas no pueden cambiar.");
             }
 
