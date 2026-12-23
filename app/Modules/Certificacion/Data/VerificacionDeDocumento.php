@@ -8,6 +8,7 @@ use App\Modules\Certificacion\Enums\EstadoFinal;
 use App\Modules\Certificacion\Enums\TipoDocumento;
 use App\Modules\Certificacion\Models\Documento;
 use App\Shared\Ui\Formato;
+use Carbon\CarbonImmutable;
 
 // What the public page may show (Ley 29733): no reasons, no contact data, and the document number partly hidden.
 final readonly class VerificacionDeDocumento
@@ -65,6 +66,7 @@ final readonly class VerificacionDeDocumento
             TipoDocumento::ConstanciaNotas => self::resumenDeNotas($detalle['notas']),
             TipoDocumento::CertificadoNivel => count($detalle['ciclos']).' ciclos aprobados del nivel',
             TipoDocumento::ConstanciaAcreditacion => count($detalle['filas']).' ciclos aprobados del nivel · Mención: '.$detalle['mencion'],
+            TipoDocumento::ConstanciaSuficiencia => 'Examen rendido el '.Formato::fechaCorta(CarbonImmutable::parse($detalle['fecha_examen'])).' · Nota: '.Formato::nota($detalle['nota']),
         };
     }
 

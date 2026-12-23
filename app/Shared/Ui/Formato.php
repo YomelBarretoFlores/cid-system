@@ -50,6 +50,14 @@ final class Formato
         return self::diaDeMes($fecha).' de '.$fecha->year;
     }
 
+    // Lima wall clock: «15 de enero de 2027, 10:00».
+    public static function fechaYHora(CarbonInterface $instante): string
+    {
+        $enLima = $instante->toImmutable()->setTimezone('America/Lima');
+
+        return self::fechaLarga($enLima).', '.$enLima->format('H:i');
+    }
+
     // "6 – 31 oct" within one month, "28 set – 5 oct" across two; a single day is "3 nov".
     public static function rango(CarbonInterface $desde, CarbonInterface $hasta): string
     {

@@ -16,6 +16,7 @@ final class ViewTramite extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            AccionesDeTramite::programarExamen(),
             AccionesDeTramite::avanzar(),
             AccionesDeTramite::finalizar(),
             AccionesDeTramite::observar(),

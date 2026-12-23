@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_23_100200_allow_more_than_twelve_cycles_per_language` |
+| Última migración aplicada | `2026_12_24_100020_add_proficiency_record_to_cer_documentos` |
 
 **Convenciones:**
 
@@ -25,16 +25,16 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|---|
 | Académico (oferta académica) | 10 | 108 |
 | Personas | 4 | 44 |
-| Matrícula | 5 | 55 |
+| Matrícula | 5 | 59 |
 | Pagos | 6 | 64 |
 | Docencia | 12 | 102 |
 | Certificación | 10 | 138 |
-| Trámites | 9 | 102 |
+| Trámites | 9 | 106 |
 | Auditoría | 1 | 10 |
 | Parámetros del sistema | 1 | 17 |
 | Seguridad y control de acceso | 9 | 53 |
 | Infraestructura de la aplicación | 7 | 45 |
-| **Total** | **74** | **738** |
+| **Total** | **74** | **746** |
 
 ## 3. Académico (oferta académica)
 
@@ -607,6 +607,7 @@ erDiagram
     aca_grupos ||--o{ mat_movimientos : "grupo_origen_id"
     mat_matriculas ||--o{ mat_movimientos : "matricula_id"
     aca_ciclos ||--o{ mat_solicitudes_clasificacion : "ciclo_asignado_id, idioma_id"
+    doc_docentes ||--o{ mat_solicitudes_clasificacion : "examen_docente_id"
     aca_idiomas ||--o{ mat_solicitudes_clasificacion : "idioma_id"
     pag_pagos ||--o{ mat_solicitudes_clasificacion : "pago_id"
     per_personas ||--o{ mat_solicitudes_clasificacion : "persona_id"
@@ -782,6 +783,10 @@ Solicitudes y resultados del examen de clasificación (placement test).
 | 17 | `corregido_en` | timestamptz | Sí |  | Fecha y hora de la corrección. |
 | 18 | `motivo_correccion` | varchar(500) | Sí |  | Motivo de la corrección. |
 | 19 | `puntaje_maximo` | smallint | Sí |  | Puntaje máximo del examen vigente cuando se registró o corrigió el resultado; vacío en resultados anteriores a este dato. |
+| 20 | `examen_en` | timestamptz | Sí |  | Día y hora programados para el examen; vacío si no se programó. |
+| 21 | `examen_docente_id` | bigint | Sí |  | Docente que toma el examen. Referencia a doc_docentes. Referencia a `doc_docentes`. |
+| 22 | `examen_docente` | varchar(200) | Sí |  | Nombre del docente al programar el examen. |
+| 23 | `examen_registro` | varchar(40) | Sí |  | Número de registro o informe con que el centro archiva el examen. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -798,12 +803,14 @@ Solicitudes y resultados del examen de clasificación (placement test).
 - `mat_solicitudes_clasificacion_ciclo_fk`: `FOREIGN KEY (ciclo_asignado_id, idioma_id) REFERENCES aca_ciclos(id, idioma_id) ON DELETE RESTRICT`
 - `mat_solicitudes_clasificacion_corregido_por_foreign`: `FOREIGN KEY (corregido_por) REFERENCES users(id) ON DELETE RESTRICT`
 - `mat_solicitudes_clasificacion_evaluado_por_foreign`: `FOREIGN KEY (evaluado_por) REFERENCES users(id) ON DELETE RESTRICT`
+- `mat_solicitudes_clasificacion_examen_docente_id_foreign`: `FOREIGN KEY (examen_docente_id) REFERENCES doc_docentes(id) ON DELETE RESTRICT`
 - `mat_solicitudes_clasificacion_idioma_id_foreign`: `FOREIGN KEY (idioma_id) REFERENCES aca_idiomas(id) ON DELETE RESTRICT`
 - `mat_solicitudes_clasificacion_pago_id_foreign`: `FOREIGN KEY (pago_id) REFERENCES pag_pagos(id) ON DELETE RESTRICT`
 - `mat_solicitudes_clasificacion_persona_id_foreign`: `FOREIGN KEY (persona_id) REFERENCES per_personas(id) ON DELETE RESTRICT`
 
 **Reglas de validación:**
 
+- `mat_examen_programado_check`: `CHECK ((((examen_en IS NULL) = (examen_docente_id IS NULL)) AND ((examen_en IS NULL) = (examen_docente IS NULL)) AND ((examen_registro IS NULL) OR (examen_en IS NOT NULL))))`
 - `mat_solicitudes_clasificacion_correccion_check`: `CHECK ((((corregido_en IS NULL) = (corregido_por IS NULL)) AND ((corregido_en IS NULL) = (motivo_correccion IS NULL)) AND ((corregido_en IS NULL) OR ((estado) = 'evaluado')) AND ((motivo_correccion IS NULL) OR ((char_length((motivo_correccion)) >= 5) AND (char_length((motivo_correccion)) <= 500)))))`
 - `mat_solicitudes_clasificacion_estado_check`: `CHECK (((estado) = ANY ((ARRAY['pendiente_evaluacion', 'evaluado', 'expirado', 'pago_anulado']))))`
 - `mat_solicitudes_clasificacion_evaluado_check`: `CHECK ((((estado) <> 'evaluado') OR ((puntaje IS NOT NULL) AND (ciclo_asignado_id IS NOT NULL) AND (fecha_examen IS NOT NULL) AND (evaluado_por IS NOT NULL) AND (evaluado_en IS NOT NULL))))`
@@ -1740,7 +1747,7 @@ Constancias y certificados emitidos, verificables por código y QR. Se anulan, n
 |---|---|---|---|---|---|
 | 1 | `id` | bigint | No | Autoincremental | Identificador interno (llave primaria). |
 | 2 | `codigo` | varchar(20) | No |  | Código único de verificación impreso junto al QR. |
-| 3 | `tipo` | varchar(255) | No |  | Tipo de documento. Valores: `constancia_matricula`, `constancia_notas`, `certificado_nivel`, `constancia_acreditacion`. |
+| 3 | `tipo` | varchar(255) | No |  | Tipo de documento. Valores: `constancia_matricula`, `constancia_notas`, `certificado_nivel`, `constancia_acreditacion`, `constancia_suficiencia`. |
 | 4 | `persona_id` | bigint | No |  | Estudiante. Referencia a `per_personas`. |
 | 5 | `matricula_id` | bigint | Sí |  | Matrícula que sustenta una constancia de matrícula. Referencia a `mat_matriculas`. |
 | 6 | `estudiante_nombre` | varchar(200) | No |  | Nombre del estudiante al emitir. |
@@ -1787,7 +1794,8 @@ Constancias y certificados emitidos, verificables por código y QR. Se anulan, n
 - `cer_documentos_nivel_check`: `CHECK (((nivel) = ANY ((ARRAY['basico', 'intermedio', 'avanzado']))))`
 - `cer_documentos_numero_check`: `CHECK ((((numero IS NULL) = (anio_numero IS NULL)) AND ((numero IS NULL) OR (numero > 0))))`
 - `cer_documentos_revision_check`: `CHECK (((revisar_desde IS NULL) = (motivo_revision IS NULL)))`
-- `cer_documentos_tipo_check`: `CHECK (((tipo) = ANY ((ARRAY['constancia_matricula', 'constancia_notas', 'certificado_nivel', 'constancia_acreditacion']))))`
+- `cer_documentos_suficiencia_check`: `CHECK ((((tipo) <> 'constancia_suficiencia') OR ((nivel IS NOT NULL) AND (nota_final IS NOT NULL))))`
+- `cer_documentos_tipo_check`: `CHECK (((tipo) = ANY ((ARRAY['constancia_matricula', 'constancia_notas', 'certificado_nivel', 'constancia_acreditacion', 'constancia_suficiencia']))))`
 
 **Triggers:**
 
@@ -1958,6 +1966,7 @@ erDiagram
     tra_tipos_tramite ||--o{ tra_tipo_tramite_programa : "tipo_tramite_id"
     pag_conceptos ||--o{ tra_tramites : "concepto_id"
     cer_documentos ||--o{ tra_tramites : "documento_id"
+    doc_docentes ||--o{ tra_tramites : "examen_docente_id"
     pag_pagos ||--o{ tra_tramites : "pago_id"
     per_personas ||--o{ tra_tramites : "persona_id"
     tra_tipos_tramite ||--o{ tra_tramites : "tipo_tramite_id"
@@ -2269,6 +2278,10 @@ Trámites solicitados, con su estado, etapa actual y una copia de las etapas al 
 | 19 | `motivo_cierre` | varchar(500) | Sí |  | Motivo del cierre. |
 | 20 | `concepto_id` | bigint | Sí |  | Concepto de pago exigido, copiado del tipo de trámite al solicitarlo. Referencia a `pag_conceptos`. |
 | 21 | `resultado` | jsonb | Sí |  | Resultado registrado por el personal al finalizar: nota del examen de suficiencia, ciclo de la reclasificación o comentario de la resolución. |
+| 22 | `examen_en` | timestamptz | Sí |  | Día y hora programados para el examen; vacío si no se programó. |
+| 23 | `examen_docente_id` | bigint | Sí |  | Docente que toma el examen. Referencia a doc_docentes. Referencia a `doc_docentes`. |
+| 24 | `examen_docente` | varchar(200) | Sí |  | Nombre del docente al programar el examen. |
+| 25 | `examen_registro` | varchar(40) | Sí |  | Número de registro o informe con que el centro archiva el examen. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -2280,12 +2293,14 @@ Trámites solicitados, con su estado, etapa actual y una copia de las etapas al 
 
 - `tra_tramites_concepto_id_foreign`: `FOREIGN KEY (concepto_id) REFERENCES pag_conceptos(id) ON DELETE RESTRICT`
 - `tra_tramites_documento_id_foreign`: `FOREIGN KEY (documento_id) REFERENCES cer_documentos(id) ON DELETE RESTRICT`
+- `tra_tramites_examen_docente_id_foreign`: `FOREIGN KEY (examen_docente_id) REFERENCES doc_docentes(id) ON DELETE RESTRICT`
 - `tra_tramites_pago_id_foreign`: `FOREIGN KEY (pago_id) REFERENCES pag_pagos(id) ON DELETE RESTRICT`
 - `tra_tramites_persona_id_foreign`: `FOREIGN KEY (persona_id) REFERENCES per_personas(id) ON DELETE RESTRICT`
 - `tra_tramites_tipo_tramite_id_foreign`: `FOREIGN KEY (tipo_tramite_id) REFERENCES tra_tipos_tramite(id) ON DELETE RESTRICT`
 
 **Reglas de validación:**
 
+- `tra_examen_programado_check`: `CHECK ((((examen_en IS NULL) = (examen_docente_id IS NULL)) AND ((examen_en IS NULL) = (examen_docente IS NULL)) AND ((examen_registro IS NULL) OR (examen_en IS NOT NULL))))`
 - `tra_tramites_accion_final_check`: `CHECK (((accion_final) = ANY ((ARRAY['ninguna', 'constancia_matricula', 'constancia_notas', 'certificado_nivel', 'traslado', 'retiro', 'suficiencia', 'reclasificacion', 'acreditacion', 'resolucion']))))`
 - `tra_tramites_cierre_check`: `CHECK (((((estado) = 'cerrado') = (cerrado_en IS NOT NULL)) AND (((estado) = 'cerrado') = (motivo_cierre IS NOT NULL)) AND ((motivo_cierre IS NULL) OR ((char_length((motivo_cierre)) >= 5) AND (char_length((motivo_cierre)) <= 500)))))`
 - `tra_tramites_estado_check`: `CHECK (((estado) = ANY ((ARRAY['pendiente_pago', 'en_proceso', 'observado', 'finalizado', 'cerrado']))))`

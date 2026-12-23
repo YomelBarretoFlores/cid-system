@@ -162,8 +162,8 @@ final class AccionesDeDocumento
      */
     private static function tipos(): array
     {
-        // The accreditation record needs the degree mention of its trámite, so it is issued only from there.
-        return collect(TipoDocumento::cases())->reject(fn (TipoDocumento $tipo): bool => $tipo === TipoDocumento::ConstanciaAcreditacion)->mapWithKeys(fn (TipoDocumento $tipo): array => [$tipo->value => $tipo->etiqueta()])->all();
+        // These two need data of their trámite (the degree mention, the exam), so they are issued only from there.
+        return collect(TipoDocumento::cases())->reject(fn (TipoDocumento $tipo): bool => in_array($tipo, [TipoDocumento::ConstanciaAcreditacion, TipoDocumento::ConstanciaSuficiencia], true))->mapWithKeys(fn (TipoDocumento $tipo): array => [$tipo->value => $tipo->etiqueta()])->all();
     }
 
     /**
@@ -178,6 +178,7 @@ final class AccionesDeDocumento
             TipoDocumento::ConstanciaNotas => app(EmitirConstanciaDeNotas::class)($personaId, (string) $data['idioma'], NivelCurricular::from((string) $data['nivel']), $usuario),
             TipoDocumento::CertificadoNivel => app(EmitirCertificadoDeNivel::class)($personaId, (string) $data['idioma'], NivelCurricular::from((string) $data['nivel']), $usuario),
             TipoDocumento::ConstanciaAcreditacion => throw new ReglaDeNegocioIncumplida('La constancia de acreditación se emite al finalizar su trámite.'),
+            TipoDocumento::ConstanciaSuficiencia => throw new ReglaDeNegocioIncumplida('La constancia de suficiencia se emite al finalizar su trámite.'),
         };
     }
 }

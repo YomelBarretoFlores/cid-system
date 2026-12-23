@@ -39,6 +39,14 @@ final class SolicitudClasificacionInfolist
                         TextEntry::make('vence_en')->label('Vence el')->date('d/m/Y'),
                     ]),
                 SeccionDelPago::make(),
+                Section::make('Examen programado')
+                    ->columns(3)
+                    ->visible(fn (SolicitudClasificacion $record): bool => $record->examen_en !== null)
+                    ->schema([
+                        TextEntry::make('examen_en')->label('Día y hora')->dateTime('d/m/Y H:i', 'America/Lima'),
+                        TextEntry::make('examen_docente')->label('Docente'),
+                        TextEntry::make('examen_registro')->label('N.º de registro o informe')->placeholder('—'),
+                    ]),
                 Section::make('Resultado')
                     ->columns(3)
                     ->visible(fn (SolicitudClasificacion $record): bool => $record->estado === EstadoSolicitudClasificacion::Evaluado)

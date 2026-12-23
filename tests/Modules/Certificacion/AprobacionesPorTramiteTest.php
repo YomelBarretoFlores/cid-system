@@ -10,6 +10,7 @@ use App\Modules\Certificacion\Enums\FormaDeAprobacion;
 use App\Modules\Certificacion\Models\Aprobacion;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\ActasFinales;
@@ -67,7 +68,7 @@ it('reads the graded cycles and records the reclassification in one transaction'
 it('records a passed proficiency exam for the active cycles of the level only, with its grade, and a retry records nothing more', function (): void {
     cicloDelPlan(3)->update(['activo' => false]);
     ActasFinales::historial($this->persona, 'Inglés', [[2, '17.00', 'aprobado']]);
-    $suficiencia = fn (): int => app(AprobacionesPorSuficiencia::class)($this->persona->id, 'Inglés', NivelCurricular::Basico, '15.00', 903, $this->usuario->id);
+    $suficiencia = fn (): int => app(AprobacionesPorSuficiencia::class)($this->persona->id, 'Inglés', NivelCurricular::Basico, '15.00', CarbonImmutable::parse('2026-11-20'), 903, $this->usuario->id);
 
     expect($suficiencia())->toBe(2)
         ->and($suficiencia())->toBe(0)
@@ -76,7 +77,7 @@ it('records a passed proficiency exam for the active cycles of the level only, w
 });
 
 it('reads the graded cycles and records the proficiency exam in one transaction', function (): void {
-    $niveles = nivelesDeTransaccion(fn (): int => app(AprobacionesPorSuficiencia::class)($this->persona->id, 'Inglés', NivelCurricular::Basico, '14.00', 904, $this->usuario->id));
+    $niveles = nivelesDeTransaccion(fn (): int => app(AprobacionesPorSuficiencia::class)($this->persona->id, 'Inglés', NivelCurricular::Basico, '14.00', CarbonImmutable::parse('2026-11-20'), 904, $this->usuario->id));
 
     expect($niveles)->not->toContain(0)
         ->and(aprobacionesPorTramite(904))->toHaveCount(4);

@@ -21,9 +21,9 @@ final readonly class RegistrarAprobacionesPorSuficiencia implements Aprobaciones
 {
     public function __construct(private CiclosDelIdioma $ciclosDelIdioma, private RegistrarAprobacionesSinActa $registrar) {}
 
-    public function __invoke(int $personaId, string $idioma, NivelCurricular $nivel, string $nota, int $tramiteId, int $usuarioId): int
+    public function __invoke(int $personaId, string $idioma, NivelCurricular $nivel, string $nota, CarbonImmutable $fecha, int $tramiteId, int $usuarioId): int
     {
-        return Transaccion::ejecutar(function () use ($personaId, $idioma, $nivel, $nota, $tramiteId, $usuarioId): int {
+        return Transaccion::ejecutar(function () use ($personaId, $idioma, $nivel, $nota, $fecha, $tramiteId, $usuarioId): int {
             $delNivel = array_values(array_filter(($this->ciclosDelIdioma)($idioma), fn (CicloDelIdioma $ciclo): bool => $ciclo->activo && $ciclo->nivel === $nivel));
             throw_if($delNivel === [], ReglaDeNegocioIncumplida::class, "{$idioma} no tiene ciclos activos en el nivel {$nivel->etiqueta()}.");
 
@@ -31,7 +31,7 @@ final readonly class RegistrarAprobacionesPorSuficiencia implements Aprobaciones
             $porRegistrar = array_values(array_filter($delNivel, fn (CicloDelIdioma $ciclo): bool => ! in_array($ciclo->numero, $conNota, true)));
 
             return ($this->registrar)(
-                new AprobacionSinActa($personaId, $idioma, FormaDeAprobacion::Suficiencia, $nota, CarbonImmutable::now('America/Lima'), 'tramite', $tramiteId, $usuarioId),
+                new AprobacionSinActa($personaId, $idioma, FormaDeAprobacion::Suficiencia, $nota, $fecha, 'tramite', $tramiteId, $usuarioId),
                 array_map(fn (CicloDelIdioma $ciclo): CicloAprobadoSinActa => new CicloAprobadoSinActa($ciclo->nivel, $ciclo->numero, $ciclo->nombre, null), $porRegistrar),
             );
         });

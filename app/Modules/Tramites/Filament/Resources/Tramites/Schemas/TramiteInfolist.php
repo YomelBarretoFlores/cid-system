@@ -37,6 +37,14 @@ final class TramiteInfolist
                         TextEntry::make('created_at')->label('Iniciado')->dateTime('d/m/Y H:i', 'America/Lima'),
                         TextEntry::make('finalizado_en')->label('Finalizado')->dateTime('d/m/Y H:i', 'America/Lima')->placeholder('—'),
                     ]),
+                Section::make('Examen')
+                    ->columns(3)
+                    ->visible(fn (Tramite $record): bool => $record->examen_en !== null)
+                    ->schema([
+                        TextEntry::make('examen_en')->label('Día y hora')->dateTime('d/m/Y H:i', 'America/Lima'),
+                        TextEntry::make('examen_docente')->label('Docente'),
+                        TextEntry::make('examen_registro')->label('N.º de registro o informe')->placeholder('—'),
+                    ]),
                 Section::make('Resultado')
                     ->visible(fn (Tramite $record): bool => PresentacionDelResultado::texto($record) !== null)
                     ->schema([TextEntry::make('resultado')->hiddenLabel()->state(fn (Tramite $record): ?string => PresentacionDelResultado::texto($record))]),

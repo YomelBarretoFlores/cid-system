@@ -10,6 +10,7 @@ enum TipoDocumento: string
     case ConstanciaNotas = 'constancia_notas';
     case CertificadoNivel = 'certificado_nivel';
     case ConstanciaAcreditacion = 'constancia_acreditacion';
+    case ConstanciaSuficiencia = 'constancia_suficiencia';
 
     public function etiqueta(): string
     {
@@ -18,6 +19,7 @@ enum TipoDocumento: string
             self::ConstanciaNotas => 'Constancia de notas',
             self::CertificadoNivel => 'Certificado de culminación de nivel',
             self::ConstanciaAcreditacion => 'Constancia de acreditación',
+            self::ConstanciaSuficiencia => 'Constancia de examen de suficiencia',
         };
     }
 
@@ -38,6 +40,7 @@ enum TipoDocumento: string
             self::ConstanciaNotas => 'constancia-de-notas',
             self::CertificadoNivel => 'certificado-de-nivel',
             self::ConstanciaAcreditacion => 'constancia-de-acreditacion',
+            self::ConstanciaSuficiencia => 'constancia-de-suficiencia',
         };
     }
 

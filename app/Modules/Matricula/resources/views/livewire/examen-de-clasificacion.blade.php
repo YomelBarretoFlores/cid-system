@@ -43,6 +43,13 @@
                                 <td class="tabular-nums">
                                     @if ($evaluada && $solicitud->fecha_examen)
                                         <time datetime="{{ $solicitud->fecha_examen->toDateString() }}">{{ $solicitud->fecha_examen->format('d/m/Y') }}</time>
+                                    @elseif ($solicitud->estado === EstadoSolicitudClasificacion::PendienteEvaluacion)
+                                        @if ($solicitud->examen_en === null)
+                                            Por programar
+                                        @else
+                                            <time datetime="{{ $solicitud->examen_en->toIso8601String() }}">{{ $solicitud->examen_en->timezone('America/Lima')->format('d/m/Y H:i') }}</time>
+                                            <span class="block text-[13px] text-terciario">{{ $solicitud->examen_docente }}</span>
+                                        @endif
                                     @else
                                         —
                                     @endif

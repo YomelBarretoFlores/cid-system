@@ -339,7 +339,7 @@ Algunos trámites solo se muestran a los estudiantes de ciertos programas (por e
 
 | Trámite | Qué llena | Condición |
 |---|---|---|
-| Examen de suficiencia | Idioma y nivel. | Paga la tasa del examen. Si aprueba, se le reconocen los ciclos del nivel y queda habilitado para el nivel siguiente. |
+| Examen de suficiencia | Idioma y nivel. | Paga la tasa del examen. El CILN programa el examen y el trámite muestra el día, la hora y el docente. Si aprueba, se le reconocen los ciclos del nivel, queda habilitado para el nivel siguiente y descarga su constancia del mismo trámite. |
 | Examen de reclasificación | Idioma y, si desea, el nivel que pide evaluar. | Para quienes dejaron de estudiar el idioma 2 meses o más desde el fin de su última matrícula. El CILN le asigna el ciclo. |
 | Acreditación (posgrado) | Idioma y nivel, y la **Mención** del grado de maestría o doctorado. | Solo programa Posgrado y con al menos un ciclo aprobado del nivel. Recibe la constancia de acreditación. |
 | Certificado de estudios (posgrado) | Idioma y nivel. | Solo programa Posgrado; requiere la acreditación finalizada del mismo idioma y nivel. |

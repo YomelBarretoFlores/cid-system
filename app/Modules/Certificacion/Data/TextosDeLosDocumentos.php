@@ -56,6 +56,7 @@ final readonly class TextosDeLosDocumentos
             TipoDocumento::ConstanciaMatricula => ['cierre' => $this->cierreConstanciaMatricula],
             TipoDocumento::ConstanciaNotas => ['cierre' => $this->cierreConstanciaNotas, 'escala' => $this->escalaNotas],
             TipoDocumento::ConstanciaAcreditacion => ['escala' => $this->escalaNotas, 'constancia_acta' => $this->constanciaActaAcreditacion],
+            TipoDocumento::ConstanciaSuficiencia => ['cierre' => $this->cierreConstanciaNotas],
             TipoDocumento::CertificadoNivel => ['certificado' => $this->textoCertificado],
         };
     }

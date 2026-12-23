@@ -18,6 +18,6 @@ final class ViewSolicitudClasificacion extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [AccionesDeSolicitudClasificacion::registrarResultado(), AccionesDeSolicitudClasificacion::corregirResultado()];
+        return [AccionesDeSolicitudClasificacion::programarExamen(), AccionesDeSolicitudClasificacion::registrarResultado(), AccionesDeSolicitudClasificacion::corregirResultado()];
     }
 }

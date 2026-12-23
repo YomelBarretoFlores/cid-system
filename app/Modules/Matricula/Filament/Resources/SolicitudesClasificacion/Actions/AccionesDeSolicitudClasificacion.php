@@ -6,7 +6,10 @@ namespace App\Modules\Matricula\Filament\Resources\SolicitudesClasificacion\Acti
 
 use App\Modules\Academico\Contracts\CatalogoDeIdiomas;
 use App\Modules\Academico\Data\IdiomaDelCatalogo;
+use App\Modules\Academico\Enums\NivelCurricular;
+use App\Modules\Docencia\Contracts\DocentesHabilitados;
 use App\Modules\Matricula\Actions\CorregirResultadoDeClasificacion;
+use App\Modules\Matricula\Actions\ProgramarExamenDeClasificacion;
 use App\Modules\Matricula\Actions\RegistrarResultadoDeClasificacion;
 use App\Modules\Matricula\Data\ResultadoDeClasificacion;
 use App\Modules\Matricula\Enums\EstadoSolicitudClasificacion;
@@ -14,6 +17,7 @@ use App\Modules\Matricula\Models\SolicitudClasificacion;
 use App\Shared\Auth\Models\User;
 use App\Shared\Parametros\Contracts\ParametrosDelSistema;
 use App\Shared\Support\Filament\AccionDeNegocio;
+use App\Shared\Support\Filament\ProgramarExamen;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -25,6 +29,19 @@ use Filament\Support\Icons\Heroicon;
 
 final class AccionesDeSolicitudClasificacion
 {
+    public static function programarExamen(): Action
+    {
+        return ProgramarExamen::accion()
+            ->schema(fn (SolicitudClasificacion $record): array => ProgramarExamen::campos(app(DocentesHabilitados::class)($record->idioma_id, NivelCurricular::Basico)))
+            ->action(fn (Action $action, SolicitudClasificacion $record, array $data) => AccionDeNegocio::ejecutar(
+                $action,
+                fn (User $usuario): SolicitudClasificacion => app(ProgramarExamenDeClasificacion::class)($record->id, $usuario, ...ProgramarExamen::datos($data)),
+                'Examen programado',
+            ))
+            ->authorize('evaluar')
+            ->visible(fn (SolicitudClasificacion $record): bool => $record->estado === EstadoSolicitudClasificacion::PendienteEvaluacion);
+    }
+
     public static function registrarResultado(): Action
     {
         return Action::make('registrarResultado')
@@ -78,7 +95,7 @@ final class AccionesDeSolicitudClasificacion
         return [
             DatePicker::make('fecha_examen')
                 ->label('Fecha del examen')
-                ->default(fn (): string => self::hoy())
+                ->default(fn (SolicitudClasificacion $record): string => min($record->examen_en?->setTimezone('America/Lima')->toDateString() ?? self::hoy(), self::hoy()))
                 ->maxDate(fn (): string => self::hoy())
                 ->required(),
             TextInput::make('puntaje')->label('Puntaje')->numeric()->minValue(0)->maxValue(fn (): int => app(ParametrosDelSistema::class)()->puntajeMaximoClasificacion)->step(0.01)->required(),

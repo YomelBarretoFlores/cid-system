@@ -39,6 +39,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ?CarbonImmutable $finalizado_en
  * @property ?CarbonImmutable $cerrado_en
  * @property ?string $motivo_cierre
+ * @property ?CarbonImmutable $examen_en
+ * @property ?int $examen_docente_id
+ * @property ?string $examen_docente
+ * @property ?string $examen_registro
  * @property CarbonImmutable $created_at
  * @property-read TipoTramite $tipoTramite
  * @property-read Collection<int, Adjunto> $adjuntos
@@ -47,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'persona_id', 'tipo_tramite_id', 'tipo_nombre', 'accion_final', 'tipo_concepto', 'concepto_id', 'etapas', 'etapa_actual', 'estado', 'datos',
     'pago_id', 'observacion', 'documento_id', 'finalizado_en', 'cerrado_en', 'motivo_cierre', 'resultado',
+    'examen_en', 'examen_docente_id', 'examen_docente', 'examen_registro',
 ])]
 #[UseFactory(TramiteFactory::class)]
 #[UsePolicy(TramitePolicy::class)]
@@ -119,6 +124,7 @@ final class Tramite extends Model
             'estado' => EstadoTramite::class,
             'datos' => 'array',
             'resultado' => 'array',
+            'examen_en' => 'immutable_datetime',
             'finalizado_en' => 'immutable_datetime',
             'cerrado_en' => 'immutable_datetime',
         ];

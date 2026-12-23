@@ -6,11 +6,15 @@ namespace App\Modules\Tramites\Filament\Resources\Tramites\Actions;
 
 use App\Modules\Academico\Contracts\CatalogoDeIdiomas;
 use App\Modules\Academico\Contracts\GruposParaTraslado;
+use App\Modules\Academico\Data\IdiomaDelCatalogo;
+use App\Modules\Academico\Enums\NivelCurricular;
+use App\Modules\Docencia\Contracts\DocentesHabilitados;
 use App\Modules\Matricula\Contracts\DocumentoDeMatriculaPorId;
 use App\Modules\Tramites\Actions\AvanzarTramite;
 use App\Modules\Tramites\Actions\CerrarTramiteSinAtender;
 use App\Modules\Tramites\Actions\FinalizarTramite;
 use App\Modules\Tramites\Actions\ObservarTramite;
+use App\Modules\Tramites\Actions\ProgramarExamenDelTramite;
 use App\Modules\Tramites\Actions\ReanudarTramite;
 use App\Modules\Tramites\Data\DatosDeResolucion;
 use App\Modules\Tramites\Enums\AccionFinal;
@@ -20,7 +24,10 @@ use App\Modules\Tramites\Models\Tramite;
 use App\Modules\Tramites\Support\ReclasificacionDelTramite;
 use App\Shared\Auth\Models\User;
 use App\Shared\Support\Filament\AccionDeNegocio;
+use App\Shared\Support\Filament\ProgramarExamen;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -43,6 +50,19 @@ final class AccionesDeTramite
                 'Trámite avanzado',
             ))
             ->after(fn (Tramite $record): Tramite => $record->refresh());
+    }
+
+    public static function programarExamen(): Action
+    {
+        return ProgramarExamen::accion()
+            ->schema(fn (Tramite $record): array => ProgramarExamen::campos(self::docentes($record)))
+            ->action(fn (Action $action, Tramite $record, array $data) => AccionDeNegocio::ejecutar(
+                $action,
+                fn (User $usuario): Tramite => app(ProgramarExamenDelTramite::class)($record->id, $usuario, ...ProgramarExamen::datos($data)),
+                'Examen programado',
+            ))
+            ->authorize('gestionar')
+            ->visible(fn (Tramite $record): bool => $record->estado === EstadoTramite::EnProceso && $record->accion_final->rindeExamen());
     }
 
     public static function finalizar(): Action
@@ -126,18 +146,23 @@ final class AccionesDeTramite
             nota: is_scalar($data['nota'] ?? null) ? (string) $data['nota'] : null,
             cicloId: is_numeric($data['ciclo_id'] ?? null) ? (int) $data['ciclo_id'] : null,
             comentario: is_string($data['comentario'] ?? null) ? $data['comentario'] : null,
+            fechaExamen: filled($data['fecha_examen'] ?? null) ? CarbonImmutable::parse((string) $data['fecha_examen']) : null,
         );
     }
 
     /**
-     * @return list<Select|TextInput|Textarea>
+     * @return list<DatePicker|Select|TextInput|Textarea>
      */
     private static function datosAlFinalizar(Tramite $record): array
     {
+        $hoy = CarbonImmutable::today('America/Lima')->toDateString();
+
         return match ($record->accion_final) {
             AccionFinal::Traslado => [Select::make('grupo_destino')->label('Grupo de destino')->options(self::gruposDeDestino($record))->required()],
             AccionFinal::Suficiencia => [
-                TextInput::make('nota')->label('Nota del examen')->helperText('De 0 a 20. Si aprueba según el esquema de evaluación vigente, se registran los ciclos del nivel y se habilita el siguiente nivel.')
+                DatePicker::make('fecha_examen')->label('Fecha del examen')->required()
+                    ->default(min($record->examen_en?->setTimezone('America/Lima')->toDateString() ?? $hoy, $hoy))->maxDate($hoy),
+                TextInput::make('nota')->label('Nota del examen')->helperText('De 0 a 20. Si aprueba según el esquema de evaluación vigente, se registran los ciclos del nivel, se habilita el siguiente nivel y se emite la constancia de suficiencia.')
                     ->numeric()->minValue(0)->maxValue(20)->step(0.01)->required(),
             ],
             AccionFinal::Reclasificacion => [
@@ -169,6 +194,16 @@ final class AccionesDeTramite
     private static function siguienteEsLaUltima(Tramite $record): bool
     {
         return $record->etapa_actual + 1 === count($record->etapas) - 1;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function docentes(Tramite $record): array
+    {
+        $idioma = collect(app(CatalogoDeIdiomas::class)())->first(fn (IdiomaDelCatalogo $idioma): bool => $idioma->nombre === ($record->datos['idioma'] ?? null));
+
+        return $idioma === null ? [] : app(DocentesHabilitados::class)($idioma->id, NivelCurricular::tryFrom((string) ($record->datos['nivel'] ?? '')) ?? NivelCurricular::Basico);
     }
 
     /**

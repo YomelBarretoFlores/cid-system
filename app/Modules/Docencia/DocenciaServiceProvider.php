@@ -14,6 +14,7 @@ use App\Modules\Docencia\Actions\LeerNotasParcialesDelGrupo;
 use App\Modules\Docencia\Actions\ListarDocentesHabilitados;
 use App\Modules\Docencia\Actions\NombrarDocentesDeGrupos;
 use App\Modules\Docencia\Actions\ResumirAsistenciaDeMatricula;
+use App\Modules\Docencia\Actions\ValidarProgramacionDeExamen;
 use App\Modules\Docencia\Actions\VerificarCargaDelGrupo;
 use App\Modules\Docencia\Contracts\AsignacionDeDocente;
 use App\Modules\Docencia\Contracts\AsistenciaDeMatricula;
@@ -25,6 +26,7 @@ use App\Modules\Docencia\Contracts\DocenteDelUsuario;
 use App\Modules\Docencia\Contracts\DocentesDeGrupos;
 use App\Modules\Docencia\Contracts\DocentesHabilitados;
 use App\Modules\Docencia\Contracts\NotasParcialesDelGrupo;
+use App\Modules\Docencia\Contracts\ProgramacionDeExamen;
 use App\Modules\Docencia\Contracts\VerificacionDeCargaDocente;
 use App\Modules\Docencia\Filament\Personas\AtajoDeDocente;
 use App\Shared\Support\Filament\FichaDePersonaEnElPanel;
@@ -41,6 +43,7 @@ final class DocenciaServiceProvider extends ModuleServiceProvider
         DocenteDelUsuario::class => BuscarDocenteDelUsuario::class,
         DocenteDelGrupo::class => BuscarDocenteDelGrupo::class,
         DocentesHabilitados::class => ListarDocentesHabilitados::class,
+        ProgramacionDeExamen::class => ValidarProgramacionDeExamen::class,
         AsignacionDeDocente::class => AsignarDocenteAlGrupo::class,
         NotasParcialesDelGrupo::class => LeerNotasParcialesDelGrupo::class,
         AsistenciaDeMatricula::class => ResumirAsistenciaDeMatricula::class,

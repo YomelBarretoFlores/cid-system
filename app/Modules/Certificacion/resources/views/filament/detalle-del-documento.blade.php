@@ -24,6 +24,13 @@
             </tbody>
         </table>
     </div>
+@elseif (isset($documento->detalle['fecha_examen']))
+    <dl class="grid gap-3 text-sm sm:grid-cols-4">
+        <div><dt class="text-gray-500">Nota del examen</dt><dd class="font-semibold">{{ $documento->detalle['nota'] }}</dd></div>
+        <div><dt class="text-gray-500">Nota mínima</dt><dd>{{ $documento->detalle['nota_minima'] }}</dd></div>
+        <div><dt class="text-gray-500">Fecha del examen</dt><dd>{{ \Carbon\CarbonImmutable::parse($documento->detalle['fecha_examen'])->format('d/m/Y') }}</dd></div>
+        <div><dt class="text-gray-500">Ciclos y horas del nivel</dt><dd>{{ $documento->detalle['ciclos_del_nivel'] }} ciclos · {{ $documento->detalle['horas_del_nivel'] }} h</dd></div>
+    </dl>
 @else
     <dl class="grid gap-3 text-sm sm:grid-cols-3">
         <div><dt class="text-gray-500">Grupo</dt><dd>{{ $documento->detalle['grupo'] }}</dd></div>

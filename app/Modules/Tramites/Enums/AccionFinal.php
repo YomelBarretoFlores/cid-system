@@ -26,7 +26,7 @@ enum AccionFinal: string
             self::CertificadoNivel => 'Emitir el certificado de nivel',
             self::Traslado => 'Trasladar la matrícula',
             self::Retiro => 'Retirar la matrícula',
-            self::Suficiencia => 'Registrar la nota del examen de suficiencia',
+            self::Suficiencia => 'Registrar la nota del examen de suficiencia y emitir su constancia',
             self::Reclasificacion => 'Asignar el ciclo de la reclasificación',
             self::Acreditacion => 'Emitir la constancia de acreditación',
             self::Resolucion => 'Resolver con un comentario del personal',
@@ -72,6 +72,12 @@ enum AccionFinal: string
     public function camposPorDefecto(): array
     {
         return array_map(fn (CampoFut $campo): array => ['clave' => $campo->value, 'obligatorio' => true], $this->camposRequeridos());
+    }
+
+    // The staff schedules its exam before entering the outcome.
+    public function rindeExamen(): bool
+    {
+        return in_array($this, [self::Suficiencia, self::Reclasificacion], true);
     }
 
     // Issued per level: the grade and accreditation records offer the levels with a passed cycle, the certificate the completed ones.

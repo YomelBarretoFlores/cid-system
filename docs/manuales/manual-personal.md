@@ -28,6 +28,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.15 | 02/12/2026 | Personal sin depender del correo: ingreso al panel con **Correo o DNI**, el administrador escribe la contraseña inicial al crear el usuario y nueva acción **Cambiar contraseña** en Usuarios del personal. Las contraseñas solo exigen al menos 8 caracteres | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.16 | 02/12/2026 | Docentes registrados solo con sus datos personales: RUC, banco, número de cuenta, condición laboral, grado académico e idiomas se completan después | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.17 | 23/12/2026 | Posgrado estudia el nivel completo: régimen «Nivel completo», periodos de nivel completo y una sola acta por nivel; hasta 40 ciclos por idioma | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.18 | 24/12/2026 | **Programar examen** (docente, día, hora y número de registro) para clasificación, reclasificación y suficiencia; constancia de examen de suficiencia | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -710,9 +711,10 @@ Resultado esperado: se muestra «Cuenta dada de baja». La persona ya no puede i
 Finalidad: registrar el resultado del examen de clasificación que solicita un estudiante.
 
 1. Ingrese a **Matrícula > Solicitudes de clasificación**. El listado muestra el estado de cada solicitud (**Pendiente de evaluación**, **Evaluado**, **Expirado** o **Pago anulado**) y la fecha en que vence (**Vence el**). Las solicitudes **Pendiente de evaluación** muestran el botón **Registrar resultado**.
-2. Pulse **Registrar resultado**.
-3. Indique la **Fecha del examen**, el **Puntaje**, el **Ciclo asignado** y, si corresponde, **Observaciones**.
-4. Pulse **Enviar**.
+2. Pulse **Programar examen** e indique el **Día y hora**, el **Docente** (activo y habilitado para el idioma) y, si lo usa, el **N.º de registro o informe**. El estudiante ve el día, la hora y el docente en su portal. La fecha no puede pasar del vencimiento de la solicitud. Para cambiarla, use **Reprogramar examen**. Este paso es opcional: si el examen ya se tomó, pase al siguiente.
+3. Después del examen, pulse **Registrar resultado**.
+4. Indique la **Fecha del examen**, el **Puntaje**, el **Ciclo asignado** y, si corresponde, **Observaciones**.
+5. Pulse **Enviar**.
 
 Resultado esperado: la solicitud pasa a **Evaluado** y el ciclo asignado queda habilitado para la matrícula del estudiante en ese idioma. Los ciclos anteriores al asignado quedan registrados como aprobados con forma de aprobación **Clasificación**, sin nota ni horas lectivas; figuran en el récord y en la constancia de notas y cuentan para el certificado del nivel, cuyo promedio se calcula solo con los ciclos que tienen nota.
 
@@ -865,7 +867,7 @@ Resultado esperado: cada acción queda en el **Historial** con fecha, estado, et
 
 | Trámite (código) | Al finalizar | Efecto |
 |---|---|---|
-| Examen de suficiencia (SUFICIENCIA) | **Nota del examen** (0 a 20). | Si alcanza la nota mínima aprobatoria del sistema de evaluación vigente para el idioma y nivel, se registran todos los ciclos activos del nivel como aprobados por **Suficiencia** con esa nota (sin horas lectivas) y se habilita el primer ciclo del nivel siguiente (nunca se baja un ciclo ya alcanzado). Si no la alcanza, el trámite finaliza con la nota y sin aprobaciones. Sin sistema de evaluación vigente, el sistema no permite finalizar. |
+| Examen de suficiencia (SUFICIENCIA) | **Fecha del examen** y **Nota del examen** (0 a 20). | Si alcanza la nota mínima aprobatoria del sistema de evaluación vigente para el idioma y nivel, se registran todos los ciclos activos del nivel como aprobados por **Suficiencia** con esa nota (sin horas lectivas) y se habilita el primer ciclo del nivel siguiente (nunca se baja un ciclo ya alcanzado). Además se emite la **Constancia de examen de suficiencia**, con la nota, la fecha del examen y los ciclos y horas del nivel, que el estudiante descarga de su trámite; por eso quien finaliza necesita también el permiso para emitir documentos. Si no la alcanza, el trámite finaliza con la nota, sin aprobaciones ni constancia. Sin sistema de evaluación vigente, el sistema no permite finalizar. |
 | Examen de reclasificación (RECLASIFICACION) | **Ciclo asignado** (ciclos del idioma). | Se habilita ese ciclo, aunque sea menor al actual, y los ciclos anteriores se registran como aprobados por **Clasificación** (sin nota), salvo los que ya tienen nota en un acta. |
 | Acreditación (ACREDITACION) | Nada adicional. | Se emite la **Constancia de acreditación** del nivel con la mención del grado; tiene numeración anual propia y código QR. |
 | Media beca (MEDIA-BECA) y Otro (OTRO) | **Respuesta al estudiante** (5 a 500 caracteres, obligatoria). | El trámite finaliza con la respuesta; no aplica descuentos automáticos. |
@@ -874,6 +876,7 @@ El estudiante ve el resultado (nota, ciclo asignado o respuesta) en **Mis trámi
 
 Notas de configuración:
 
+- Los exámenes de suficiencia y de reclasificación se programan con **Programar examen** en el trámite, cuando está **En proceso**, igual que los de clasificación (sección 7.1). Cada cambio de día, hora o docente queda en el historial y avisa al estudiante por correo. Es opcional.
 - La reclasificación solo se acepta si la última matrícula del estudiante en el idioma terminó hace al menos los **Meses sin estudiar** del tipo (por defecto 2), contados desde el fin del periodo.
 - La acreditación y el **Certificado de estudios (posgrado)** solo están disponibles para el programa Posgrado; el certificado de posgrado requiere la acreditación finalizada del mismo idioma y nivel. El certificado de culminación de nivel regular sigue abierto a todos los programas.
 - Los tipos nuevos se crean sin **Concepto de pago**: vincule el concepto y sus tarifas en **Configuración > Trámites > Tipos de trámite** para que cada tasa solo acepte su propio pago. Mientras no se vinculen, la suficiencia y la reclasificación aceptan cualquier pago validado de tipo «Otro». Un concepto de tipo «Examen de clasificación» no puede vincularse a un tipo de trámite.

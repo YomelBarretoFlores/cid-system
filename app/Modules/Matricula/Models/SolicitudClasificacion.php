@@ -23,6 +23,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property EstadoSolicitudClasificacion $estado
  * @property CarbonImmutable $vence_en
  * @property CarbonImmutable|null $fecha_examen
+ * @property ?CarbonImmutable $examen_en
+ * @property ?int $examen_docente_id
+ * @property ?string $examen_docente
+ * @property ?string $examen_registro
  * @property CarbonImmutable $created_at
  * @property int $persona_id
  * @property int $idioma_id
@@ -37,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'persona_id', 'idioma_id', 'pago_id', 'estado', 'vence_en', 'fecha_examen', 'puntaje', 'puntaje_maximo',
     'ciclo_asignado_id', 'evaluado_por', 'evaluado_en', 'observaciones', 'corregido_por', 'corregido_en', 'motivo_correccion',
+    'examen_en', 'examen_docente_id', 'examen_docente', 'examen_registro',
 ])]
 #[UseFactory(SolicitudClasificacionFactory::class)]
 #[UsePolicy(SolicitudClasificacionPolicy::class)]
@@ -80,6 +85,7 @@ final class SolicitudClasificacion extends Model
             'estado' => EstadoSolicitudClasificacion::class,
             'vence_en' => 'date',
             'fecha_examen' => 'date',
+            'examen_en' => 'immutable_datetime',
             'puntaje' => 'decimal:2',
             'puntaje_maximo' => 'integer',
             'evaluado_en' => 'datetime',

@@ -9,8 +9,10 @@ use App\Modules\Academico\Data\IdiomaDelCatalogo;
 use App\Modules\Matricula\Enums\EstadoSolicitudClasificacion;
 use App\Modules\Matricula\Filament\Resources\SolicitudesClasificacion\Actions\AccionesDeSolicitudClasificacion;
 use App\Modules\Matricula\Filament\Resources\SolicitudesClasificacion\Pages\ListSolicitudesClasificacion;
+use App\Modules\Matricula\Models\SolicitudClasificacion;
 use App\Modules\Personas\Contracts\SubconsultaDePersonas;
 use App\Shared\Support\Filament\IdiomaConBandera;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -39,6 +41,7 @@ final class SolicitudesClasificacionTable
                     ->color(fn (EstadoSolicitudClasificacion $state): string => $state->color()),
                 TextColumn::make('created_at')->label('Solicitado el')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('vence_en')->label('Vence el')->date('d/m/Y'),
+                TextColumn::make('examen_en')->label('Examen')->dateTime('d/m/Y H:i', 'America/Lima')->sortable()->placeholder(fn (SolicitudClasificacion $record): string => $record->estado === EstadoSolicitudClasificacion::PendienteEvaluacion ? 'Sin programar' : '—'),
                 TextColumn::make('puntaje')->label('Puntaje')->placeholder('—'),
             ])
             ->defaultSort('created_at', 'desc')
@@ -48,7 +51,7 @@ final class SolicitudesClasificacionTable
             ])
             ->recordActions([
                 ViewAction::make(),
-                AccionesDeSolicitudClasificacion::registrarResultado(),
+                ActionGroup::make([AccionesDeSolicitudClasificacion::programarExamen(), AccionesDeSolicitudClasificacion::registrarResultado()]),
             ]);
     }
 }

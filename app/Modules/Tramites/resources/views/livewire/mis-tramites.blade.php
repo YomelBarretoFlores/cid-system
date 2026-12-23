@@ -1,6 +1,7 @@
 @use('App\Modules\Tramites\Enums\AccionFinal')
 @use('App\Modules\Tramites\Enums\CampoFut')
 @use('App\Modules\Tramites\Enums\EstadoTramite')
+@use('App\Modules\Tramites\Support\PresentacionDelExamen')
 @use('App\Modules\Tramites\Support\PresentacionDelResultado')
 <div class="flex flex-col gap-2 sm:gap-3.5">
     <x-portal.encabezado titulo="Trámites">
@@ -48,6 +49,9 @@
 
                                 <x-portal.etapas :etapas="$tramite->etapas" :actual="$tramite->etapa_actual" :observado="$tramite->estado === EstadoTramite::Observado" :finalizado="$tramite->estado === EstadoTramite::Finalizado" />
 
+                                @if ($tramite->estado === EstadoTramite::EnProceso && ($examen = PresentacionDelExamen::texto($tramite)))
+                                    <p class="rounded-interna bg-azul-fondo px-3.5 py-2.5 text-[13.5px] text-azul-texto"><strong>Tu examen:</strong> {{ $examen }}</p>
+                                @endif
                                 @if ($resultado = PresentacionDelResultado::texto($tramite))
                                     <p class="rounded-interna bg-verde-fondo px-3.5 py-2.5 text-[13.5px] font-medium text-verde-texto">{{ $resultado }}</p>
                                 @endif
