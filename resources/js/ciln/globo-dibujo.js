@@ -36,6 +36,20 @@ const mirada = (lugar) => {
     return punto.map((valor) => valor / modulo);
 };
 
+// Meridians and parallels every 30°, as short segments.
+const reticula = () => {
+    const lineas = [];
+
+    for (let longitud = -180; longitud < 180; longitud += 30) {
+        lineas.push(Array.from({ length: 31 }, (_, i) => vector(-75 + i * 5, longitud)));
+    }
+    for (let latitud = -60; latitud <= 60; latitud += 30) {
+        lineas.push(Array.from({ length: 73 }, (_, i) => vector(latitud, -180 + i * 5)));
+    }
+
+    return lineas;
+};
+
 const suavizar = (t) => 1 - (1 - t) ** 3;
 
 // Draws a dotted globe in perspective on a 2D canvas: no WebGL and no library, so it stays light on phones.
@@ -44,6 +58,8 @@ export default class Globo {
         this.lienzo = lienzo;
         this.contexto = lienzo.getContext('2d');
         this.tierra = puntosDeTierra();
+        this.reticula = reticula();
+        this.impulso = [0, 0];
         this.lugares = lugares.map(([latitud, longitud]) => vector(latitud, longitud));
         this.giro = -0.6;
         this.inclinacion = 0;
@@ -80,8 +96,21 @@ export default class Globo {
         }
     }
 
+    sujetar(sujeto, sinInercia = false) {
+        this.sujeto = sujeto;
+
+        if (sujeto || sinInercia) {
+            this.impulso = [0, 0];
+        }
+    }
+
     girar(dx, dy) {
         this.destino = null;
+        this.impulso = [dx, dy];
+        this.mover(dx, dy);
+    }
+
+    mover(dx, dy) {
         this.giro -= dx / (this.lado * RADIO);
         this.inclinacion = Math.min(INCLINACION_MAXIMA, Math.max(-INCLINACION_MAXIMA, this.inclinacion + dy / (this.lado * RADIO)));
     }
@@ -90,9 +119,12 @@ export default class Globo {
         this.avance = Math.min(1, this.avance + segundos / 1.4);
 
         if (!this.destino) {
+            this.seguirElImpulso(segundos);
+
             return;
         }
 
+        this.impulso = [0, 0];
         const parte = 1 - Math.exp(-segundos * 3.2);
         const vuelta = Math.atan2(Math.sin(this.destino.giro - this.giro), Math.cos(this.destino.giro - this.giro));
         this.giro += vuelta * parte;
@@ -103,8 +135,19 @@ export default class Globo {
         }
     }
 
+    // After a drag the globe keeps turning and slows down, like a real one.
+    seguirElImpulso(segundos) {
+        if (this.sujeto) {
+            return;
+        }
+
+        const freno = Math.exp(-segundos * 2.6);
+        this.impulso = this.impulso.map((valor) => (Math.abs(valor) < 0.05 ? 0 : valor * freno));
+        this.mover(...this.impulso);
+    }
+
     enReposo() {
-        return this.destino === null && this.avance === 1;
+        return !this.destino && this.impulso.every((valor) => valor === 0) && this.avance === 1;
     }
 
     proyectar([x, y, z]) {
@@ -125,21 +168,20 @@ export default class Globo {
         c.clearRect(0, 0, lado, lado);
         this.dibujarEsfera();
 
+        this.dibujarReticula();
+
         c.fillStyle = colores['celeste-200'];
         for (const punto of this.tierra) {
             const [x, y, cercania] = this.proyectar(punto);
-
-            if (cercania > 0.02) {
-                c.globalAlpha = 0.25 + cercania * 0.7;
-                c.beginPath();
-                c.arc(x, y, (0.6 + cercania * 0.95) * (lado / 460), 0, 7);
-                c.fill();
-            }
+            // The far side shows faintly through the sphere, which gives it depth.
+            c.globalAlpha = cercania > 0 ? 0.35 + cercania * 0.65 : 0.1;
+            c.beginPath();
+            c.arc(x, y, (0.7 + Math.max(0, cercania) * 1.05) * (lado / 460), 0, 7);
+            c.fill();
         }
         c.globalAlpha = 1;
 
-        this.lugares.forEach((lugar, indice) => indice !== this.activo && this.dibujarMarca(lugar, 0.006, 0.75));
-        this.dibujarArco();
+        this.dibujarArco(tiempo);
         this.dibujarMarca(HUARAZ, 0.011, 1);
         this.dibujarPulso(tiempo);
     }
@@ -167,7 +209,43 @@ export default class Globo {
         c.fill();
     }
 
-    dibujarArco() {
+    dibujarReticula() {
+        const { contexto: c } = this;
+        c.strokeStyle = this.colores['celeste-200'];
+        c.lineWidth = 0.6;
+        c.globalAlpha = 0.16;
+        c.beginPath();
+
+        for (const linea of this.reticula) {
+            let anterior = false;
+
+            for (const punto of linea) {
+                const [x, y, cercania] = this.proyectar(punto);
+                const visible = cercania > 0;
+                c[visible && anterior ? 'lineTo' : 'moveTo'](x, y);
+                anterior = visible;
+            }
+        }
+        c.stroke();
+        c.globalAlpha = 1;
+    }
+
+    puntoDelArco(t) {
+        const altura = 1 + ALTURA_DEL_ARCO * Math.sin(Math.PI * t);
+
+        return this.proyectar(interpolar(HUARAZ, this.lugares[this.activo], t).map((valor) => valor * altura));
+    }
+
+    // Where each flag goes on the screen, for the elements laid over the canvas.
+    marcas() {
+        return this.lugares.map((lugar) => {
+            const [x, y, cercania] = this.proyectar(lugar);
+
+            return { x, y, cercania };
+        });
+    }
+
+    dibujarArco(tiempo) {
         const { contexto: c, colores } = this;
         const hasta = Math.round(PASOS_DEL_ARCO * suavizar(this.avance));
         let anterior = null;
@@ -178,8 +256,7 @@ export default class Globo {
 
         for (let paso = 0; paso <= hasta; paso++) {
             const t = paso / PASOS_DEL_ARCO;
-            const altura = 1 + ALTURA_DEL_ARCO * Math.sin(Math.PI * t);
-            const [x, y, cercania, distancia] = this.proyectar(interpolar(HUARAZ, this.lugares[this.activo], t).map((valor) => valor * altura));
+            const [x, y, cercania, distancia] = this.puntoDelArco(t);
             const visible = cercania > 0 || distancia > 1.02;
 
             if (visible && anterior) {
@@ -190,6 +267,27 @@ export default class Globo {
             anterior = visible;
         }
         c.stroke();
+
+        if (tiempo && this.avance === 1) {
+            this.dibujarDestello((tiempo / 1900) % 1);
+        }
+    }
+
+    dibujarDestello(t) {
+        const { contexto: c, lado } = this;
+
+        for (let cola = 0; cola < 9; cola++) {
+            const [x, y, cercania, distancia] = this.puntoDelArco(Math.max(0, t - cola * 0.012));
+
+            if (cercania > 0 || distancia > 1.02) {
+                c.globalAlpha = (1 - cola / 9) * Math.min(1, (1 - t) * 6);
+                c.fillStyle = '#fff';
+                c.beginPath();
+                c.arc(x, y, lado * (0.009 - cola * 0.0007), 0, 7);
+                c.fill();
+            }
+        }
+        c.globalAlpha = 1;
     }
 
     dibujarMarca(lugar, tamano, opacidad) {

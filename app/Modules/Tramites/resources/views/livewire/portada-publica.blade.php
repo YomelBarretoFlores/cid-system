@@ -1,6 +1,7 @@
 @use('App\Shared\Ui\RecursoPublico')
 @php
     use App\Modules\Tramites\Enums\SeccionDePortada;
+    use App\Modules\Tramites\Support\FichasDeIdiomas;
     use App\Modules\Tramites\Support\InformacionDelCentro;
     use App\Modules\Tramites\Support\SeccionesVisibles;
     use App\Shared\Ui\Formato;
@@ -15,11 +16,7 @@
         $grupo->vacantes === 0 => ['Sin vacantes', 'text-marino-900/80'],
         default => [$grupo->vacantes.($grupo->vacantes === 1 ? ' vacante' : ' vacantes'), $grupo->vacantes <= $umbralDePocasVacantes ? 'text-ambar-texto' : 'text-verde-texto'],
     };
-    $ciclosDe = fn (int $ciclos): string => match ($ciclos) {
-        0 => 'Informes en la oficina',
-        1 => '1 (I)',
-        default => $ciclos.' (I a '.Formato::romano($ciclos).')',
-    };
+    $fichas = FichasDeIdiomas::de($idiomas, $otrosIdiomas, $grupos !== []);
     $visibles = new SeccionesVisibles($apartados, $fechas !== []);
     $visible = $visibles->visible(...);
     $avisos = $oferta === null ? [] : [
@@ -46,7 +43,7 @@
     $tituloDeOferta = $grupos === [] && $apartados['oferta']['titulo'] === SeccionDePortada::Oferta->porDefecto()['titulo'] ? 'Horarios de los cursos' : $apartados['oferta']['titulo'];
     $numero = fn (int $indice): string => str_pad((string) ($indice + 1), 2, '0', STR_PAD_LEFT);
 @endphp
-<div x-data="{ idioma: @js($primerIdioma), modalidad: 'Todas', conteos: @js($conteos) }" class="tema-publico min-h-screen overflow-x-clip bg-white text-marino-900">
+<div x-data="{ idioma: @js($primerIdioma), modalidad: 'Todas', conteos: @js($conteos) }" x-on:elegir-idioma="idioma = $event.detail" class="tema-publico min-h-screen overflow-x-clip bg-white text-marino-900">
     <x-publico.cabecera :secciones="$visibles->enlacesDeCabecera()" />
 
     <main id="contenido" x-data="revelarCiln">

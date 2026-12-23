@@ -1,4 +1,5 @@
-const PAUSA_ENTRE_IDIOMAS = 4200;
+const PAUSA_ENTRE_IDIOMAS = 4800;
+const DESTELLO_TRAS_ELEGIR = 4800;
 
 // The languages globe: it tours the places on its own until the visitor chooses one, drags it or pauses it. The drawing code loads only when the section is near.
 export default (idiomas, inicial) => ({
@@ -51,8 +52,24 @@ export default (idiomas, inicial) => ({
     remedir() {
         if (this.globo) {
             this.globo().medir();
-            this.globo().dibujar();
+            this.dibujar(0);
         }
+    },
+
+    dibujar(tiempo) {
+        const globo = this.globo();
+        globo.dibujar(tiempo);
+
+        globo.marcas().forEach(({ x, y, cercania }, indice) => {
+            const { style, dataset } = this.$refs.marcas.children[indice];
+            const activa = indice === this.activo;
+            style.visibility = cercania > 0.05 ? 'visible' : 'hidden';
+            style.pointerEvents = cercania > 0.05 ? 'auto' : 'none';
+            style.zIndex = activa ? 2 : 1;
+            style.opacity = activa ? 1 : Math.min(1, 0.35 + cercania);
+            style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${activa ? '-155%' : '-50%'}) scale(${activa ? 1 : 0.8})`;
+            activa ? (dataset.activa = '') : delete dataset.activa;
+        });
     },
 
     pintar() {
@@ -69,9 +86,11 @@ export default (idiomas, inicial) => ({
                 this.mostrar((this.activo + 1) % idiomas.length);
             }
 
-            globo.dibujar(this.recorriendo ? ahora : 0);
+            // Nothing keeps moving for long once the tour stops: the light on the route fades with the choice and the loop ends.
+            const animado = !this.quieto && (this.recorriendo || ahora - this.desdeElCambio < DESTELLO_TRAS_ELEGIR);
+            this.dibujar(animado ? ahora : 0);
 
-            if (this.recorriendo || !globo.enReposo()) {
+            if (animado || this.previo || !globo.enReposo()) {
                 this.cuadro = requestAnimationFrame(cuadro);
             }
         };
@@ -114,7 +133,9 @@ export default (idiomas, inicial) => ({
 
         this.recorriendo = false;
         this.previo = [evento.clientX, evento.clientY];
+        this.globo().sujetar(true);
         evento.target.setPointerCapture(evento.pointerId);
+        this.pintar();
     },
 
     arrastrar(evento) {
@@ -124,10 +145,10 @@ export default (idiomas, inicial) => ({
 
         this.globo().girar(evento.clientX - this.previo[0], evento.clientY - this.previo[1]);
         this.previo = [evento.clientX, evento.clientY];
-        this.globo().dibujar();
     },
 
     soltar() {
         this.previo = null;
+        this.globo?.().sujetar(false, this.quieto);
     },
 });
