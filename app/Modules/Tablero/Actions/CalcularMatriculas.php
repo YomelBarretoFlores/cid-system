@@ -24,7 +24,7 @@ final readonly class CalcularMatriculas
     {
         $periodo = PeriodoConsultado::de($filtros->periodoId);
         $periodos = $this->anteriores($periodo)->reverse()->push((object) ['id' => $periodo->id, 'nombre' => $periodo->nombre])->values();
-        $delAnioAnterior = DB::table('aca_periodos')->where(['anio' => $periodo->anio - 1, 'numero' => $periodo->numero])->first(['id', 'nombre']);
+        $delAnioAnterior = DB::table('aca_periodos')->where(['anio' => $periodo->anio - 1, 'numero' => $periodo->numero, 'tipo' => $periodo->tipo])->first(['id', 'nombre']);
         $conteos = GruposDelPeriodo::deTodosLosPeriodos($filtros)
             ->join('mat_matriculas as m', 'm.grupo_id', '=', 'g.id')
             ->whereIn('g.periodo_id', [...$periodos->pluck('id')->all(), $delAnioAnterior->id ?? 0])
@@ -49,6 +49,7 @@ final readonly class CalcularMatriculas
     private function anteriores(PeriodoConsultado $periodo): Collection
     {
         return DB::table('aca_periodos')
+            ->where('tipo', $periodo->tipo)
             ->where(fn (Builder $query): Builder => $query
                 ->where('fecha_inicio', '<', $periodo->fechaInicio)
                 ->orWhere(fn (Builder $mismoDia): Builder => $mismoDia->where('fecha_inicio', $periodo->fechaInicio)->where('id', '<', $periodo->id)))

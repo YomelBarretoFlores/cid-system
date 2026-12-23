@@ -6,10 +6,11 @@ namespace App\Modules\Academico\Data;
 
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
+use App\Shared\Ui\Formato;
 
 final readonly class FichaDeGrupo
 {
-    public const array RELACIONES = ['ciclo.idioma', 'modalidadDeDictado', 'periodo', 'programa', 'aula', 'horarios'];
+    public const array RELACIONES = ['ciclo.idioma', 'cicloHasta', 'modalidadDeDictado', 'periodo', 'programa', 'aula', 'horarios'];
 
     /**
      * @param  list<string>  $horarios
@@ -56,8 +57,7 @@ final readonly class FichaDeGrupo
             sesiones: array_values($grupo->horarios->map(fn (Horario $horario): SesionDeClase => SesionDeClase::desde($horario))->all()),
             aulaCodigo: $grupo->aula?->codigo,
             programa: $grupo->programa->nombre,
-            // The aca_grupos_ciclo_hasta trigger keeps the second cycle of an accelerated group as the next one.
-            cicloNumeroHasta: $grupo->es_acelerado ? $grupo->ciclo->numero + 1 : null,
+            cicloNumeroHasta: $grupo->cicloHasta?->numero,
             curriculo: $grupo->ciclo->idioma->curriculo,
             cicloNombre: $grupo->ciclo->nombre,
         );
@@ -75,5 +75,11 @@ final readonly class FichaDeGrupo
     public function horarioCorto(): string
     {
         return implode(' / ', array_map(fn (array $bloque): string => str_replace(' · ', '-', $bloque['dias']).' '.substr($bloque['hora'], 0, 5), SesionDeClase::agrupar($this->sesiones)));
+    }
+
+    // «Ciclo 1», «Ciclos 1 y 2» (accelerated) or «Ciclos 1 a 10» (whole level).
+    public function etiquetaDeCiclos(bool $enRomanos = false): string
+    {
+        return Formato::ciclos($this->cicloNumero, $this->cicloNumeroHasta, $enRomanos);
     }
 }

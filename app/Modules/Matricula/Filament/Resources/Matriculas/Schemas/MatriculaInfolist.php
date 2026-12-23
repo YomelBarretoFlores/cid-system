@@ -69,7 +69,7 @@ final class MatriculaInfolist
 
     private static function idiomaYCiclo(FichaDeGrupo $grupo): string
     {
-        return "{$grupo->idioma} · Ciclo {$grupo->cicloNumero} ({$grupo->nivel})";
+        return "{$grupo->idioma} · {$grupo->etiquetaDeCiclos()} ({$grupo->nivel})";
     }
 
     private static function etiquetaDeGrupo(int $grupoId, ViewMatricula $livewire): string

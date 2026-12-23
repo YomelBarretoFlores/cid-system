@@ -302,7 +302,7 @@ Permite matricularse en un grupo del periodo abierto. El sistema revisa automát
 
 **Resultado:** se muestra el mensaje «Te matriculaste en el grupo …» con el código del grupo, y la matrícula aparece en **Mis matrículas**. Si algún requisito no se cumple, el sistema indica cuál falta y cómo resolverlo.
 
-Un grupo **acelerado** cubre dos ciclos seguidos del mismo nivel en un solo periodo, con una sola nota; si lo aprueba, queda habilitado para el ciclo que sigue al segundo. Los grupos del programa Posgrado siempre son acelerados.
+Un grupo **acelerado** cubre dos ciclos seguidos del mismo nivel en un solo periodo, con una sola nota; si lo aprueba, queda habilitado para el ciclo que sigue al segundo. Un grupo del programa Posgrado cubre el nivel completo en un solo periodo de varios meses, con una sola nota; si lo aprueba, completa el nivel.
 
 La lista de grupos actualiza las vacantes cada 15 segundos y los grupos sin vacantes no pueden elegirse. Puede matricularse en más de un idioma en el mismo periodo; cada matrícula usa su propio pago de matrícula validado.
 

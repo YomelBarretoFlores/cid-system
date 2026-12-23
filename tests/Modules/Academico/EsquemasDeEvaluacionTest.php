@@ -142,19 +142,19 @@ it('makes the database refuse a scheme left without its cycle grade or entered c
 ]);
 
 it('applies a scheme to one program and regime, and refuses a regime the program does not have', function (): void {
-    $posgrado = Programa::query()->where('codigo', 'POSGRADO')->sole();
+    $intensivo = Programa::factory()->create(['nombre' => 'Intensivo', 'regimen' => 'acelerado']);
     $acelerado = guardarEsquema(datosDeEsquema([
-        'nombre' => 'Acelerado de posgrado', 'programaId' => $posgrado->id, 'regimen' => RegimenDeEsquema::Acelerado,
+        'nombre' => 'Acelerado de intensivo', 'programaId' => $intensivo->id, 'regimen' => RegimenDeEsquema::Acelerado,
         'componentes' => [
             ['codigo' => 'primera', 'nombre' => 'Primera quincena', 'tipo' => 'ingresada', 'ciclo' => '1'],
             ['codigo' => 'segunda', 'nombre' => 'Segunda quincena', 'tipo' => 'ingresada', 'ciclo' => '2'],
         ],
     ]));
 
-    expect([$acelerado->programa_id, $acelerado->regimen, $acelerado->componentes()->pluck('ciclo', 'codigo')->all()])->toBe([$posgrado->id, RegimenDeEsquema::Acelerado, ['primera' => 1, 'segunda' => 2]])
+    expect([$acelerado->programa_id, $acelerado->regimen, $acelerado->componentes()->pluck('ciclo', 'codigo')->all()])->toBe([$intensivo->id, RegimenDeEsquema::Acelerado, ['primera' => 1, 'segunda' => 2]])
         ->and(guardarEsquema(datosDeEsquema(['nombre' => 'Regular para todos']))->exists)->toBeTrue()
-        ->and(fn (): EsquemaEvaluacion => guardarEsquema(datosDeEsquema(['nombre' => 'Regular de posgrado', 'programaId' => $posgrado->id, 'regimen' => RegimenDeEsquema::Regular])))
-        ->toThrow(ReglaDeNegocioIncumplida::class, 'El programa Posgrado no tiene grupos de régimen Regular.');
+        ->and(fn (): EsquemaEvaluacion => guardarEsquema(datosDeEsquema(['nombre' => 'Regular de intensivo', 'programaId' => $intensivo->id, 'regimen' => RegimenDeEsquema::Regular])))
+        ->toThrow(ReglaDeNegocioIncumplida::class, 'El programa Intensivo no tiene grupos de régimen Regular.');
 });
 
 it('keeps the scheme screens away from users without the academic permissions', function (): void {

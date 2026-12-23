@@ -14,7 +14,7 @@ final class PeriodoPorDefecto
     public static function id(): ?int
     {
         $hoy = CarbonImmutable::today('America/Lima')->toDateString();
-        $periodos = DB::table('aca_periodos')->orderByDesc('fecha_inicio')->orderByDesc('id');
+        $periodos = DB::table('aca_periodos')->orderByRaw("tipo <> 'mensual'")->orderByDesc('fecha_inicio')->orderByDesc('id');
 
         $id = (clone $periodos)->where('estado', EstadoPeriodo::EnCurso->value)->value('id')
             ?? (clone $periodos)->where('fecha_inicio', '<=', $hoy)->value('id')

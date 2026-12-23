@@ -22,7 +22,7 @@ final readonly class BuscarEsquemaDelGrupo implements EsquemaDelGrupo
 
         $esquema = EsquemaEvaluacion::query()
             ->with('componentes')
-            ->aplicables($inicio, $grupo->ciclo->idioma_id, $grupo->ciclo->nivel, $grupo->programa_id, RegimenDeEsquema::delGrupo($grupo->es_acelerado))
+            ->aplicables($inicio, $grupo->ciclo->idioma_id, $grupo->ciclo->nivel, $grupo->programa_id, RegimenDeEsquema::delGrupo($grupo))
             ->first();
 
         return $esquema === null ? null : new EsquemaDeEvaluacion(

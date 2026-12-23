@@ -34,7 +34,7 @@ final readonly class EmitirConstanciaDeMatricula
         return $this->emision->emitir(TipoDocumento::ConstanciaMatricula, $matricula->estudiante->personaId, [
             'matricula_id' => $matriculaId, 'idioma' => $grupo->idioma, 'nivel' => $this->nivel($grupo->nivel),
             'detalle' => [
-                'grupo' => $grupo->codigo, 'ciclo_numero' => $grupo->cicloNumero, 'periodo' => $grupo->periodo, 'modalidad' => $grupo->modalidad,
+                'grupo' => $grupo->codigo, 'ciclo_numero' => $grupo->cicloNumero, 'ciclo_etiqueta' => $grupo->etiquetaDeCiclos(), 'periodo' => $grupo->periodo, 'modalidad' => $grupo->modalidad,
                 'horario' => $grupo->horarios, 'matriculado_el' => $matricula->matriculadoEn->toDateString(), 'codigo_matricula' => $matricula->codigo,
             ],
         ], $emisor);

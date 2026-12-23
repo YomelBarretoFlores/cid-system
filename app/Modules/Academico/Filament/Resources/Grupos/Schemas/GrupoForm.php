@@ -15,6 +15,7 @@ use App\Modules\Docencia\Contracts\DocenteDelGrupo;
 use App\Modules\Docencia\Contracts\DocentesHabilitados;
 use App\Modules\Docencia\Data\DocenteAsignado;
 use App\Modules\Docencia\Enums\PermisoDocencia;
+use App\Shared\Ui\Formato;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -23,6 +24,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -79,7 +81,14 @@ final class GrupoForm
                 ->default(fn (): ?int => Programa::query()->where('por_defecto', true)->value('id'))
                 ->preload()
                 ->required()
-                ->helperText('El régimen del programa decide si el grupo puede ser regular o acelerado.'),
+                ->live()
+                // A program without regular groups leaves nothing to choose.
+                ->afterStateUpdated(function (mixed $state, Set $set): void {
+                    if (self::programa($state)?->regimen->admiteGrupo(false) === false) {
+                        $set('es_acelerado', true);
+                    }
+                })
+                ->helperText('El régimen del programa decide si el grupo es regular, acelerado o cubre el nivel completo.'),
             TextInput::make('codigo')->label('Código de grupo')->required()->maxLength(20),
             Select::make('modalidad')
                 ->label('Modalidad')
@@ -224,7 +233,7 @@ final class GrupoForm
 
         return $grupo->cicloHasta === null
             ? self::etiquetaDeCiclo($ciclo)
-            : "{$ciclo->idioma->nombre} · Ciclos {$ciclo->numero} y {$grupo->cicloHasta->numero} ({$ciclo->nivel->etiqueta()})";
+            : "{$ciclo->idioma->nombre} · ".Formato::ciclos($ciclo->numero, $grupo->cicloHasta->numero)." ({$ciclo->nivel->etiqueta()})";
     }
 
     private static function segundoCiclo(Get $get, ?Grupo $record): ?string
@@ -239,9 +248,20 @@ final class GrupoForm
             return 'Cubre también el ciclo siguiente del mismo nivel.';
         }
 
+        if ($record->cubre_nivel ?? self::programa($get('programa_id'))?->regimen->cubreNivel() ?? false) {
+            $delNivel = Ciclo::query()->activosDelNivel($ciclo)->pluck('nombre');
+
+            return 'Cubre el nivel completo: '.Formato::tramo((string) $delNivel->first(), $record->cicloHasta->nombre ?? $delNivel->last(), true).'.';
+        }
+
         $siguiente = $record->cicloHasta->nombre ?? Ciclo::query()->siguienteDelNivel($ciclo)->value('nombre');
 
         return $siguiente === null ? "{$ciclo->nombre} no tiene ciclo siguiente en su nivel." : "Cubre también: {$siguiente}";
+    }
+
+    private static function programa(mixed $id): ?Programa
+    {
+        return is_numeric($id) ? Programa::query()->find((int) $id) : null;
     }
 
     /**

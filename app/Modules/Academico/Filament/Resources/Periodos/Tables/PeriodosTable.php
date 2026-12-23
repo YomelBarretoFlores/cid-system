@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Academico\Filament\Resources\Periodos\Tables;
 
 use App\Modules\Academico\Enums\EstadoPeriodo;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Filament\Resources\Periodos\Actions\AccionesDePeriodo;
 use App\Modules\Academico\Models\Periodo;
 use Filament\Actions\EditAction;
@@ -21,6 +22,7 @@ final class PeriodosTable
             ->columns([
                 TextColumn::make('anio')->label('Año')->sortable(),
                 TextColumn::make('numero')->label('Número')->sortable(),
+                TextColumn::make('tipo')->label('Tipo')->formatStateUsing(fn (TipoDePeriodo $state): string => $state->etiqueta()),
                 TextColumn::make('nombre')->label('Nombre')->searchable(),
                 TextColumn::make('fecha_inicio')->label('Inicio')->date('d/m/Y')->sortable(),
                 TextColumn::make('fecha_fin')->label('Fin')->date('d/m/Y'),

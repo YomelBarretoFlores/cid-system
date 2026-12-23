@@ -28,12 +28,20 @@
             <td>{{ $grupo?->programa ?? '—' }}</td>
             <td>{{ $grupo?->curriculo ?? '—' }}</td>
             <td>{{ $acta->nivel->etiqueta() }}</td>
-            <td>{{ Formato::romano($acta->cicloNumero) }}{{ $acta->cicloNumeroHasta === null ? '' : ' y '.Formato::romano($acta->cicloNumeroHasta) }}</td>
+            <td>{{ $acta->numerosDeCiclo() }}</td>
             <td>{{ $acta->grupoCodigo }}</td>
             <td style="text-transform: none;">{{ $grupo === null || $grupo->horarioCompacto() === [] ? '—' : implode(' / ', $grupo->horarioCompacto()) }}</td>
         </tr>
     </table>
 
+    @if ($acta->esAncha())
+        <style>
+            table.registro th, table.registro td { padding: 2pt 1pt; }
+            table.registro th { font-size: 6pt; }
+            table.registro td { font-size: 7pt; }
+            table.registro td.num, table.registro th.num { width: 2.8%; }
+        </style>
+    @endif
     <table class="registro">
         <thead>
             <tr>

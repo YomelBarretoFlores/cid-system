@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_10_110000_let_teachers_be_registered_before_their_payment_data` |
+| Última migración aplicada | `2026_12_23_100200_allow_more_than_twelve_cycles_per_language` |
 
 **Convenciones:**
 
@@ -23,18 +23,18 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 
 | Módulo | Tablas | Columnas |
 |---|---|---|
-| Académico (oferta académica) | 10 | 106 |
+| Académico (oferta académica) | 10 | 108 |
 | Personas | 4 | 44 |
 | Matrícula | 5 | 55 |
 | Pagos | 6 | 64 |
 | Docencia | 12 | 102 |
-| Certificación | 10 | 137 |
+| Certificación | 10 | 138 |
 | Trámites | 9 | 102 |
 | Auditoría | 1 | 10 |
 | Parámetros del sistema | 1 | 17 |
 | Seguridad y control de acceso | 9 | 53 |
 | Infraestructura de la aplicación | 7 | 45 |
-| **Total** | **74** | **735** |
+| **Total** | **74** | **738** |
 
 ## 3. Académico (oferta académica)
 
@@ -111,7 +111,7 @@ Plan de estudios de cada idioma: ciclos I a XII con su nivel y horas lectivas.
 
 - `aca_ciclos_horas_lectivas_check`: `CHECK ((horas_lectivas > 0))`
 - `aca_ciclos_nivel_check`: `CHECK (((nivel) = ANY ((ARRAY['basico', 'intermedio', 'avanzado']))))`
-- `aca_ciclos_numero_check`: `CHECK (((numero >= 1) AND (numero <= 12)))`
+- `aca_ciclos_numero_check`: `CHECK (((numero >= 1) AND (numero <= 40)))`
 
 **Triggers:**
 
@@ -181,7 +181,7 @@ Sistemas de evaluación configurables por idioma, nivel y vigencia.
 | 9 | `created_at` | timestamptz | Sí |  | Fecha y hora de creación del registro. |
 | 10 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
 | 11 | `programa_id` | bigint | Sí |  | Programa al que se aplica el sistema; vacío para todos los programas. Referencia a `aca_programas`. |
-| 12 | `regimen` | varchar(10) | Sí |  | Régimen al que se aplica: regular o acelerado; vacío para ambos. Valores: `regular`, `acelerado`. |
+| 12 | `regimen` | varchar(10) | Sí |  | Régimen al que se aplica: regular, acelerado o nivel (nivel completo); vacío para todos. Valores: `regular`, `acelerado`, `nivel`. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -196,7 +196,7 @@ Sistemas de evaluación configurables por idioma, nivel y vigencia.
 
 - `aca_esquemas_evaluacion_nivel_check`: `CHECK (((nivel) = ANY ((ARRAY['basico', 'intermedio', 'avanzado']))))`
 - `aca_esquemas_evaluacion_notas_check`: `CHECK (((nota_minima_aprobatoria > (0)) AND (nota_minima_aprobatoria <= nota_maxima)))`
-- `aca_esquemas_evaluacion_regimen_conocido_check`: `CHECK (((regimen) = ANY ((ARRAY['regular', 'acelerado']))))`
+- `aca_esquemas_evaluacion_regimen_conocido_check`: `CHECK (((regimen) = ANY ((ARRAY['regular', 'acelerado', 'nivel']))))`
 - `aca_esquemas_evaluacion_vigencia_check`: `CHECK (((vigente_hasta IS NULL) OR (vigente_hasta >= vigente_desde)))`
 
 **Triggers:**
@@ -226,7 +226,8 @@ Oferta académica: grupo de un ciclo en un periodo, con modalidad, aula, cupos y
 | 14 | `created_at` | timestamptz | Sí |  | Fecha y hora de creación del registro. |
 | 15 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
 | 16 | `programa_id` | bigint | No |  | Programa al que pertenece el grupo; su régimen decide si el grupo puede ser regular o acelerado. Referencia a aca_programas. Referencia a `aca_programas`. |
-| 17 | `ciclo_hasta_id` | bigint | Sí |  | Segundo ciclo que cubre un grupo acelerado: el siguiente del mismo idioma y nivel; vacío en un grupo regular. Referencia a aca_ciclos. Referencia a `aca_ciclos`. |
+| 17 | `ciclo_hasta_id` | bigint | Sí |  | Último ciclo que cubre el grupo: el siguiente en un grupo acelerado, el último del nivel en uno de nivel completo; vacío en un grupo regular. Referencia a aca_ciclos. Referencia a `aca_ciclos`. |
+| 18 | `cubre_nivel` | boolean | No | `false` | Indica si el grupo cubre el nivel completo, desde ciclo_id hasta ciclo_hasta_id. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -246,6 +247,7 @@ Oferta académica: grupo de un ciclo en un periodo, con modalidad, aula, cupos y
 **Reglas de validación:**
 
 - `aca_grupos_ciclo_hasta_check`: `CHECK (((es_acelerado AND (ciclo_hasta_id IS NOT NULL)) OR ((NOT es_acelerado) AND (ciclo_hasta_id IS NULL))))`
+- `aca_grupos_cubre_nivel_check`: `CHECK (((NOT cubre_nivel) OR es_acelerado))`
 - `aca_grupos_cupos_check`: `CHECK (((cupo_maximo > 0) AND (cupo_minimo >= 0) AND (cupo_minimo <= cupo_maximo)))`
 - `aca_grupos_estado_check`: `CHECK (((estado) = ANY ((ARRAY['programado', 'abierto', 'cerrado', 'cancelado', 'finalizado']))))`
 - `aca_grupos_matriculados_check`: `CHECK (((matriculados >= 0) AND (matriculados <= cupo_maximo)))`
@@ -254,7 +256,7 @@ Oferta académica: grupo de un ciclo en un periodo, con modalidad, aula, cupos y
 
 - `aca_grupos_auditoria`: AFTER INSERT, DELETE, UPDATE, ejecuta `aud_registrar()`
 - `aca_grupos_aula_libre`: AFTER UPDATE OF aula_id, periodo_id, estado, ejecuta `aca_grupos_aula_libre()`
-- `aca_grupos_ciclo_hasta`: BEFORE INSERT, UPDATE OF ciclo_id, ciclo_hasta_id, ejecuta `aca_controlar_ciclo_hasta()`
+- `aca_grupos_ciclo_hasta`: BEFORE INSERT, UPDATE OF ciclo_id, ciclo_hasta_id, cubre_nivel, ejecuta `aca_controlar_ciclo_hasta()`
 - `doc_aca_grupos_docente_sin_cruces`: AFTER UPDATE OF periodo_id, estado, ejecuta `doc_docente_sin_cruces_por_grupo()`
 
 ### 3.6. `aca_horarios`
@@ -371,11 +373,12 @@ Periodos académicos con sus fechas de clases, matrícula y registro de actas.
 | 12 | `actas_inicio` | date | Sí |  | Inicio del plazo para registrar notas y cerrar actas. |
 | 13 | `actas_fin` | date | Sí |  | Fin del plazo para registrar notas y cerrar actas. |
 | 14 | `matricula_extemporanea_fin` | date | Sí |  | Último día de la matrícula extemporánea, posterior al fin de la matrícula regular; vacío si el periodo no la tiene. El pago de matrícula en ese plazo lleva el recargo de la configuración de pagos. |
+| 15 | `tipo` | varchar(10) | No | `'mensual'` | Tipo de periodo: mensual, o nivel para los grupos que cubren un nivel completo. Valores: `mensual`, `nivel`. |
 
 **Llave primaria y restricciones únicas:**
 
 - `aca_periodos_pkey`: `PRIMARY KEY (id)`
-- `aca_periodos_anio_numero_unique`: `UNIQUE (anio, numero)`
+- `aca_periodos_anio_numero_tipo_unique`: `UNIQUE (anio, numero, tipo)`
 
 **Reglas de validación:**
 
@@ -386,6 +389,7 @@ Periodos académicos con sus fechas de clases, matrícula y registro de actas.
 - `aca_periodos_matricula_check`: `CHECK (((matricula_fin >= matricula_inicio) AND (matricula_fin <= fecha_fin)))`
 - `aca_periodos_matricula_extemporanea_check`: `CHECK (((matricula_extemporanea_fin IS NULL) OR ((matricula_extemporanea_fin > matricula_fin) AND (matricula_extemporanea_fin <= fecha_fin))))`
 - `aca_periodos_numero_check`: `CHECK (((numero >= 1) AND (numero <= 12)))`
+- `aca_periodos_tipo_conocido_check`: `CHECK (((tipo) = ANY ((ARRAY['mensual', 'nivel']))))`
 
 **Triggers:**
 
@@ -402,7 +406,7 @@ Programas del centro (Jóvenes y Adultos, Niños, Posgrado) con el régimen de c
 | 1 | `id` | bigint | No | Autoincremental | Identificador interno. |
 | 2 | `codigo` | varchar(20) | No |  | Código único del programa, en mayúsculas. |
 | 3 | `nombre` | varchar(80) | No |  | Nombre único del programa, como aparece en los documentos. |
-| 4 | `regimen` | varchar(10) | No |  | Régimen de ciclo que admiten sus grupos. Valores: regular, acelerado, ambos. Valores: `regular`, `acelerado`, `ambos`. |
+| 4 | `regimen` | varchar(10) | No |  | Régimen de ciclo que admiten sus grupos. Valores: regular, acelerado, ambos, nivel (un grupo cubre el nivel completo). Valores: `regular`, `acelerado`, `ambos`, `nivel`. |
 | 5 | `activo` | boolean | No | `true` | Indica si el programa está disponible para nuevos grupos. |
 | 6 | `created_at` | timestamptz | Sí |  | Fecha y hora de registro. |
 | 7 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación. |
@@ -421,7 +425,7 @@ Programas del centro (Jóvenes y Adultos, Niños, Posgrado) con el régimen de c
 **Reglas de validación:**
 
 - `aca_programas_por_defecto_activo_check`: `CHECK (((NOT por_defecto) OR activo))`
-- `aca_programas_regimen_valido_check`: `CHECK (((regimen) = ANY ((ARRAY['regular', 'acelerado', 'ambos']))))`
+- `aca_programas_regimen_valido_check`: `CHECK (((regimen) = ANY ((ARRAY['regular', 'acelerado', 'ambos', 'nivel']))))`
 
 **Triggers:**
 
@@ -1553,9 +1557,10 @@ Actas finales de notas por grupo. Guardan una copia de los datos del grupo y se 
 | 22 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación del registro. |
 | 23 | `firmas` | jsonb | Sí |  | Firmantes del acta al cerrarse (JSON). |
 | 24 | `denominacion` | varchar(250) | Sí |  | Denominación oficial del año al cerrarse. |
-| 25 | `ciclo_numero_hasta` | smallint | Sí |  | Número del segundo ciclo cuando el acta es de un grupo acelerado; vacío en un grupo regular. |
+| 25 | `ciclo_numero_hasta` | smallint | Sí |  | Número del último ciclo que cubre el acta: el segundo en un grupo acelerado, el último del nivel en uno de nivel completo; vacío en un grupo regular. |
 | 26 | `ciclo_nombre_hasta` | varchar(60) | Sí |  | Nombre del segundo ciclo al cerrar el acta de un grupo acelerado. |
 | 27 | `horas_lectivas_hasta` | smallint | Sí |  | Horas lectivas del segundo ciclo de un grupo acelerado, incluidas en horas_lectivas. |
+| 28 | `ciclos` | jsonb | Sí |  | Ciclos (número, nombre y horas) que cubre el acta de un grupo de nivel completo, fijados al cerrarla; vacío en las demás. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -1572,7 +1577,11 @@ Actas finales de notas por grupo. Guardan una copia de los datos del grupo y se 
 
 **Reglas de validación:**
 
-- `cer_actas_ciclo_hasta_check`: `CHECK ((((ciclo_numero_hasta IS NULL) AND (ciclo_nombre_hasta IS NULL) AND (horas_lectivas_hasta IS NULL)) OR ((ciclo_numero_hasta = (ciclo_numero + 1)) AND (ciclo_nombre_hasta IS NOT NULL) AND (horas_lectivas_hasta > 0) AND (horas_lectivas_hasta < horas_lectivas))))`
+- `cer_actas_ciclo_hasta_check`: `CHECK ((((ciclo_numero_hasta IS NULL) AND (ciclo_nombre_hasta IS NULL) AND (horas_lectivas_hasta IS NULL) AND (ciclos IS NULL)) OR ((ciclo_nombre_hasta IS NOT NULL) AND (horas_lectivas_hasta > 0) AND (horas_lectivas_hasta < horas_lectivas) AND
+CASE
+    WHEN (ciclos IS NULL) THEN (ciclo_numero_hasta = (ciclo_numero + 1))
+    ELSE ((ciclo_numero_hasta > ciclo_numero) AND (jsonb_typeof(ciclos) = 'array') AND (jsonb_array_length(ciclos) >= 2))
+END)))`
 - `cer_actas_denominacion_check`: `CHECK (((denominacion IS NULL) OR (firmas IS NOT NULL)))`
 - `cer_actas_estado_check`: `CHECK (((estado) = ANY ((ARRAY['abierta', 'cerrada']))))`
 - `cer_actas_nivel_check`: `CHECK (((nivel) = ANY ((ARRAY['basico', 'intermedio', 'avanzado']))))`

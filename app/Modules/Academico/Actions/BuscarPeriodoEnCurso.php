@@ -14,7 +14,7 @@ final readonly class BuscarPeriodoEnCurso implements PeriodoEnCurso
     public function __invoke(): ?int
     {
         $hoy = CarbonImmutable::today('America/Lima')->toDateString();
-        $recientes = Periodo::query()->orderByDesc('fecha_inicio')->orderByDesc('id');
+        $recientes = Periodo::query()->mensualesPrimero()->orderByDesc('fecha_inicio')->orderByDesc('id');
 
         $periodo = (clone $recientes)->where('estado', EstadoPeriodo::EnCurso)->value('id')
             ?? (clone $recientes)->whereDate('fecha_inicio', '<=', $hoy)->value('id')

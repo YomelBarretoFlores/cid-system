@@ -6,6 +6,7 @@ namespace App\Modules\Academico\Models;
 
 use App\Modules\Academico\Database\Factories\PeriodoFactory;
 use App\Modules\Academico\Enums\EstadoPeriodo;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Policies\OfertaAcademicaPolicy;
 use App\Shared\Support\Eloquent\RenuevaContenidoPublico;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property EstadoPeriodo $estado
+ * @property TipoDePeriodo $tipo
  * @property CarbonImmutable $fecha_inicio
  * @property CarbonImmutable $fecha_fin
  * @property CarbonImmutable $matricula_inicio
@@ -30,7 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $actas_fin
  */
 #[Table('aca_periodos')]
-#[Fillable(['anio', 'numero', 'nombre', 'fecha_inicio', 'fecha_fin', 'matricula_inicio', 'matricula_fin', 'matricula_extemporanea_fin', 'actas_inicio', 'actas_fin', 'estado'])]
+#[Fillable(['anio', 'numero', 'tipo', 'nombre', 'fecha_inicio', 'fecha_fin', 'matricula_inicio', 'matricula_fin', 'matricula_extemporanea_fin', 'actas_inicio', 'actas_fin', 'estado'])]
 #[UseFactory(PeriodoFactory::class)]
 #[UsePolicy(OfertaAcademicaPolicy::class)]
 final class Periodo extends Model
@@ -44,6 +46,7 @@ final class Periodo extends Model
     #[\Override]
     protected $attributes = [
         'estado' => 'planificado',
+        'tipo' => 'mensual',
     ];
 
     /**
@@ -67,6 +70,17 @@ final class Periodo extends Model
     }
 
     /**
+     * Monthly periods before whole-level ones, which run beside them for months.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function mensualesPrimero(Builder $query): void
+    {
+        $query->orderByRaw("tipo <> 'mensual'");
+    }
+
+    /**
      * @return HasMany<Grupo, $this>
      */
     public function grupos(): HasMany
@@ -87,6 +101,7 @@ final class Periodo extends Model
             'actas_inicio' => 'date',
             'actas_fin' => 'date',
             'estado' => EstadoPeriodo::class,
+            'tipo' => TipoDePeriodo::class,
         ];
     }
 }

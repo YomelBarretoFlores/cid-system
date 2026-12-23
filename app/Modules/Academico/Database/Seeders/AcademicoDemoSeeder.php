@@ -10,7 +10,7 @@ use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Academico\Enums\RegimenDeEsquema;
-use App\Modules\Academico\Enums\RegimenDePrograma;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Models\Aula;
 use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
@@ -51,7 +51,13 @@ final class AcademicoDemoSeeder extends Seeder
     private const array GRUPOS_SIGUIENTES = [
         ['ING-1-M', 'ING', 1, 'A-204', [1, 3, 5], '07:00', '08:30'],
         ['ING-2-M', 'ING', 2, 'A-301', [1, 3, 5], '07:00', '08:30'],
-        ['POR-2-T', 'POR', 2, 'A-102', [2, 4], '16:00', '18:00'],
+    ];
+
+    /**
+     * @var list<array{0: string, 1: string, 2: int, 3: string, 4: list<int>, 5: string, 6: string}>
+     */
+    private const array GRUPOS_DE_POSGRADO = [
+        ['POR-PG-N', 'POR', 1, 'A-102', [1, 2, 3, 4, 5], '19:00', '22:00'],
     ];
 
     /**
@@ -76,11 +82,11 @@ final class AcademicoDemoSeeder extends Seeder
     ];
 
     /**
-     * Groups outside Jóvenes y Adultos; Posgrado only admits accelerated groups.
+     * Groups outside Jóvenes y Adultos; a Posgrado group covers the whole level in three months.
      *
      * @var array<string, string>
      */
-    private const array PROGRAMAS = ['ING-2-M' => 'NINOS', 'POR-2-T' => 'POSGRADO'];
+    private const array PROGRAMAS = ['ING-2-M' => 'NINOS', 'POR-PG-N' => 'POSGRADO'];
 
     public function run(): void
     {
@@ -97,10 +103,13 @@ final class AcademicoDemoSeeder extends Seeder
         $actual = $this->periodo($hoy->startOfMonth(), $hoy->startOfMonth()->subDays(14), EstadoPeriodo::EnCurso);
         $siguiente = $this->periodo($hoy->startOfMonth()->addMonth(), min($hoy, $hoy->startOfMonth()->addMonth()->subDays(10)), EstadoPeriodo::MatriculaAbierta, conMatriculaExtemporanea: true);
 
+        $trimestre = $this->periodo($hoy->startOfMonth()->addMonth(), min($hoy, $hoy->startOfMonth()->addMonth()->subDays(10)), EstadoPeriodo::MatriculaAbierta, tipo: TipoDePeriodo::Nivel);
+
         $anterior = $this->periodo($hoy->startOfMonth()->subMonth(), $hoy->startOfMonth()->subMonth()->subDays(14), EstadoPeriodo::Cerrado);
 
         $this->grupos($actual, self::GRUPOS_EN_CURSO, $idiomas, $aulas);
         $this->grupos($siguiente, self::GRUPOS_SIGUIENTES, $idiomas, $aulas);
+        $this->grupos($trimestre, self::GRUPOS_DE_POSGRADO, $idiomas, $aulas);
         // Created last so the first demo groups stay those of the current period.
         $this->grupos($anterior, self::GRUPOS_ANTERIORES, $idiomas, $aulas, EstadoGrupo::Cerrado);
 
@@ -144,6 +153,37 @@ final class AcademicoDemoSeeder extends Seeder
                     'fuentes' => [['codigo' => 'habilidades_2'], ['codigo' => 'examen_2']]],
             ], regimen: RegimenDeEsquema::Acelerado,
         ));
+
+        app(GuardarEsquemaDeEvaluacion::class)(new DatosDeEsquema(
+            nombre: 'Posgrado: nivel en tres meses (demo)', idiomaId: null, nivel: null, notaMaxima: '20', notaMinimaAprobatoria: '15',
+            vigenteDesde: $hoy->subMonths(6)->startOfYear(), vigenteHasta: null, componentes: $this->columnasDePosgrado(), regimen: RegimenDeEsquema::Nivel,
+        ));
+    }
+
+    /**
+     * The columns of the CILN register: each month averages four skills with an exam, and the level grade averages the three months.
+     *
+     * @return list<array{codigo: string, nombre: string, tipo: string, calculo?: string|null, redondeo?: string|null, fuentes?: list<array{codigo: string, peso?: mixed}>, ciclo?: mixed}>
+     */
+    private function columnasDePosgrado(): array
+    {
+        $columnas = [];
+        $promedio = fn (string $codigo, string $nombre, array $fuentes): array => [
+            'codigo' => $codigo, 'nombre' => $nombre, 'tipo' => 'calculada', 'calculo' => 'promedio', 'redondeo' => 'entero',
+            'fuentes' => array_values(array_map(fn (string $fuente): array => ['codigo' => $fuente], $fuentes)),
+        ];
+
+        foreach ([1, 2, 3] as $mes) {
+            foreach (['escuchar' => 'Escuchar', 'hablar' => 'Hablar', 'escribir' => 'Escribir', 'leer' => 'Leer'] as $codigo => $nombre) {
+                $columnas[] = ['codigo' => "{$codigo}_{$mes}", 'nombre' => "{$nombre}, mes {$mes}", 'tipo' => 'ingresada'];
+            }
+
+            $columnas[] = $promedio("habilidades_{$mes}", "Promedio de habilidades, mes {$mes}", ["escuchar_{$mes}", "hablar_{$mes}", "escribir_{$mes}", "leer_{$mes}"]);
+            $columnas[] = ['codigo' => "examen_{$mes}", 'nombre' => "Examen, mes {$mes}", 'tipo' => 'ingresada'];
+            $columnas[] = $promedio("mes_{$mes}", "Promedio mensual, mes {$mes}", ["habilidades_{$mes}", "examen_{$mes}"]);
+        }
+
+        return [...$columnas, [...$promedio('nota_nivel', 'Promedio final', ['mes_1', 'mes_2', 'mes_3']), 'ciclo' => 1]];
     }
 
     private function idiomaConCiclos(string $codigo, string $nombre, bool $esLenguaNativa): Idioma
@@ -164,14 +204,17 @@ final class AcademicoDemoSeeder extends Seeder
         return $idioma;
     }
 
-    private function periodo(CarbonImmutable $inicio, CarbonImmutable $aperturaDeMatricula, EstadoPeriodo $estado, bool $conMatriculaExtemporanea = false): Periodo
+    private function periodo(CarbonImmutable $inicio, CarbonImmutable $aperturaDeMatricula, EstadoPeriodo $estado, bool $conMatriculaExtemporanea = false, TipoDePeriodo $tipo = TipoDePeriodo::Mensual): Periodo
     {
+        $ultimoMes = $tipo === TipoDePeriodo::Nivel ? $inicio->addMonths(2) : $inicio;
+        $nombre = self::MESES[$inicio->month - 1].' '.$inicio->year;
+
         return Periodo::query()->create([
-            'anio' => $inicio->year, 'numero' => $inicio->month, 'nombre' => self::MESES[$inicio->month - 1].' '.$inicio->year,
-            'fecha_inicio' => $inicio->toDateString(), 'fecha_fin' => $inicio->endOfMonth()->toDateString(),
+            'anio' => $inicio->year, 'numero' => $inicio->month, 'nombre' => $tipo === TipoDePeriodo::Nivel ? "Posgrado: {$nombre} a ".self::MESES[$ultimoMes->month - 1].' '.$ultimoMes->year : $nombre, 'tipo' => $tipo,
+            'fecha_inicio' => $inicio->toDateString(), 'fecha_fin' => $ultimoMes->endOfMonth()->toDateString(),
             'matricula_inicio' => $aperturaDeMatricula->toDateString(), 'matricula_fin' => $inicio->addDays(4)->toDateString(),
             'matricula_extemporanea_fin' => $conMatriculaExtemporanea ? $inicio->addDays(9)->toDateString() : null,
-            ...$this->calendarioDeActas($inicio->endOfMonth()->startOfDay()),
+            ...$this->calendarioDeActas($ultimoMes->endOfMonth()->startOfDay()),
             'estado' => $estado,
         ]);
     }
@@ -196,12 +239,12 @@ final class AcademicoDemoSeeder extends Seeder
     {
         foreach ($grupos as [$codigo, $idioma, $ciclo, $aula, $dias, $inicio, $fin]) {
             $programa = Programa::query()->where('codigo', self::PROGRAMAS[$codigo] ?? 'JA')->firstOrFail();
-            $esAcelerado = $programa->regimen === RegimenDePrograma::Acelerado;
+            $cubreNivel = $programa->regimen->cubreNivel();
+            $primero = Ciclo::query()->where(['idioma_id' => $idiomas[$idioma]->id, 'numero' => $ciclo])->sole();
             $grupo = Grupo::query()->create([
-                'programa_id' => $programa->id, 'es_acelerado' => $esAcelerado,
-                'periodo_id' => $periodo->id, 'ciclo_id' => Ciclo::query()->where(['idioma_id' => $idiomas[$idioma]->id, 'numero' => $ciclo])->value('id'),
-                // An accelerated group also covers the next cycle of its level.
-                'ciclo_hasta_id' => $esAcelerado ? Ciclo::query()->where(['idioma_id' => $idiomas[$idioma]->id, 'numero' => $ciclo + 1])->value('id') : null,
+                'programa_id' => $programa->id, 'es_acelerado' => $cubreNivel, 'cubre_nivel' => $cubreNivel,
+                'periodo_id' => $periodo->id, 'ciclo_id' => $primero->id,
+                'ciclo_hasta_id' => $cubreNivel ? Ciclo::query()->activosDelNivel($primero)->reorder()->orderByDesc('numero')->value('id') : null,
                 'aula_id' => $aulas[$aula], 'codigo' => $codigo, 'modalidad' => 'presencial',
                 'cupo_maximo' => 25, 'cupo_minimo' => 5, 'estado' => $estado,
             ]);

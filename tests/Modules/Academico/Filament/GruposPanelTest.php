@@ -143,23 +143,39 @@ it('shows the second cycle of an accelerated group in the form and in the list',
         ->assertSeeText('Inglés · Ciclo 3 (Básico)');
 });
 
-it('creates a group in the chosen program and refuses a regular group in Posgrado', function (): void {
+it('turns on the accelerated regime when Posgrado is chosen and creates its group for the whole level', function (): void {
     $posgrado = Programa::query()->where('codigo', 'POSGRADO')->sole();
+    $trimestre = Periodo::factory()->create(['nombre' => 'Posgrado: marzo a mayo', 'tipo' => 'nivel']);
     $this->actingAs($this->gestor);
 
     Livewire::test(CreateGrupo::class)
         ->fillForm(formularioDeGrupo(['programa_id' => $posgrado->id]))
         ->call('create')
-        ->assertNotified('El programa Posgrado solo admite grupos acelerados.');
+        ->assertNotified('Un grupo del programa Posgrado va en un periodo de nivel completo; Marzo 2027 es mensual.');
 
     Livewire::test(CreateGrupo::class)
-        ->fillForm(formularioDeGrupo(['programa_id' => $posgrado->id, 'es_acelerado' => true]))
+        ->fillForm(formularioDeGrupo(['periodo_id' => $trimestre->id]))
+        ->set('data.programa_id', $posgrado->id)
+        ->assertSchemaStateSet(['es_acelerado' => true])
+        ->assertSee('Cubre el nivel completo:')
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(Grupo::query()->where('codigo', 'ING-03-B')->sole()->programa_id)->toBe($posgrado->id);
+    $grupo = Grupo::query()->where('codigo', 'ING-03-B')->sole();
+    expect($grupo)->programa_id->toBe($posgrado->id)->cubre_nivel->toBeTrue()->ciclo_hasta_id->toBe($this->cicloSiguiente->id);
 
-    Livewire::test(ListGrupos::class)->assertTableColumnStateSet('programa.nombre', 'Posgrado', Grupo::query()->where('codigo', 'ING-03-B')->sole());
+    Livewire::test(ListGrupos::class)->assertTableColumnStateSet('programa.nombre', 'Posgrado', $grupo)->assertTableColumnStateSet('es_acelerado', 'Nivel completo', $grupo);
+});
+
+it('refuses a regular group in Posgrado', function (): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateGrupo::class)
+        ->fillForm(formularioDeGrupo())
+        ->set('data.programa_id', Programa::query()->where('codigo', 'POSGRADO')->value('id'))
+        ->set('data.es_acelerado', false)
+        ->call('create')
+        ->assertNotified('El programa Posgrado solo admite grupos acelerados.');
 });
 
 it('shows a broken group rule as a notification and keeps the form', function (): void {

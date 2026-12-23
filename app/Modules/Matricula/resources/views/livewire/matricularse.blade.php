@@ -36,7 +36,7 @@
                         Elige el pago y el grupo, y confirma tu matrícula.
                     @elseif ($yaMatriculado)
                         @if ($grupoActual !== null)
-                            <span class="block font-semibold text-tinta">{{ $grupoActual->idioma }} · Ciclo {{ $grupoActual->cicloNumero }} ({{ $grupoActual->nivel }}), {{ RotuloDeGrupo::de($grupoActual->codigo) }} · Periodo {{ $grupoActual->periodo }}</span>
+                            <span class="block font-semibold text-tinta">{{ $grupoActual->idioma }} · {{ $grupoActual->etiquetaDeCiclos() }} ({{ $grupoActual->nivel }}), {{ RotuloDeGrupo::de($grupoActual->codigo) }} · Periodo {{ $grupoActual->periodo }}</span>
                         @endif
                         Tu grupo, horario y documentos están en <a href="{{ route('estudiante.matriculas') }}" wire:navigate class="enlace">Mis matrículas</a>.
                     @else
@@ -131,7 +131,7 @@
                                                     x-on:change="eleccion = @js("{$grupo->codigo} · {$idioma}, ciclo {$grupo->cicloNumero}")" class="casilla size-4 focus:outline-none">
                                             </td>
                                             <td class="font-semibold whitespace-nowrap">{{ $grupo->codigo }}</td>
-                                            <td class="whitespace-nowrap">{{ $grupo->cicloNumeroHasta === null ? "Ciclo {$grupo->cicloNumero}" : "Ciclos {$grupo->cicloNumero} y {$grupo->cicloNumeroHasta}" }} · {{ $grupo->nivel }}</td>
+                                            <td class="whitespace-nowrap">{{ $grupo->etiquetaDeCiclos() }} · {{ $grupo->nivel }}</td>
                                             <td class="whitespace-nowrap">
                                                 @forelse ($grupo->horarioCompacto() as $horario)
                                                     <span class="block">{{ $horario }}</span>

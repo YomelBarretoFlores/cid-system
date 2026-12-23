@@ -31,7 +31,7 @@ final class EditPeriodo extends EditRecord
             AccionDeNegocio::detener($error);
         } catch (UniqueConstraintViolationException $error) {
             // Another administrator took the same year and number after validation ran.
-            throw RestriccionUnica::es($error, 'aca_periodos_anio_numero_unique')
+            throw RestriccionUnica::es($error, 'aca_periodos_anio_numero_tipo_unique')
                 ? ValidationException::withMessages(['data.numero' => PeriodoForm::PERIODO_REPETIDO])
                 : $error;
         }

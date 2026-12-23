@@ -7,12 +7,16 @@ namespace App\Modules\Academico\Data;
 use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Academico\Models\Grupo;
+use App\Shared\Ui\Formato;
 use Carbon\CarbonImmutable;
 
 final readonly class DatosDelCurso
 {
     public const array RELACIONES = ['ciclo.idioma', 'cicloHasta', 'periodo', 'programa'];
 
+    /**
+     * @param  list<array{numero: int, nombre: string, horas: int}>|null  $cubiertos  every cycle of a whole-level group; null for the others
+     */
     public function __construct(
         public int $grupoId,
         public string $codigo,
@@ -31,12 +35,14 @@ final readonly class DatosDelCurso
         public ?int $cicloNumeroHasta = null,
         public ?string $cicloNombreHasta = null,
         public ?int $horasLectivasHasta = null,
+        public ?array $cubiertos = null,
     ) {}
 
     public static function desde(Grupo $grupo): self
     {
         $periodo = $grupo->periodo;
         $hasta = $grupo->cicloHasta;
+        $cubiertos = $grupo->ciclosDelNivel();
 
         return new self(
             grupoId: $grupo->id,
@@ -46,7 +52,7 @@ final readonly class DatosDelCurso
             nivel: $grupo->ciclo->nivel,
             cicloNumero: $grupo->ciclo->numero,
             cicloNombre: $grupo->ciclo->nombre,
-            horasLectivas: $grupo->ciclo->horas_lectivas + ($hasta->horas_lectivas ?? 0),
+            horasLectivas: $cubiertos === null ? $grupo->ciclo->horas_lectivas + ($hasta->horas_lectivas ?? 0) : array_sum(array_column($cubiertos, 'horas')),
             periodoId: $periodo->id,
             periodo: $periodo->nombre,
             fechaInicio: CarbonImmutable::parse($periodo->fecha_inicio->toDateString(), 'America/Lima'),
@@ -56,18 +62,19 @@ final readonly class DatosDelCurso
             cicloNumeroHasta: $hasta?->numero,
             cicloNombreHasta: $hasta?->nombre,
             horasLectivasHasta: $hasta?->horas_lectivas,
+            cubiertos: $cubiertos,
         );
     }
 
-    // An accelerated group covers its cycle and the next one with a single grade.
+    // An accelerated group covers its cycle and the next one; a whole-level group, every cycle of the level.
     public function ciclos(): string
     {
-        return $this->cicloNombreHasta === null ? $this->cicloNombre : "{$this->cicloNombre} y {$this->cicloNombreHasta}";
+        return Formato::tramo($this->cicloNombre, $this->cicloNombreHasta, $this->cubiertos !== null);
     }
 
     public function etiquetaDelCiclo(): string
     {
-        return $this->cicloNumeroHasta === null ? "Ciclo {$this->cicloNumero}" : "Ciclos {$this->cicloNumero} y {$this->cicloNumeroHasta}";
+        return Formato::ciclos($this->cicloNumero, $this->cicloNumeroHasta);
     }
 
     public function admiteActasEl(CarbonImmutable $momento): bool

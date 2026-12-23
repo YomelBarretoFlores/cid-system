@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property EstadoGrupo $estado
+ * @property bool $cubre_nivel
  * @property string $modalidad
  * @property-read Modalidad $modalidadDeDictado
  * @property-read Periodo $periodo
@@ -36,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('aca_grupos')]
 #[RouteKey('ulid')]
 #[Fillable([
-    'periodo_id', 'ciclo_id', 'ciclo_hasta_id', 'programa_id', 'aula_id', 'codigo', 'modalidad', 'es_acelerado',
+    'periodo_id', 'ciclo_id', 'ciclo_hasta_id', 'programa_id', 'aula_id', 'codigo', 'modalidad', 'es_acelerado', 'cubre_nivel',
     'enlace_virtual', 'cupo_maximo', 'cupo_minimo', 'estado',
 ])]
 #[UseFactory(GrupoFactory::class)]
@@ -51,6 +52,7 @@ final class Grupo extends Model
         'matriculados' => 0,
         'estado' => 'programado',
         'es_acelerado' => false,
+        'cubre_nivel' => false,
     ];
 
     /**
@@ -83,6 +85,26 @@ final class Grupo extends Model
     public function cicloHasta(): BelongsTo
     {
         return $this->belongsTo(Ciclo::class, 'ciclo_hasta_id');
+    }
+
+    /**
+     * @return list<array{numero: int, nombre: string, horas: int}>|null the cycles of a whole-level group in study order; null for any other
+     */
+    public function ciclosDelNivel(): ?array
+    {
+        if (! $this->cubre_nivel || $this->cicloHasta === null) {
+            return null;
+        }
+
+        return array_values(Ciclo::query()
+            ->where(['idioma_id' => $this->ciclo->idioma_id, 'nivel' => $this->ciclo->nivel])
+            ->whereBetween('numero', [$this->ciclo->numero, $this->cicloHasta->numero])
+            // The first and last cycles stay covered even when one is deactivated later.
+            ->where(fn (Builder $query): Builder => $query->where('activo', true)->orWhereIn('id', [$this->ciclo_id, $this->ciclo_hasta_id]))
+            ->orderBy('numero')
+            ->get()
+            ->map(fn (Ciclo $ciclo): array => ['numero' => $ciclo->numero, 'nombre' => $ciclo->nombre, 'horas' => $ciclo->horas_lectivas])
+            ->all());
     }
 
     /**
@@ -144,6 +166,7 @@ final class Grupo extends Model
         return [
             'estado' => EstadoGrupo::class,
             'es_acelerado' => 'boolean',
+            'cubre_nivel' => 'boolean',
             'cupo_maximo' => 'integer',
             'cupo_minimo' => 'integer',
             'matriculados' => 'integer',

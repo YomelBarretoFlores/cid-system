@@ -1,6 +1,8 @@
 @use('App\Modules\Certificacion\Enums\EstadoFinal')
+@use('App\Modules\Certificacion\Support\SiglasDeColumnas')
 @use('App\Shared\Ui\Formato')
 @php
+    $siglas = $acta->esAncha() ? SiglasDeColumnas::de($acta->columnas()) : [];
     $conteo = fn (EstadoFinal $estado): int => count(array_filter($acta->filas, fn ($fila): bool => $fila->estadoFinal === $estado));
 @endphp
 <x-pdf.documento titulo="ACTA FINAL DE EVALUACIÓN" :codigo="$codigo" :numero="'Acta N.º '.$codigo" :denominacion="$denominacion ?? null">
@@ -25,14 +27,20 @@
         </tr>
     </table>
 
-    <table class="lista" style="margin-top: 10px;">
+    @if ($acta->esAncha())
+        <style>
+            table.notas th { font-size: 5.5pt; padding: 3px 1px; }
+            table.notas td { font-size: 6.5pt; padding: 3px 1px; }
+        </style>
+    @endif
+    <table class="lista notas" style="margin-top: 10px;">
         <thead>
             <tr>
                 <th class="centro">N.°</th>
                 <th>Documento</th>
                 <th>Apellidos y nombres</th>
                 @foreach ($acta->columnas() as $componente)
-                    <th class="centro">{{ $componente->nombre }}</th>
+                    <th class="centro">{{ $siglas[$componente->codigo] ?? $componente->nombre }}</th>
                 @endforeach
                 @if ($acta->esAcelerada())
                     <th class="centro">Promedio ciclo {{ Formato::romano($acta->cicloNumero) }}</th>
@@ -69,6 +77,10 @@
             @endforeach
         </tbody>
     </table>
+
+    @if ($siglas !== [])
+        <p class="nota-al-pie">{{ implode('; ', array_map(fn ($componente): string => "{$siglas[$componente->codigo]}: {$componente->nombre}", $acta->columnas())) }}.</p>
+    @endif
 
     <table style="width: 100%; margin-top: 8px;">
         <tr>

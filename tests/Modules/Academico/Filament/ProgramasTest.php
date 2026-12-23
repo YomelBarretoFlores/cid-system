@@ -33,7 +33,7 @@ it('lets a reader list programs but not create or edit them', function (): void 
 
     Livewire::actingAs($lector)->test(ListProgramas::class)
         ->assertCanSeeTableRecords(Programa::query()->get())
-        ->assertTableColumnFormattedStateSet('regimen', 'Solo acelerado', $this->posgrado)
+        ->assertTableColumnFormattedStateSet('regimen', 'Nivel completo', $this->posgrado)
         ->assertActionHidden('create');
 });
 
@@ -69,7 +69,7 @@ it('edits a program keeping its code and deactivates it instead of deleting it',
     $this->actingAs($this->coordinador);
 
     Livewire::test(EditPrograma::class, ['record' => $this->posgrado->getRouteKey()])
-        ->assertSchemaStateSet(['codigo' => 'POSGRADO', 'regimen' => RegimenDePrograma::Acelerado->value])
+        ->assertSchemaStateSet(['codigo' => 'POSGRADO', 'regimen' => RegimenDePrograma::Nivel->value])
         ->fillForm(['nombre' => 'Posgrado UNASAM', 'regimen' => RegimenDePrograma::Ambos->value, 'activo' => false])
         ->call('save')
         ->assertHasNoFormErrors();

@@ -42,6 +42,7 @@ final readonly class ListarOfertaPublica implements OfertaPublica
         return Periodo::query()
             ->where('estado', EstadoPeriodo::MatriculaAbierta->value)
             ->conMatriculaEn($hoy)
+            ->mensualesPrimero()
             ->orderBy('fecha_inicio')
             ->first();
     }
@@ -51,6 +52,7 @@ final readonly class ListarOfertaPublica implements OfertaPublica
         return Periodo::query()
             ->whereIn('estado', [EstadoPeriodo::Planificado->value, EstadoPeriodo::MatriculaAbierta->value])
             ->where('matricula_inicio', '>', $hoy)
+            ->mensualesPrimero()
             ->orderBy('matricula_inicio')
             ->first();
     }
@@ -64,7 +66,7 @@ final readonly class ListarOfertaPublica implements OfertaPublica
             ->where('periodo_id', $periodo->id)
             ->whereIn('estado', [EstadoGrupo::Programado->value, EstadoGrupo::Abierto->value])
             ->whereHas('ciclo.idioma', fn (Builder $idioma) => $idioma->where('activo', true))
-            ->with(['ciclo.idioma', 'modalidadDeDictado', 'horarios'])
+            ->with(['ciclo.idioma', 'cicloHasta', 'modalidadDeDictado', 'horarios'])
             ->get()
             ->sortBy([
                 fn (Grupo $a, Grupo $b): int => $a->ciclo->idioma->nombre <=> $b->ciclo->idioma->nombre,

@@ -42,7 +42,7 @@
                                 <tr wire:key="matricula-{{ $matricula->id }}">
                                     <td>
                                         <span class="block font-semibold">{{ $grupo->idioma }}</span>
-                                        <span class="block whitespace-nowrap text-[13px] text-terciario">{{ $grupo->cicloNumeroHasta === null ? "Ciclo {$grupo->cicloNumero}" : "Ciclos {$grupo->cicloNumero} y {$grupo->cicloNumeroHasta}" }} · {{ $grupo->nivel }}{{ $grupo->esAcelerado ? ' · Acelerado' : '' }}</span>
+                                        <span class="block whitespace-nowrap text-[13px] text-terciario">{{ $grupo->etiquetaDeCiclos() }} · {{ $grupo->nivel }}{{ $grupo->esAcelerado ? ' · Acelerado' : '' }}</span>
                                     </td>
                                     <td class="whitespace-nowrap">{{ $grupo->codigo }}</td>
                                     <td class="whitespace-nowrap">
@@ -86,7 +86,7 @@
                         <li wire:key="matricula-movil-{{ $matricula->id }}" class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                             <div class="flex items-start justify-between gap-3">
                                 <span class="flex flex-col">
-                                    <span class="font-semibold">{{ $grupo->idioma }} · {{ $grupo->cicloNumeroHasta === null ? "Ciclo {$grupo->cicloNumero}" : "Ciclos {$grupo->cicloNumero} y {$grupo->cicloNumeroHasta}" }}</span>
+                                    <span class="font-semibold">{{ $grupo->idioma }} · {{ $grupo->etiquetaDeCiclos() }}</span>
                                     <span class="text-[13px] text-terciario">{{ $grupo->codigo }} · {{ $grupo->nivel }}{{ $grupo->esAcelerado ? ' · Acelerado' : '' }}</span>
                                 </span>
                                 <x-portal.insignia :color="$matricula->estado === EstadoMatricula::Activa ? 'success' : 'gray'">{{ $matricula->estado->etiqueta() }}</x-portal.insignia>

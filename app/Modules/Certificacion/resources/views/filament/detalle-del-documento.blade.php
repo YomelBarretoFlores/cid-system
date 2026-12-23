@@ -27,7 +27,7 @@
 @else
     <dl class="grid gap-3 text-sm sm:grid-cols-3">
         <div><dt class="text-gray-500">Grupo</dt><dd>{{ $documento->detalle['grupo'] }}</dd></div>
-        <div><dt class="text-gray-500">Ciclo</dt><dd>{{ $documento->detalle['ciclo_numero'] }}</dd></div>
+        <div><dt class="text-gray-500">Ciclo</dt><dd>{{ preg_replace('/^Ciclos? /', '', $documento->detalle['ciclo_etiqueta'] ?? (string) $documento->detalle['ciclo_numero']) }}</dd></div>
         <div><dt class="text-gray-500">Periodo</dt><dd>{{ $documento->detalle['periodo'] }}</dd></div>
         <div><dt class="text-gray-500">Modalidad</dt><dd>{{ $documento->detalle['modalidad'] }}</dd></div>
         <div class="sm:col-span-2"><dt class="text-gray-500">Horario</dt><dd>{{ implode(' · ', $documento->detalle['horario']) ?: 'Por confirmar' }}</dd></div>

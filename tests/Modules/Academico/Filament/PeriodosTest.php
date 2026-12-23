@@ -325,3 +325,13 @@ it('starts classes closing the groups that reached their minimum and names the o
     expect($completo->refresh()->estado)->toBe(EstadoGrupo::Cerrado)
         ->and($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::EnCurso);
 });
+
+it('creates a whole-level period in the month of a monthly one and refuses a second one of its kind', function (): void {
+    $this->actingAs($this->gestor);
+    $trimestre = datosDePeriodo(['numero' => 3, 'tipo' => 'nivel', 'nombre' => 'Posgrado: marzo a mayo', 'fecha_fin' => '2027-05-31']);
+
+    Livewire::test(CreatePeriodo::class)->fillForm($trimestre)->call('create')->assertHasNoFormErrors();
+    Livewire::test(CreatePeriodo::class)->fillForm($trimestre)->call('create')->assertHasFormErrors(['numero' => PeriodoForm::PERIODO_REPETIDO]);
+
+    expect(Periodo::query()->where(['anio' => 2027, 'numero' => 3, 'tipo' => 'nivel'])->sole()->nombre)->toBe('Posgrado: marzo a mayo');
+});

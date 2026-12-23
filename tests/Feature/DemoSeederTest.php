@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Academico\Enums\PermisoAcademico;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Periodo;
@@ -63,7 +64,7 @@ it('dates the demo around today in Lima so the closed flows show data', function
     $hoy = CarbonImmutable::today('America/Lima')->toDateString();
 
     expect(Periodo::query()->where('estado', 'en_curso')->whereDate('fecha_inicio', '<=', $hoy)->whereDate('fecha_fin', '>=', $hoy)->count())->toBe(1)
-        ->and(Periodo::query()->where('estado', 'matricula_abierta')->whereDate('matricula_inicio', '<=', $hoy)->whereDate('matricula_fin', '>=', $hoy)->count())->toBe(1)
+        ->and(Periodo::query()->where('estado', 'matricula_abierta')->whereDate('matricula_inicio', '<=', $hoy)->whereDate('matricula_fin', '>=', $hoy)->orderBy('tipo')->pluck('tipo')->all())->toBe([TipoDePeriodo::Mensual, TipoDePeriodo::Nivel])
         ->and(Periodo::query()->where('estado', 'matricula_abierta')->whereNotNull('matricula_extemporanea_fin')->count())->toBe(1)
         ->and(Pago::query()->whereDate('fecha_pago', '>', $hoy)->exists())->toBeFalse()
         ->and(Pago::query()->where('estado', EstadoPago::Pendiente)->exists())->toBeTrue()
@@ -189,7 +190,7 @@ it('seeds a passed proficiency exam and the accreditation of a Posgrado student 
 
     $suficiencia = Tramite::query()->whereRelation('tipoTramite', 'codigo', 'SUFICIENCIA')->sole();
     $acreditacion = Tramite::query()->whereRelation('tipoTramite', 'codigo', 'ACREDITACION')->sole();
-    $posgrado = Grupo::query()->where('codigo', 'POR-2-T')->whereRelation('programa', 'codigo', 'POSGRADO')->sole();
+    $posgrado = Grupo::query()->where('codigo', 'POR-PG-N')->whereRelation('programa', 'codigo', 'POSGRADO')->sole();
 
     expect($suficiencia->resultado)->toBe(['nota' => '16.00', 'aprobado' => true, 'nota_minima' => '11.00'])
         ->and(DB::table('cer_aprobaciones')->where(['persona_id' => $suficiencia->persona_id, 'forma' => 'suficiencia', 'idioma' => 'Francés', 'nota' => '16.00'])->orderBy('ciclo_numero')->pluck('ciclo_numero')->all())->toBe([1, 2, 3, 4])

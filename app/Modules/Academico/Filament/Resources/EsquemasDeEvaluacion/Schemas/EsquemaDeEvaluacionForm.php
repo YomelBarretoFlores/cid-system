@@ -45,8 +45,8 @@ final class EsquemaDeEvaluacionForm
                 self::alcance(Select::make('idioma_id')->label('Idioma')->options(fn (): array => [self::TODOS => 'Todos los idiomas'] + Idioma::query()->orderBy('nombre')->pluck('nombre', 'id')->all())),
                 self::alcance(Select::make('nivel')->label('Nivel')->options([self::TODOS => 'Todos los niveles'] + self::opciones(NivelCurricular::cases()))),
                 self::alcance(Select::make('programa_id')->label('Programa')->options(fn (): array => [self::TODOS => 'Todos los programas'] + Programa::query()->orderBy('nombre')->pluck('nombre', 'id')->all())),
-                self::alcance(Select::make('regimen')->label('Régimen')->options([self::TODOS => 'Regular y acelerado'] + self::opciones(RegimenDeEsquema::cases()))->live()
-                    ->helperText('En el acelerado, el grupo dura dos ciclos: marca la columna de la nota de cada uno.')),
+                self::alcance(Select::make('regimen')->label('Régimen')->options([self::TODOS => 'Todos los regímenes'] + self::opciones(RegimenDeEsquema::cases()))->live()
+                    ->helperText('En el acelerado, el grupo dura dos ciclos: marca la columna de la nota de cada uno. En el nivel completo, una sola nota vale para todo el nivel.')),
                 TextInput::make('nota_maxima')->label('Nota máxima')->numeric()->required()->default('20')->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),
                 TextInput::make('nota_minima_aprobatoria')->label('Nota mínima aprobatoria')->numeric()->required()->default('11')->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),
                 DatePicker::make('vigente_desde')->label('Vigente desde')->required()->disabled(fn (?EsquemaEvaluacion $record): bool => self::bloqueado($record)),

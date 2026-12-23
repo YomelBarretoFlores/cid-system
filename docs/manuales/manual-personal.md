@@ -27,6 +27,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.14 | 02/12/2026 | Cuentas de estudiantes sin depender del correo: usuario = número de documento, **Crear cuenta del portal** con contraseña entregada en la oficina y nuevo **Cambiar contraseña** en la ficha de la persona | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.15 | 02/12/2026 | Personal sin depender del correo: ingreso al panel con **Correo o DNI**, el administrador escribe la contraseña inicial al crear el usuario y nueva acción **Cambiar contraseña** en Usuarios del personal. Las contraseñas solo exigen al menos 8 caracteres | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.16 | 02/12/2026 | Docentes registrados solo con sus datos personales: RUC, banco, número de cuenta, condición laboral, grado académico e idiomas se completan después | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.17 | 23/12/2026 | Posgrado estudia el nivel completo: régimen «Nivel completo», periodos de nivel completo y una sola acta por nivel; hasta 40 ciclos por idioma | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -248,10 +249,12 @@ Ejemplo, el sistema actual del CILN:
 | Promedio de exámenes | Calculada | Promedio simple de los dos exámenes, sin redondear |
 | Nota final (nota del ciclo) | Calculada | Promedio simple de los dos promedios, al entero |
 
+Ejemplo de posgrado, como el registro del CILN: por cada uno de los tres meses el docente ingresa cuatro habilidades y un examen; se calculan el promedio de habilidades y el promedio mensual, al entero; el **Promedio final** (nota del ciclo) es el promedio simple de los tres promedios mensuales, al entero.
+
 Ejemplo de un acelerado con una nota por ciclo: «Habilidades 1», «Examen 1», «Habilidades 2» y «Examen 2» las ingresa el docente; «Nota del primer ciclo» es el promedio de las dos primeras y «Nota del segundo ciclo» el de las dos últimas, cada una al entero.
 
 1. Ingrese a **Configuración > Académico > Sistemas de evaluación** y pulse **Nuevo sistema de evaluación**.
-2. Escriba el **Nombre**. Elija a qué se aplica: **Idioma**, **Nivel**, **Programa** y **Régimen** (Regular o Acelerado). Vienen en **Todos los idiomas**, **Todos los niveles**, **Todos los programas** y **Regular y acelerado**; cambie solo los que deban restringirse.
+2. Escriba el **Nombre**. Elija a qué se aplica: **Idioma**, **Nivel**, **Programa** y **Régimen** (Regular, Acelerado o Nivel completo). Vienen en **Todos los idiomas**, **Todos los niveles**, **Todos los programas** y **Todos los regímenes**; cambie solo los que deban restringirse.
 3. Indique la **Nota máxima** (por defecto 20) y la **Nota mínima aprobatoria** (por defecto 11).
 4. Indique **Vigente desde** y, solo si corresponde, **Vigente hasta**.
 5. En **Columnas**, pulse **Agregar columna** por cada una y escriba su **Código** y **Nombre**; elija el **Tipo**. Para una columna calculada, elija el **Cálculo**, el **Redondeo** y, con **Agregar columna que usa**, las columnas anteriores que combina (con su **Peso** si el cálculo es ponderado).
@@ -390,7 +393,7 @@ Resultado esperado: el aula puede asignarse a los grupos presenciales.
 Finalidad: crear el periodo académico (mensual) y conducirlo por sus estados.
 
 1. Ingrese a **Oferta académica > Periodos** y pulse **Nuevo periodo**.
-2. Complete **Año**, **Número (mes o periodo)** y **Nombre**; las fechas de **Inicio de clases** y **Fin de clases**; **Matrícula desde** y **Matrícula hasta** (la matrícula no puede terminar después del fin de clases); opcionalmente **Matrícula extemporánea hasta** (posterior a «Matrícula hasta» y no posterior al fin de clases); y **Actas finales desde** y **Actas finales hasta**, que son los días en que el docente puede validar y cerrar el acta final.
+2. Complete **Año**, **Número (mes o periodo)**, **Tipo de periodo** (**Mensual** o, para Posgrado, **Nivel completo**; no cambia después) y **Nombre**; las fechas de **Inicio de clases** y **Fin de clases**; **Matrícula desde** y **Matrícula hasta** (la matrícula no puede terminar después del fin de clases); opcionalmente **Matrícula extemporánea hasta** (posterior a «Matrícula hasta» y no posterior al fin de clases); y **Actas finales desde** y **Actas finales hasta**, que son los días en que el docente puede validar y cerrar el acta final.
 3. Guarde. El periodo se crea en estado **Planificado**.
 
 Matrícula extemporánea: si el periodo la tiene, los grupos siguen abiertos a la matrícula hasta esa fecha. El pago de matrícula hecho en ese plazo debe incluir el recargo de **Configuración > Pagos > Configuración de pagos** (por ejemplo, S/ 10.00 + 20 % = S/ 12.00). Al validar un pago de matrícula por la tarifa sin recargo, el sistema pide la justificación del monto.
@@ -436,13 +439,22 @@ Finalidad: crear los grupos de cada ciclo y registrar sus horarios.
 | Finalizado | Terminó el dictado; queda para el acta final. |
 | Cancelado | No se dicta. Solo se cancela un grupo sin estudiantes matriculados. |
 
-El sistema rechaza un grupo que el régimen de su programa no admite; por ejemplo, Posgrado solo admite grupos acelerados.
+El sistema rechaza un grupo que el régimen de su programa no admite; por ejemplo, Posgrado no admite grupos regulares.
 
 Un grupo **acelerado** cubre dos ciclos seguidos del mismo nivel con una sola nota:
 
 - Al marcar **Acelerado**, el formulario muestra el segundo ciclo («Cubre también: Básico II»), que el sistema asigna solo: es el ciclo activo siguiente del mismo idioma y nivel.
 - No se puede crear un grupo acelerado en el último ciclo de un nivel.
 - El acta final es una sola; al cerrarla, el récord y la constancia muestran los dos ciclos con la misma nota y las horas de cada uno, y quien aprueba queda habilitado para el ciclo que sigue al segundo.
+
+Un grupo de **nivel completo** (programa Posgrado) cubre todos los ciclos activos del nivel, con una sola acta y una sola nota por estudiante:
+
+1. Cree primero un periodo con **Tipo de periodo** «Nivel completo» y las fechas de los tres meses (sección 4.3). Puede empezar el mismo mes que un periodo mensual.
+2. En el grupo, elija ese periodo, el **primer ciclo del nivel** y el programa **Posgrado**. El formulario marca **Acelerado** y muestra los ciclos que cubre («Cubre el nivel completo: Intermedio I a Intermedio X.»).
+3. Registre un sistema de evaluación con régimen **Nivel completo** (sección 3.3) para las notas de cada mes y su promedio final.
+
+- Al cerrar el acta, el récord muestra cada ciclo del nivel con la misma nota y las horas de cada uno. Quien aprueba completa el nivel y queda habilitado para el siguiente.
+- El sistema rechaza un grupo de Posgrado en un periodo mensual, y un grupo de otro programa en un periodo de nivel completo.
 
 Resultado esperado: el listado muestra cada grupo con su programa, estado, docente, matriculados y vacantes. Cada horario del grupo puede corregirse con **Editar** o quitarse con **Borrar**. Desde la vista del grupo, quien tiene el permiso «Gestionar actas» puede usar **Pre acta (PDF)** para obtener el **Registro de evaluación** del grupo: hoja horizontal con el membrete de la universidad, los datos del curso (idioma, modalidad, currícula, nivel, ciclo, grupo y turno), el docente, el número de alumnos y la fecha; una fila por estudiante con las notas registradas, cada columna con sus siglas (las calculadas sombreadas) y su estado; la leyenda «Sistema de calificación» y los recuadros de firma «Vº Bº Director(a) Académico» y «Firma del docente». Es un documento de trabajo: el documento oficial es el acta final.
 
@@ -462,10 +474,10 @@ El sistema se instala con tres programas, todos editables:
 |---|---|---|
 | JA | Jóvenes y Adultos | Regular y acelerado |
 | NINOS | Niños | Regular y acelerado |
-| POSGRADO | Posgrado | Solo acelerado |
+| POSGRADO | Posgrado | Nivel completo |
 
 1. Ingrese a **Oferta académica > Programas** y pulse **Nuevo programa**, o **Editar** sobre uno existente.
-2. Complete **Código** (no cambia después de crearlo), **Nombre** y **Régimen de ciclo** (Solo regular, Solo acelerado, o Regular y acelerado). Deje marcado **Disponible para nuevos grupos**.
+2. Complete **Código** (no cambia después de crearlo), **Nombre** y **Régimen de ciclo** (Solo regular, Solo acelerado, Regular y acelerado, o Nivel completo). Deje marcado **Disponible para nuevos grupos**.
 3. Marque **Programa por defecto** en el programa que debe proponerse para los grupos nuevos (al instalar, Jóvenes y Adultos). Ese programa también se imprime en los documentos de los grupos anteriores a los programas. Solo un programa es el programa por defecto y debe estar disponible: al marcar otro, el anterior deja de serlo. En el programa por defecto, los interruptores **Programa por defecto** y **Disponible para nuevos grupos** se muestran bloqueados con el aviso «Es el elemento por defecto: para cambiarlo, marca otro como por defecto.»; lo mismo ocurre con el tipo de documento y el tipo de vínculo por defecto (sección 3.6).
 4. Guarde.
 

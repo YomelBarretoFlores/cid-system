@@ -7,6 +7,7 @@ namespace App\Modules\Academico\Data;
 use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
+use App\Shared\Ui\Formato;
 
 // Public view of a group: no room, virtual link or teacher.
 final readonly class GrupoOfertado
@@ -42,8 +43,13 @@ final readonly class GrupoOfertado
             vacantes: max(0, $grupo->vacantes_disponibles),
             abierto: $grupo->estado === EstadoGrupo::Abierto,
             bloques: SesionDeClase::agrupar($sesiones),
-            // The aca_grupos_ciclo_hasta trigger keeps the second cycle of an accelerated group as the next one.
-            cicloNumeroHasta: $grupo->es_acelerado ? $grupo->ciclo->numero + 1 : null,
+            cicloNumeroHasta: $grupo->cicloHasta?->numero,
         );
+    }
+
+    // «Ciclo 1», «Ciclos 1 y 2» (accelerated) or «Ciclos 1 a 10» (whole level).
+    public function etiquetaDeCiclos(bool $enRomanos = false): string
+    {
+        return Formato::ciclos($this->cicloNumero, $this->cicloNumeroHasta, $enRomanos);
     }
 }

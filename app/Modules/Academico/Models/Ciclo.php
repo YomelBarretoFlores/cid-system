@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[UsePolicy(OfertaAcademicaPolicy::class)]
 final class Ciclo extends Model
 {
+    // Matches the aca_ciclos_numero_check constraint: cycles are numbered across the language.
+    public const int NUMERO_MAXIMO = 40;
+
     /** @use HasFactory<CicloFactory> */
     use HasFactory, RenuevaContenidoPublico;
 
@@ -48,6 +51,17 @@ final class Ciclo extends Model
     protected function siguienteDelNivel(Builder $query, self $ciclo): void
     {
         $query->where(['idioma_id' => $ciclo->idioma_id, 'nivel' => $ciclo->nivel, 'numero' => $ciclo->numero + 1, 'activo' => true]);
+    }
+
+    /**
+     * The active cycles of the language and level of the given one, in study order: what a whole-level group covers.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function activosDelNivel(Builder $query, self $ciclo): void
+    {
+        $query->where(['idioma_id' => $ciclo->idioma_id, 'nivel' => $ciclo->nivel, 'activo' => true])->orderBy('numero');
     }
 
     protected function casts(): array

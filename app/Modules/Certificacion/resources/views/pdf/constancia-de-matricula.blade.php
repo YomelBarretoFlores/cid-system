@@ -13,7 +13,7 @@
     </p>
 
     <table class="datos">
-        <tr><th>Grupo</th><td>{{ $detalle['grupo'] }}</td><th>Ciclo y nivel</th><td>Ciclo {{ $detalle['ciclo_numero'] }}{{ $documento->nivel ? ' · '.$documento->nivel->etiqueta() : '' }}</td></tr>
+        <tr><th>Grupo</th><td>{{ $detalle['grupo'] }}</td><th>Ciclo y nivel</th><td>{{ $detalle['ciclo_etiqueta'] ?? 'Ciclo '.$detalle['ciclo_numero'] }}{{ $documento->nivel ? ' · '.$documento->nivel->etiqueta() : '' }}</td></tr>
         <tr><th>Periodo académico</th><td>{{ $detalle['periodo'] }}</td><th>Modalidad</th><td>{{ $detalle['modalidad'] }}</td></tr>
         <tr><th>Horario</th><td>{{ implode(' · ', $detalle['horario']) ?: 'Por confirmar' }}</td><th>Matriculado(a) el</th><td>{{ CarbonImmutable::parse($detalle['matriculado_el'])->format('d/m/Y') }}</td></tr>
     </table>

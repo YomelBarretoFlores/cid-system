@@ -29,11 +29,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ?int $ciclo_numero_hasta
  * @property ?string $ciclo_nombre_hasta
  * @property ?int $horas_lectivas_hasta
+ * @property ?list<array{numero: int, nombre: string, horas: int}> $ciclos
  */
 #[Table('cer_actas')]
 #[Fillable([
     'grupo_id', 'periodo_id', 'estado', 'grupo_codigo', 'idioma', 'nivel', 'ciclo_numero', 'ciclo_nombre', 'horas_lectivas', 'periodo',
-    'ciclo_numero_hasta', 'ciclo_nombre_hasta', 'horas_lectivas_hasta',
+    'ciclo_numero_hasta', 'ciclo_nombre_hasta', 'horas_lectivas_hasta', 'ciclos',
     'docente_id', 'docente_nombre', 'esquema_id', 'esquema_nombre', 'nota_maxima', 'nota_minima_aprobatoria', 'componentes',
     'validada_por', 'validada_en', 'firmas', 'denominacion',
 ])]
@@ -81,6 +82,7 @@ final class Acta extends Model
             'horas_lectivas' => 'integer',
             'ciclo_numero_hasta' => 'integer',
             'horas_lectivas_hasta' => 'integer',
+            'ciclos' => 'array',
             'nota_maxima' => 'decimal:2',
             'nota_minima_aprobatoria' => 'decimal:2',
             'componentes' => 'array',

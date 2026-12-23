@@ -14,6 +14,7 @@ use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Idioma;
 use App\Shared\Auth\Models\User;
+use App\Shared\Ui\Formato;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
@@ -208,7 +209,7 @@ it('validates the cycle number and teaching hours', function (array $datos, arra
     expect(Ciclo::query()->count())->toBe(1);
 })->with([
     'number below range' => [['numero' => 0], ['numero']],
-    'number above range' => [['numero' => 13], ['numero']],
+    'number above range' => [['numero' => Ciclo::NUMERO_MAXIMO + 1], ['numero']],
     'number repeated in the language' => [['numero' => 1], ['numero']],
     'no teaching hours' => [['horas_lectivas' => 0], ['horas_lectivas']],
 ]);
@@ -291,4 +292,11 @@ it('locks the number, level and teaching hours of a cycle with groups and still 
         ->nombre->toBe('Básico I (2027)')
         ->numero->toBe(1)
         ->horas_lectivas->toBe(60);
+});
+
+it('accepts the 26 cycles of the English plan and names them in roman numerals', function (): void {
+    $ultimo = Ciclo::factory()->for($this->ingles)->create(['numero' => 26, 'nivel' => NivelCurricular::Avanzado]);
+
+    expect($ultimo->exists)->toBeTrue()
+        ->and(array_map(Formato::romano(...), [1, 4, 9, 12, 14, 19, 20, 26, 40]))->toBe(['I', 'IV', 'IX', 'XII', 'XIV', 'XIX', 'XX', 'XXVI', 'XL']);
 });

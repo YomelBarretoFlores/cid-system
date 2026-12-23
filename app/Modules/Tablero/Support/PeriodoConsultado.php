@@ -16,14 +16,15 @@ final readonly class PeriodoConsultado
         public int $numero,
         public string $fechaInicio,
         public string $fechaFin,
+        public string $tipo,
     ) {}
 
     public static function de(int $periodoId): self
     {
-        $fila = DB::table('aca_periodos')->where('id', $periodoId)->first(['id', 'nombre', 'anio', 'numero', 'fecha_inicio', 'fecha_fin']);
+        $fila = DB::table('aca_periodos')->where('id', $periodoId)->first(['id', 'nombre', 'anio', 'numero', 'fecha_inicio', 'fecha_fin', 'tipo']);
 
         return $fila === null
             ? throw new ReglaDeNegocioIncumplida('Elige un periodo válido.')
-            : new self((int) $fila->id, (string) $fila->nombre, (int) $fila->anio, (int) $fila->numero, (string) $fila->fecha_inicio, (string) $fila->fecha_fin);
+            : new self((int) $fila->id, (string) $fila->nombre, (int) $fila->anio, (int) $fila->numero, (string) $fila->fecha_inicio, (string) $fila->fecha_fin, (string) $fila->tipo);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Academico\Filament\Resources\Grupos\Tables;
 
 use App\Modules\Academico\Enums\EstadoGrupo;
+use App\Modules\Academico\Enums\RegimenDeEsquema;
 use App\Modules\Academico\Filament\Resources\Grupos\Actions\AccionesDeGrupo;
 use App\Modules\Academico\Filament\Resources\Grupos\Pages\ListGrupos;
 use App\Modules\Academico\Filament\Resources\Grupos\Schemas\GrupoForm;
@@ -54,7 +55,7 @@ final class GruposTable
                     Split::make([
                         TextColumn::make('modalidad')->label('Modalidad')->formatStateUsing(fn (string $state): string => $modalidades[$state] ?? $state)->color('gray'),
                         TextColumn::make('aula.codigo')->label('Aula')->placeholder('Virtual')->prefix('Aula ')->color('gray'),
-                        TextColumn::make('es_acelerado')->label('Acelerado')->state(fn (Grupo $record): ?string => $record->es_acelerado ? 'Acelerado' : null)->badge()->color('info')->grow(false),
+                        TextColumn::make('es_acelerado')->label('Acelerado')->state(fn (Grupo $record): ?string => $record->es_acelerado ? RegimenDeEsquema::delGrupo($record)->etiqueta() : null)->badge()->color('info')->grow(false),
                     ]),
                     TextColumn::make('docente')->label('Docente')->icon(Heroicon::OutlinedUser)->state(fn (Grupo $record, ListGrupos $livewire): string => $livewire->docenteDelGrupo($record->id)),
                     ViewColumn::make('matriculados')->label('Matriculados')->view('filament.admin.columnas.ocupacion'),

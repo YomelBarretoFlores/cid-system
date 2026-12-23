@@ -8,11 +8,12 @@ use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
+use App\Shared\Ui\Formato;
 use Carbon\CarbonImmutable;
 
 final readonly class HorarioDeGrupo
 {
-    public const array RELACIONES = ['ciclo.idioma', 'periodo', 'aula', 'horarios'];
+    public const array RELACIONES = ['ciclo.idioma', 'cicloHasta', 'periodo', 'aula', 'horarios'];
 
     /**
      * @param  list<SesionDeClase>  $sesiones
@@ -31,6 +32,7 @@ final readonly class HorarioDeGrupo
         public CarbonImmutable $periodoFin,
         public array $sesiones,
         public ?string $aulaCodigo = null,
+        public ?int $cicloNumeroHasta = null,
     ) {}
 
     public static function desde(Grupo $grupo): self
@@ -49,7 +51,13 @@ final readonly class HorarioDeGrupo
             periodoFin: CarbonImmutable::parse($grupo->periodo->fecha_fin)->startOfDay(),
             sesiones: array_values($grupo->horarios->map(fn (Horario $horario): SesionDeClase => SesionDeClase::desde($horario))->all()),
             aulaCodigo: $grupo->aula?->codigo,
+            cicloNumeroHasta: $grupo->cicloHasta?->numero,
         );
+    }
+
+    public function etiquetaDeCiclos(): string
+    {
+        return Formato::ciclos($this->cicloNumero, $this->cicloNumeroHasta);
     }
 
     public function compartePeriodoCon(self $otro): bool

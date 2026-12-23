@@ -61,7 +61,7 @@ final readonly class VerificacionDeDocumento
         $detalle = $documento->detalle;
 
         return match ($documento->tipo) {
-            TipoDocumento::ConstanciaMatricula => "Grupo {$detalle['grupo']} · ciclo {$detalle['ciclo_numero']} · {$detalle['periodo']}",
+            TipoDocumento::ConstanciaMatricula => "Grupo {$detalle['grupo']} · ".lcfirst((string) ($detalle['ciclo_etiqueta'] ?? "ciclo {$detalle['ciclo_numero']}"))." · {$detalle['periodo']}",
             TipoDocumento::ConstanciaNotas => self::resumenDeNotas($detalle['notas']),
             TipoDocumento::CertificadoNivel => count($detalle['ciclos']).' ciclos aprobados del nivel',
             TipoDocumento::ConstanciaAcreditacion => count($detalle['filas']).' ciclos aprobados del nivel · Mención: '.$detalle['mencion'],

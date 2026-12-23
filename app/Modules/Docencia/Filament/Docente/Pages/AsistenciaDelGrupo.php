@@ -122,7 +122,7 @@ final class AsistenciaDelGrupo extends Page
     {
         $grupo = $this->grupo();
 
-        return "{$grupo->idioma} · Ciclo {$grupo->cicloNumero} · {$grupo->nivel->etiqueta()} · {$grupo->periodo}";
+        return "{$grupo->idioma} · {$grupo->etiquetaDeCiclos()} · {$grupo->nivel->etiqueta()} · {$grupo->periodo}";
     }
 
     public function form(Schema $schema): Schema

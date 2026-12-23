@@ -78,7 +78,7 @@ final readonly class GuardarEsquemaDeEvaluacion
     {
         $programa = $datos->programaId === null ? null : Programa::query()->find($datos->programaId);
 
-        if ($programa !== null && $datos->regimen instanceof RegimenDeEsquema && ! $programa->regimen->admiteGrupo($datos->regimen->esAcelerado())) {
+        if ($programa !== null && $datos->regimen instanceof RegimenDeEsquema && ! $programa->regimen->admiteEsquema($datos->regimen)) {
             throw new ReglaDeNegocioIncumplida("El programa {$programa->nombre} no tiene grupos de régimen {$datos->regimen->etiqueta()}.");
         }
     }

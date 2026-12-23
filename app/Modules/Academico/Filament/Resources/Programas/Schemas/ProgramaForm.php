@@ -48,7 +48,7 @@ final class ProgramaForm
                     ->label('Régimen de ciclo')
                     ->options(RegimenDePrograma::opciones())
                     ->required()
-                    ->helperText('Decide si los grupos del programa pueden ser regulares, acelerados o de ambos tipos.'),
+                    ->helperText('Decide si los grupos del programa pueden ser regulares, acelerados, de ambos tipos o de nivel completo (un grupo cubre todos los ciclos del nivel con una sola acta).'),
                 InterruptoresPorDefecto::activo(Toggle::make('activo')
                     ->label('Disponible para nuevos grupos')
                     ->default(true)),

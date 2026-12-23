@@ -117,10 +117,10 @@ final class TramitesDemoSeeder extends Seeder
         }
     }
 
-    // A student of the cohort also enrolled in the next Posgrado group (Portuguese, accelerated) accredits a level already passed.
+    // A student of the cohort also enrolled in the next Posgrado group (Portuguese, whole level) accredits a level already passed.
     private function acreditacion(Persona $persona, NivelPorCertificar $nivel, User $administrador): void
     {
-        $grupo = Grupo::query()->where('codigo', 'POR-2-T')->whereRelation('programa', 'codigo', 'POSGRADO')->first();
+        $grupo = Grupo::query()->where('codigo', 'POR-PG-N')->whereRelation('programa', 'codigo', 'POSGRADO')->first();
 
         if ($grupo === null) {
             return;

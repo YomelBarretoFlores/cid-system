@@ -37,7 +37,7 @@ final readonly class EliminarEsquemaDeEvaluacion
             ->when($esquema->idioma_id !== null, fn (Builder $grupos): Builder => $grupos->whereHas('ciclo', fn (Builder $ciclo): Builder => $ciclo->where('idioma_id', $esquema->idioma_id)))
             ->when($esquema->nivel !== null, fn (Builder $grupos): Builder => $grupos->whereHas('ciclo', fn (Builder $ciclo): Builder => $ciclo->where('nivel', $esquema->nivel)))
             ->when($esquema->programa_id !== null, fn (Builder $grupos): Builder => $grupos->where('programa_id', $esquema->programa_id))
-            ->when($esquema->regimen instanceof RegimenDeEsquema, fn (Builder $grupos): Builder => $grupos->where('es_acelerado', $esquema->regimen?->esAcelerado()))
+            ->when($esquema->regimen instanceof RegimenDeEsquema, fn (Builder $grupos): Builder => $grupos->where(['es_acelerado' => $esquema->regimen !== RegimenDeEsquema::Regular, 'cubre_nivel' => $esquema->regimen === RegimenDeEsquema::Nivel]))
             ->get()
             ->contains(fn (Grupo $grupo): bool => self::aplicadoA($grupo) === $esquema->id);
     }
@@ -45,7 +45,7 @@ final readonly class EliminarEsquemaDeEvaluacion
     private static function aplicadoA(Grupo $grupo): ?int
     {
         $id = EsquemaEvaluacion::query()
-            ->aplicables($grupo->periodo->fecha_inicio->toDateString(), $grupo->ciclo->idioma_id, $grupo->ciclo->nivel, $grupo->programa_id, RegimenDeEsquema::delGrupo($grupo->es_acelerado))
+            ->aplicables($grupo->periodo->fecha_inicio->toDateString(), $grupo->ciclo->idioma_id, $grupo->ciclo->nivel, $grupo->programa_id, RegimenDeEsquema::delGrupo($grupo))
             ->value('id');
 
         return is_int($id) ? $id : null;

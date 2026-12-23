@@ -12,7 +12,7 @@ final class Formato
 
     private const array MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
 
-    private const array ROMANOS = [1 => 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    private const array ROMANOS = ['XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1];
 
     // Public pages show only the last four characters of an identity document (Ley 29733): "DNI 41234567" becomes "DNI ••••4567".
     public static function documentoOculto(string $documento): string
@@ -64,7 +64,31 @@ final class Formato
 
     public static function romano(int $numero): string
     {
-        return self::ROMANOS[$numero] ?? (string) $numero;
+        if ($numero < 1 || $numero >= 50) {
+            return (string) $numero;
+        }
+
+        $romano = '';
+
+        foreach (self::ROMANOS as $simbolo => $valor) {
+            $romano .= str_repeat($simbolo, intdiv($numero, $valor));
+            $numero %= $valor;
+        }
+
+        return $romano;
+    }
+
+    // «Básico I», «Básico I y Básico II» for two in a row, «Básico I a Básico X» for a longer run.
+    public static function tramo(string $desde, ?string $hasta, bool $corrido): string
+    {
+        return $hasta === null ? $desde : $desde.($corrido ? ' a ' : ' y ').$hasta;
+    }
+
+    public static function ciclos(int $desde, ?int $hasta, bool $enRomanos = false): string
+    {
+        $numero = fn (int $ciclo): string => $enRomanos ? self::romano($ciclo) : (string) $ciclo;
+
+        return ($hasta === null ? 'Ciclo ' : 'Ciclos ').self::tramo($numero($desde), $hasta === null ? null : $numero($hasta), $hasta > $desde + 1);
     }
 
     // Grades and weights without trailing zeros (15.50 → 15.5, 40.00 → 40); a missing grade is a dash.

@@ -35,7 +35,7 @@ it('writes long dates and cycle numbers the way the public page shows them', fun
     expect(Formato::fechaLarga(CarbonImmutable::parse('2026-03-01')))->toBe('1 de marzo de 2026')
         ->and(Formato::diaDeMes(CarbonImmutable::parse('2026-10-31')))->toBe('31 de octubre')
         ->and(Formato::romano(9))->toBe('IX')
-        ->and(Formato::romano(13))->toBe('13');
+        ->and(Formato::romano(13))->toBe('XIII');
 });
 
 it('writes a grade in words, with its hundredths', function (?string $nota, string $esperado): void {

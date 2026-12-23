@@ -135,7 +135,7 @@
                                 <div class="flex items-center gap-3">
                                     <x-ciln.hoja-bandera :idioma="$grupo->idioma" size="34" rot="-8" />
                                     <div class="flex flex-col leading-tight">
-                                        <h2 class="text-[19px] font-semibold">{{ $grupo->idioma }} · Ciclo {{ $grupo->cicloNumero }}</h2>
+                                        <h2 class="text-[19px] font-semibold">{{ $grupo->idioma }} · {{ $grupo->etiquetaDeCiclos() }}</h2>
                                         <span class="text-secundario">{{ $grupo->codigo }} · Prof. {{ $reportes->datos->docentes[$matricula->grupo_id] ?? 'por asignar' }}</span>
                                     </div>
                                 </div>

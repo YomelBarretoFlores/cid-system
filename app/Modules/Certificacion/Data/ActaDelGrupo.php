@@ -17,6 +17,8 @@ use Carbon\CarbonImmutable;
 // The final grade sheet of a group: stored when it was closed, otherwise a preview computed from the pre-acta (estado null).
 final readonly class ActaDelGrupo
 {
+    private const int COLUMNAS_A_TAMANO_NORMAL = 12;
+
     /**
      * @param  list<ComponenteDeEvaluacion>  $componentes
      * @param  list<FilaDelActa>  $filas
@@ -42,6 +44,7 @@ final readonly class ActaDelGrupo
         public ?CarbonImmutable $validadaEn,
         public ?int $cicloNumeroHasta = null,
         public ?string $cicloNombreHasta = null,
+        public bool $cubreNivel = false,
     ) {}
 
     public static function desde(Acta $acta): self
@@ -72,6 +75,7 @@ final readonly class ActaDelGrupo
             validadaEn: $acta->validada_en?->setTimezone('America/Lima'),
             cicloNumeroHasta: $acta->ciclo_numero_hasta,
             cicloNombreHasta: $acta->ciclo_nombre_hasta,
+            cubreNivel: $acta->ciclos !== null,
         );
     }
 
@@ -93,19 +97,26 @@ final readonly class ActaDelGrupo
         return array_values(array_filter($this->componentes, fn (ComponenteDeEvaluacion $componente): bool => $componente->esIngresada()));
     }
 
+    // Two cycles, each with its grade; a whole-level acta has one grade for all of them.
     public function esAcelerada(): bool
     {
-        return $this->cicloNumeroHasta !== null;
+        return $this->cicloNumeroHasta !== null && ! $this->cubreNivel;
     }
 
     public function ciclos(): string
     {
-        return $this->cicloNombreHasta === null ? $this->cicloNombre : "{$this->cicloNombre} y {$this->cicloNombreHasta}";
+        return Formato::tramo($this->cicloNombre, $this->cicloNombreHasta, $this->cubreNivel);
     }
 
     public function numerosDeCiclo(): string
     {
-        return $this->cicloNumeroHasta === null ? Formato::romano($this->cicloNumero) : Formato::romano($this->cicloNumero).' y '.Formato::romano($this->cicloNumeroHasta);
+        return Formato::tramo(Formato::romano($this->cicloNumero), $this->cicloNumeroHasta === null ? null : Formato::romano($this->cicloNumeroHasta), $this->cubreNivel);
+    }
+
+    // A register with a grade per month and skill only fits the page with initials and a smaller type.
+    public function esAncha(): bool
+    {
+        return count($this->columnas()) > self::COLUMNAS_A_TAMANO_NORMAL;
     }
 
     public function docenteCodigo(): string

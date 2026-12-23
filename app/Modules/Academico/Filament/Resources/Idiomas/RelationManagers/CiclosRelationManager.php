@@ -52,7 +52,7 @@ final class CiclosRelationManager extends RelationManager
                     ->label('Ciclo')
                     ->integer()
                     ->minValue(1)
-                    ->maxValue(12)
+                    ->maxValue(Ciclo::NUMERO_MAXIMO)
                     ->required()
                     ->disabled(fn (?Ciclo $record): bool => $this->tieneGrupos($record))
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('idioma_id', $this->getOwnerRecord()->getKey()))

@@ -37,7 +37,7 @@ final readonly class ListarActasPendientes
             'grupo_id' => $curso->grupoId,
             'codigo' => $curso->codigo,
             'idioma' => $curso->idioma,
-            'ciclo' => "Ciclo {$curso->cicloNumero} · {$curso->cicloNombre}",
+            'ciclo' => "{$curso->etiquetaDelCiclo()} · {$curso->ciclos()}",
             'docente' => $docentes[$curso->grupoId] ?? null,
             'ventana' => $this->ventana($curso),
             'estado_grupo' => $curso->estado->etiqueta(),

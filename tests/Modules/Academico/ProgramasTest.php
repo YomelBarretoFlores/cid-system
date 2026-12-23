@@ -40,7 +40,7 @@ it('ships the CILN programs with their regimen', function (): void {
     expect(Programa::query()->orderBy('codigo')->get(['codigo', 'nombre', 'regimen', 'activo'])->toArray())->toBe([
         ['codigo' => 'JA', 'nombre' => 'Jóvenes y Adultos', 'regimen' => RegimenDePrograma::Ambos->value, 'activo' => true],
         ['codigo' => 'NINOS', 'nombre' => 'Niños', 'regimen' => RegimenDePrograma::Ambos->value, 'activo' => true],
-        ['codigo' => 'POSGRADO', 'nombre' => 'Posgrado', 'regimen' => RegimenDePrograma::Acelerado->value, 'activo' => true],
+        ['codigo' => 'POSGRADO', 'nombre' => 'Posgrado', 'regimen' => RegimenDePrograma::Nivel->value, 'activo' => true],
     ]);
 });
 

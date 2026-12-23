@@ -29,7 +29,7 @@
 
         @if ($avance->paso === PasoDelEstudiante::Matriculado && $avance->matriculaActual !== null)
             <div class="flex flex-col gap-1">
-                <p class="font-semibold">Estás matriculado en {{ $grupo?->idioma }} · Ciclo {{ $grupo?->cicloNumero }} ({{ $grupo?->nivel }}), {{ RotuloDeGrupo::de((string) $grupo?->codigo) }}.</p>
+                <p class="font-semibold">Estás matriculado en {{ $grupo?->idioma }} · {{ $grupo?->etiquetaDeCiclos() }} ({{ $grupo?->nivel }}), {{ RotuloDeGrupo::de((string) $grupo?->codigo) }}.</p>
                 <p class="text-[13.5px] text-secundario">Recuerda imprimir tu ficha de matrícula y conservar una copia en un lugar seguro.</p>
             </div>
             <div class="grid gap-2 border-b border-separador pb-4 sm:grid-cols-2">
@@ -83,7 +83,7 @@
         @endunless
 
         @if ($avance->paso === PasoDelEstudiante::Matriculado && $grupo !== null)
-            <p class="rounded-interna bg-verde-fondo px-4 py-3.5 text-[14px] text-verde-texto">Tu matrícula fue validada por el <strong>CENTRO DE IDIOMAS Y LENGUAS NATIVAS</strong> para el periodo <strong>{{ $grupo->periodo }}</strong>, con {{ $grupo->idioma }} · Ciclo {{ $grupo->cicloNumero }}.</p>
+            <p class="rounded-interna bg-verde-fondo px-4 py-3.5 text-[14px] text-verde-texto">Tu matrícula fue validada por el <strong>CENTRO DE IDIOMAS Y LENGUAS NATIVAS</strong> para el periodo <strong>{{ $grupo->periodo }}</strong>, con {{ $grupo->idioma }} · {{ $grupo->etiquetaDeCiclos() }}.</p>
         @endif
     </section>
 

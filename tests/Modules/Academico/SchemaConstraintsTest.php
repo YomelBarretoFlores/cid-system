@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 it('rejects rows that break an academic invariant', function (Closure $violation, string $constraint): void {
     expect($violation)->toThrow(QueryException::class, $constraint);
 })->with([
-    'cycle number above XII' => [fn () => Ciclo::factory()->create(['numero' => 13]), 'aca_ciclos_numero_check'],
+    'cycle number above the maximum' => [fn () => Ciclo::factory()->create(['numero' => Ciclo::NUMERO_MAXIMO + 1]), 'aca_ciclos_numero_check'],
     'cycle without lecture hours' => [fn () => Ciclo::factory()->create(['horas_lectivas' => 0]), 'aca_ciclos_horas_lectivas_check'],
     'period ending before it starts' => [fn () => Periodo::factory()->create(['fecha_fin' => '2027-02-01']), 'aca_periodos_fechas_check'],
     'enrollment closing after the period ends' => [fn () => Periodo::factory()->create(['matricula_fin' => '2027-04-15']), 'aca_periodos_matricula_check'],

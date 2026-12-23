@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Academico\Filament\Resources\Periodos\Schemas;
 
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -12,7 +14,7 @@ use Illuminate\Validation\Rules\Unique;
 
 final class PeriodoForm
 {
-    public const string PERIODO_REPETIDO = 'Ya existe un periodo con ese número en el año.';
+    public const string PERIODO_REPETIDO = 'Ya existe un periodo con ese número y tipo en el año.';
 
     public static function configure(Schema $schema): Schema
     {
@@ -26,8 +28,17 @@ final class PeriodoForm
                     ->integer()
                     ->minValue(1)
                     ->maxValue(12)
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('anio', $get('anio')))
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('anio', $get('anio'))->where('tipo', $get('tipo')))
                     ->validationMessages(['unique' => self::PERIODO_REPETIDO]),
+                Select::make('tipo')
+                    ->label('Tipo de periodo')
+                    ->options(TipoDePeriodo::opciones())
+                    ->default(TipoDePeriodo::Mensual->value)
+                    ->selectablePlaceholder(false)
+                    ->required()
+                    ->disabledOn('edit')
+                    ->columnSpanFull()
+                    ->helperText('Nivel completo: para los grupos que estudian un nivel entero en varios meses, como Posgrado. Puede coincidir con los periodos mensuales. No cambia después de crear el periodo.'),
                 TextInput::make('nombre')->label('Nombre')->required()->maxLength(60)->columnSpanFull(),
                 DatePicker::make('fecha_inicio')->label('Inicio de clases')->required(),
                 DatePicker::make('fecha_fin')->label('Fin de clases')->required()->after('fecha_inicio'),

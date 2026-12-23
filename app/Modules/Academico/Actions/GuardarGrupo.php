@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Academico\Actions;
 
 use App\Modules\Academico\Data\DatosDeGrupo;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Models\Aula;
 use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
@@ -45,6 +46,8 @@ final readonly class GuardarGrupo
         $this->asegurarModalidad($grupo, $datos);
         $this->asegurarCicloDisponible($grupo, $datos);
         $this->asegurarPrograma($grupo, $datos);
+        [$cicloHastaId, $cubreNivel] = $this->cobertura($grupo, $datos);
+        $this->asegurarPeriodo($datos, $cubreNivel);
 
         if ($datos->cupoMaximo < $grupo->matriculados) {
             throw new ReglaDeNegocioIncumplida("El cupo máximo no puede ser menor que los {$grupo->matriculados} estudiantes matriculados.");
@@ -57,7 +60,8 @@ final readonly class GuardarGrupo
         $grupo->fill([
             'periodo_id' => $datos->periodoId,
             'ciclo_id' => $datos->cicloId,
-            'ciclo_hasta_id' => $this->cicloHasta($grupo, $datos),
+            'ciclo_hasta_id' => $cicloHastaId,
+            'cubre_nivel' => $cubreNivel,
             'programa_id' => $datos->programaId,
             'aula_id' => $datos->aulaId,
             'codigo' => $datos->codigo,
@@ -104,23 +108,60 @@ final readonly class GuardarGrupo
         throw_unless($ciclo->idioma->activo, ReglaDeNegocioIncumplida::class, "El idioma {$ciclo->idioma->nombre} no está disponible para nuevos grupos.");
     }
 
-    private function cicloHasta(Grupo $grupo, DatosDeGrupo $datos): ?int
+    /**
+     * @return array{?int, bool} the last cycle the group covers and whether it covers the whole level
+     */
+    private function cobertura(Grupo $grupo, DatosDeGrupo $datos): array
     {
         if (! $datos->esAcelerado) {
-            return null;
+            return [null, false];
         }
 
-        // An existing accelerated group keeps its second cycle even after that cycle is deactivated.
-        if ($grupo->exists && (int) $grupo->ciclo_id === $datos->cicloId && $grupo->ciclo_hasta_id !== null) {
-            return (int) $grupo->ciclo_hasta_id;
+        // An existing group keeps its cycles even after its program or the plan of the level changes.
+        if ($grupo->exists && [(int) $grupo->ciclo_id, (int) $grupo->programa_id] === [$datos->cicloId, $datos->programaId] && $grupo->ciclo_hasta_id !== null) {
+            return [(int) $grupo->ciclo_hasta_id, $grupo->cubre_nivel];
         }
 
-        $ciclo = Ciclo::query()->whereKey($datos->cicloId)->firstOrFail();
+        $ciclo = Ciclo::query()->with('idioma')->whereKey($datos->cicloId)->firstOrFail();
+        $programa = Programa::query()->whereKey($datos->programaId)->firstOrFail();
+
+        return $programa->regimen->cubreNivel() ? [$this->ultimoDelNivel($ciclo, $programa), true] : [$this->siguiente($ciclo), false];
+    }
+
+    private function siguiente(Ciclo $ciclo): int
+    {
         $siguiente = Ciclo::query()->siguienteDelNivel($ciclo)->value('id');
 
         return $siguiente === null
             ? throw new ReglaDeNegocioIncumplida("Un grupo acelerado cubre el ciclo elegido y el siguiente del mismo nivel; {$ciclo->nombre} no tiene ciclo siguiente en su nivel.")
             : (int) $siguiente;
+    }
+
+    private function ultimoDelNivel(Ciclo $ciclo, Programa $programa): int
+    {
+        $delNivel = Ciclo::query()->activosDelNivel($ciclo)->get();
+        [$primero, $ultimo] = [$delNivel->first(), $delNivel->last()];
+
+        if ($primero === null || $ultimo === null || $primero->is($ultimo)) {
+            throw new ReglaDeNegocioIncumplida("El nivel {$ciclo->nivel->etiqueta()} de {$ciclo->idioma->nombre} necesita al menos dos ciclos activos para un grupo de nivel completo.");
+        }
+
+        return $primero->is($ciclo)
+            ? $ultimo->id
+            : throw new ReglaDeNegocioIncumplida("Un grupo del programa {$programa->nombre} cubre el nivel completo: elige el primer ciclo del nivel, {$primero->nombre}.");
+    }
+
+    private function asegurarPeriodo(DatosDeGrupo $datos, bool $cubreNivel): void
+    {
+        $periodo = Periodo::query()->whereKey($datos->periodoId)->firstOrFail();
+
+        if (($periodo->tipo === TipoDePeriodo::Nivel) === $cubreNivel) {
+            return;
+        }
+
+        throw new ReglaDeNegocioIncumplida($cubreNivel
+            ? 'Un grupo del programa '.Programa::query()->whereKey($datos->programaId)->value('nombre')." va en un periodo de nivel completo; {$periodo->nombre} es mensual."
+            : "El periodo {$periodo->nombre} es de nivel completo y solo admite grupos de un programa de nivel completo.");
     }
 
     private function asegurarPrograma(Grupo $grupo, DatosDeGrupo $datos): void

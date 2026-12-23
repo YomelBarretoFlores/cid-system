@@ -39,7 +39,7 @@ final readonly class ArmarHorarioDelDocente
         foreach ($grupos as $indice => $grupo) {
             $numero = sprintf('%02d', $indice + 1);
             $aula = $grupo->aulaCodigo ?? 'Sin aula';
-            $fichas[] = new GrupoEnMiHorario($numero, $indice + 1, $grupo->codigo, "{$grupo->idioma} · Ciclo {$grupo->cicloNumero} ({$grupo->nivel->etiqueta()})", $aula, SesionDeClase::compactar($grupo->sesiones));
+            $fichas[] = new GrupoEnMiHorario($numero, $indice + 1, $grupo->codigo, "{$grupo->idioma} · {$grupo->etiquetaDeCiclos()} ({$grupo->nivel->etiqueta()})", $aula, SesionDeClase::compactar($grupo->sesiones));
             $celda = new CeldaDelHorario($numero, $aula, $indice + 1);
             array_push($clases, ...array_map(fn (SesionDeClase $sesion): array => [$celda, $sesion], $grupo->sesiones));
         }

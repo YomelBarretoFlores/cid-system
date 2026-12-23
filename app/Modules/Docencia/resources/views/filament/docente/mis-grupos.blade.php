@@ -23,7 +23,7 @@
                                     <x-ciln.hoja-bandera :idioma="$grupo->idioma" size="40" rot="-8" />
                                     <div class="flex flex-col">
                                         <h2 id="grupo-{{ $grupo->grupoId }}-titulo" class="text-[17px] font-semibold text-tinta">{{ \App\Shared\Support\RotuloDeGrupo::de($grupo->codigo) }}</h2>
-                                        <span class="text-sm text-terciario">{{ $grupo->idioma }} · Ciclo {{ $grupo->cicloNumero }} · {{ $grupo->nivel->etiqueta() }}</span>
+                                        <span class="text-sm text-terciario">{{ $grupo->idioma }} · {{ $grupo->etiquetaDeCiclos() }} · {{ $grupo->nivel->etiqueta() }}</span>
                                     </div>
                                 </div>
                                 <span class="shrink-0"><x-filament::badge :color="$grupo->estado->color()">{{ $grupo->estado->etiqueta() }}</x-filament::badge></span>
