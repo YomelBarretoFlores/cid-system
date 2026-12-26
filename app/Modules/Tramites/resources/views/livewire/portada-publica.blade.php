@@ -302,7 +302,7 @@
                     </div>
                 </div>
                 <figure data-cortina class="relative min-h-[360px] overflow-hidden bg-marino-900/5 sm:min-h-[460px]">
-                    <img src="{{ RecursoPublico::url('images/portada/clasificacion.jpg') }}" alt="Estudiantes y docentes atentos en el auditorio de la UNASAM" width="1200" height="1080" loading="lazy" class="absolute inset-0 size-full object-cover">
+                    <img src="{{ RecursoPublico::url('images/portada/clasificacion.webp') }}" alt="Estudiantes y docentes atentos en el auditorio de la UNASAM" width="1200" height="1080" loading="lazy" class="absolute inset-0 size-full object-cover">
                 </figure>
             </div>
         </section>
@@ -414,7 +414,7 @@
                 <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-24">
                     <div data-revelar>
                         <x-publico.titulo id="titulo-centro" :editar="$atajos['centro'] ?? null" :etiqueta="$apartados['centro']['etiqueta']">{{ $apartados['centro']['titulo'] }}</x-publico.titulo>
-                        <img src="{{ RecursoPublico::url('images/portada/aula.jpg') }}" alt="Vista panorámica de la ciudad universitaria de la UNASAM" width="2000" height="551" loading="lazy" class="mt-8 aspect-[2/1] w-full object-cover">
+                        <img src="{{ RecursoPublico::url('images/portada/aula.webp') }}" alt="Vista panorámica de la ciudad universitaria de la UNASAM" width="2000" height="551" loading="lazy" class="mt-8 aspect-[2/1] w-full object-cover">
                     </div>
                     <div data-revelar style="--orden: 1" class="flex flex-col gap-5 {{ $nota }} lg:pt-10">
                         @foreach ($nosotros as $parrafo)
@@ -495,7 +495,7 @@
             <div class="{{ $contenedor }} grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
                 <div class="py-12 lg:border-r lg:border-marino-900/12 lg:py-16 lg:pr-12">
                     <figure data-cortina class="aspect-[4/3] overflow-hidden bg-marino-900/5 lg:aspect-square">
-                        <img src="{{ RecursoPublico::url('images/portada/huaraz.jpg') }}" alt="Vista de la ciudad de Huaraz al atardecer" width="1200" height="1600" loading="lazy" class="size-full object-cover">
+                        <img src="{{ RecursoPublico::url('images/portada/huaraz.webp') }}" alt="Vista de la ciudad de Huaraz al atardecer" width="1200" height="1600" loading="lazy" class="size-full object-cover">
                     </figure>
                 </div>
                 <div data-revelar class="flex flex-col justify-center gap-7 pb-16 lg:py-16 lg:pl-12">

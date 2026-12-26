@@ -44,7 +44,7 @@ function seccionCambiada(string $clave, array $cambios): array
 it('shows today\'s cover, section titles and footer by default, with the address and phone of the institutional data', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('src="'.RecursoPublico::url('images/portada/portada.jpg').'"', false)
+        ->assertSee('src="'.RecursoPublico::url('images/portada/portada.webp').'"', false)
         ->assertSeeText('para estudiantes universitarios, profesionales y público en general.')
         ->assertSeeTextInOrder(['Ver horarios', 'Crear cuenta'])
         ->assertSeeTextInOrder(['El centro', 'Idiomas para la universidad y la región'])
@@ -121,7 +121,7 @@ it('stores an uploaded cover photo, shows it and deletes the previous one when r
 
     expect($primera)->toStartWith('portada/')->toEndWith('.jpg');
     Storage::disk('public')->assertExists($primera);
-    $this->get('/')->assertSee('src="'.Storage::disk('public')->url($primera).'"', false)->assertDontSee('images/portada/portada.jpg', false);
+    $this->get('/')->assertSee('src="'.Storage::disk('public')->url($primera).'"', false)->assertDontSee('images/portada/portada.webp', false);
 
     $pagina->set('data.foto_portada', [])->fillForm(['foto_portada' => UploadedFile::fake()->image('nueva.png', 2400, 1350)])->call('guardar')->assertHasNoFormErrors();
     $segunda = app(ConsultarTextosDePortada::class)()->fotoPortada;
@@ -145,7 +145,7 @@ it('keeps the cover photo when other texts are saved and falls back to the bundl
 
     expect(app(ConsultarTextosDePortada::class)()->fotoPortada)->toBeNull();
     Storage::disk('public')->assertMissing($foto);
-    $this->get('/')->assertSee('src="'.RecursoPublico::url('images/portada/portada.jpg').'"', false);
+    $this->get('/')->assertSee('src="'.RecursoPublico::url('images/portada/portada.webp').'"', false);
 });
 
 it('refuses a cover photo that is not a JPG, PNG or WebP image', function (): void {

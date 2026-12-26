@@ -36,3 +36,18 @@
 <IfModule mod_mime.c>
     AddType image/webp .webp
 </IfModule>
+
+# These addresses change with the content of the file (hash in the name or in ?v=), so the browser never needs to ask again.
+# Only static folders: a page of the application opened with ?v= must never be stored as public.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/build/assets/# || (%{REQUEST_URI} =~ m#^/(css|fonts|images|js)/# && %{QUERY_STRING} =~ /^v=/)">
+        Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} == 200"
+    </If>
+</IfModule>
+
+# The panel styles are 740 KB, 77 KB compressed. The session cookie is SameSite, so compressed pages do not leak it to other sites.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+    </IfModule>
+</IfModule>

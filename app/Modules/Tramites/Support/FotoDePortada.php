@@ -25,7 +25,7 @@ final class FotoDePortada
 
     public static function url(?string $ruta): string
     {
-        return $ruta === null ? RecursoPublico::url('images/portada/portada.jpg') : Storage::disk(self::DISCO)->url($ruta);
+        return $ruta === null ? RecursoPublico::url('images/portada/portada.webp') : Storage::disk(self::DISCO)->url($ruta);
     }
 
     /**

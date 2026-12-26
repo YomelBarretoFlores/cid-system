@@ -102,3 +102,11 @@ it('asks Apache to add the same headers to the static files it serves without th
         ->toContain('Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS')
         ->toContain('AddType image/webp .webp');
 });
+
+it('lets the browser keep only static files whose address changes with their content', function (): void {
+    $reglas = (string) file_get_contents(public_path('.htaccess'));
+
+    expect($reglas)
+        ->toContain('<If "%{REQUEST_URI} =~ m#^/build/assets/# || (%{REQUEST_URI} =~ m#^/(css|fonts|images|js)/# && %{QUERY_STRING} =~ /^v=/)">')
+        ->and(substr_count($reglas, 'Cache-Control'))->toBe(1);
+});
