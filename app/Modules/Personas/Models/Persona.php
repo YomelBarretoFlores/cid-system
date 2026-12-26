@@ -7,6 +7,7 @@ namespace App\Modules\Personas\Models;
 use App\Modules\Personas\Database\Factories\PersonaFactory;
 use App\Modules\Personas\Policies\PersonaPolicy;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Database\BusquedaDeTexto;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
@@ -43,9 +44,8 @@ use Illuminate\Support\Str;
 #[UsePolicy(PersonaPolicy::class)]
 final class Persona extends Model
 {
-    private const string CON_TILDE = 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑáàäâéèëêíìïîóòöôúùüûñ';
-
-    private const string SIN_TILDE = 'AAAAEEEEIIIIOOOOUUUUNaaaaeeeeiiiioooouuuun';
+    // The index per_personas_nombre_sin_tildes_index holds this same expression.
+    private const string NOMBRE = "apellido_paterno || ' ' || coalesce(apellido_materno || ' ', '') || nombres";
 
     /** @use HasFactory<PersonaFactory> */
     use HasFactory, HasUlids;
@@ -118,10 +118,7 @@ final class Persona extends Model
         // translate() + ILIKE instead of a nondeterministic collation: PostgreSQL before 18 rejects LIKE on those.
         $query->where(fn (Builder $coincidencia) => $coincidencia
             ->whereLike('numero_documento', mb_strtoupper($termino).'%', caseSensitive: true)
-            ->orWhereRaw(
-                "translate(concat_ws(' ', apellido_paterno, apellido_materno, nombres), ?, ?) ILIKE ?",
-                [self::CON_TILDE, self::SIN_TILDE, '%'.Str::ascii($termino).'%'],
-            ));
+            ->orWhereRaw(BusquedaDeTexto::sinTildes(self::NOMBRE).' ILIKE ?', ['%'.Str::ascii($termino).'%']));
     }
 
     /**

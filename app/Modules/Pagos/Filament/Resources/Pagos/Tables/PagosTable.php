@@ -8,6 +8,7 @@ use App\Modules\Pagos\Enums\EstadoPago;
 use App\Modules\Pagos\Filament\Resources\Pagos\Actions\AccionesDePago;
 use App\Modules\Pagos\Filament\Resources\Pagos\Pages\ListPagos;
 use App\Modules\Personas\Contracts\SubconsultaDePersonas;
+use App\Shared\Support\Database\BusquedaDeTexto;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
@@ -22,7 +23,7 @@ final class PagosTable
     {
         return $table
             ->columns([
-                TextColumn::make('numero_operacion')->label('N.° de operación')->searchable()->copyable(),
+                TextColumn::make('numero_operacion')->label('N.° de operación')->searchable(query: BusquedaDeTexto::porCodigo('numero_operacion'))->copyable(),
                 TextColumn::make('persona_id')
                     ->label('Persona')
                     ->formatStateUsing(fn (int $state, ListPagos $livewire): string => $livewire->etiquetaDePersona($state))

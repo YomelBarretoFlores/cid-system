@@ -9,6 +9,7 @@ use App\Modules\Tramites\Enums\EstadoTramite;
 use App\Modules\Tramites\Filament\Resources\Tramites\Pages\ListTramites;
 use App\Modules\Tramites\Models\TipoTramite;
 use App\Modules\Tramites\Models\Tramite;
+use App\Shared\Support\Database\BusquedaDeTexto;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -21,7 +22,7 @@ final class TramitesTable
     {
         return $table
             ->columns([
-                TextColumn::make('codigo')->label('Código')->searchable()->copyable(),
+                TextColumn::make('codigo')->label('Código')->searchable(query: BusquedaDeTexto::porCodigo('codigo'))->copyable(),
                 TextColumn::make('persona_id')
                     ->label('Estudiante')
                     ->formatStateUsing(fn (int $state, ListTramites $livewire): string => $livewire->etiquetaDePersona($state))
