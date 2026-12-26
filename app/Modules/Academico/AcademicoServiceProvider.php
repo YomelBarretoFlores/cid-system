@@ -6,10 +6,12 @@ namespace App\Modules\Academico;
 
 use App\Modules\Academico\Actions\BloquearGrupo;
 use App\Modules\Academico\Actions\BuscarEsquemaDelGrupo;
+use App\Modules\Academico\Actions\BuscarEsquemasDeGrupos;
 use App\Modules\Academico\Actions\BuscarNotaAprobatoriaDelNivel;
 use App\Modules\Academico\Actions\BuscarPeriodoEnCurso;
 use App\Modules\Academico\Actions\BuscarProgramaPorDefecto;
 use App\Modules\Academico\Actions\DescribirCursoDelGrupo;
+use App\Modules\Academico\Actions\DescribirCursosDeGrupos;
 use App\Modules\Academico\Actions\DescribirGrupos;
 use App\Modules\Academico\Actions\DescribirHorariosDeGrupos;
 use App\Modules\Academico\Actions\LiberarVacante;
@@ -45,9 +47,11 @@ use App\Modules\Academico\Contracts\CiclosDelIdioma;
 use App\Modules\Academico\Contracts\CiclosDelNivel;
 use App\Modules\Academico\Contracts\ConsultaGruposDelCiclo;
 use App\Modules\Academico\Contracts\CursoDelGrupo;
+use App\Modules\Academico\Contracts\CursosDeGrupos;
 use App\Modules\Academico\Contracts\CursosDelPeriodo;
 use App\Modules\Academico\Contracts\DetalleDeGrupos;
 use App\Modules\Academico\Contracts\EsquemaDelGrupo;
+use App\Modules\Academico\Contracts\EsquemasDeGrupos;
 use App\Modules\Academico\Contracts\GruposParaTraslado;
 use App\Modules\Academico\Contracts\HorariosDeGrupos;
 use App\Modules\Academico\Contracts\IniciosDePeriodos;
@@ -86,6 +90,8 @@ final class AcademicoServiceProvider extends ModuleServiceProvider
         BloqueoDeGrupo::class => BloquearGrupo::class,
         EsquemaDelGrupo::class => BuscarEsquemaDelGrupo::class,
         CursoDelGrupo::class => DescribirCursoDelGrupo::class,
+        EsquemasDeGrupos::class => BuscarEsquemasDeGrupos::class,
+        CursosDeGrupos::class => DescribirCursosDeGrupos::class,
         OfertaPublica::class => ListarOfertaPublica::class,
         CiclosDeGrupos::class => ListarCiclosDeGrupos::class,
         VentanasDeMatricula::class => ListarVentanasDeMatricula::class,

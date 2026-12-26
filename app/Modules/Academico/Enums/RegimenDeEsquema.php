@@ -26,6 +26,9 @@ enum RegimenDeEsquema: string
         return $this === self::Acelerado;
     }
 
+    // The rule of delGrupo() for a query over the groups table with alias g.
+    public const string SQL_DEL_GRUPO = "case when g.cubre_nivel then 'nivel' when g.es_acelerado then 'acelerado' else 'regular' end";
+
     public static function delGrupo(Grupo $grupo): self
     {
         return match (true) {

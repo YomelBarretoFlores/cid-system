@@ -7,6 +7,7 @@ namespace App\Modules\Matricula;
 use App\Modules\Certificacion\Events\ActaCerrada;
 use App\Modules\Matricula\Actions\BuscarDocumentoDeMatricula;
 use App\Modules\Matricula\Actions\DescribirContextoAcademicoDePagos;
+use App\Modules\Matricula\Actions\ListarEstudiantesDeGrupos;
 use App\Modules\Matricula\Actions\ListarEstudiantesDelGrupo;
 use App\Modules\Matricula\Actions\ListarMatriculasActivasDePersona;
 use App\Modules\Matricula\Actions\ListarProgramasDeLaPersona;
@@ -15,6 +16,7 @@ use App\Modules\Matricula\Actions\RegistrarHabilitacionPorTramite;
 use App\Modules\Matricula\Contracts\ActividadDeEstudiante;
 use App\Modules\Matricula\Contracts\ContextoAcademicoDePagos;
 use App\Modules\Matricula\Contracts\DocumentoDeMatriculaPorId;
+use App\Modules\Matricula\Contracts\EstudiantesDeGrupos;
 use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Matricula\Contracts\FinDeLaUltimaMatricula;
 use App\Modules\Matricula\Contracts\HabilitacionPorTramite;
@@ -46,6 +48,7 @@ final class MatriculaServiceProvider extends ModuleServiceProvider
     public array $bindings = [
         ContextoAcademicoDePagos::class => DescribirContextoAcademicoDePagos::class,
         EstudiantesDelGrupo::class => ListarEstudiantesDelGrupo::class,
+        EstudiantesDeGrupos::class => ListarEstudiantesDeGrupos::class,
         MatriculasActivasDePersona::class => ListarMatriculasActivasDePersona::class,
         DocumentoDeMatriculaPorId::class => BuscarDocumentoDeMatricula::class,
         MovimientoPorTramite::class => MoverMatriculaPorTramite::class,

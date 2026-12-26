@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Academico\Models;
 
+use App\Modules\Academico\Data\ComponenteDeEvaluacion;
+use App\Modules\Academico\Data\EsquemaDeEvaluacion;
 use App\Modules\Academico\Database\Factories\EsquemaEvaluacionFactory;
 use App\Modules\Academico\Enums\NivelCurricular;
 use App\Modules\Academico\Enums\RegimenDeEsquema;
 use App\Modules\Academico\Policies\OfertaAcademicaPolicy;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -68,21 +71,33 @@ final class EsquemaEvaluacion extends Model
         return $this->hasMany(ComponenteEvaluacion::class, 'esquema_id')->orderBy('orden');
     }
 
+    public function aDatos(): EsquemaDeEvaluacion
+    {
+        return new EsquemaDeEvaluacion(
+            esquemaId: $this->id,
+            nombre: $this->nombre,
+            notaMaxima: (string) $this->nota_maxima,
+            notaMinimaAprobatoria: (string) $this->nota_minima_aprobatoria,
+            componentes: array_values($this->componentes->map(fn (ComponenteEvaluacion $componente): ComponenteDeEvaluacion => $componente->aDatos())->all()),
+        );
+    }
+
     /**
      * Schemes in force on a day for a course, the most specific first: regime weighs most (only an accelerated scheme can grade two
      * cycles), then program, language and level; a scheme without program or regime applies to all of them.
+     * Column expressions are accepted, to look up the scheme of many groups in one query.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function aplicables(Builder $query, string $dia, ?int $idiomaId, NivelCurricular $nivel, ?int $programaId = null, ?RegimenDeEsquema $regimen = null): void
+    protected function aplicables(Builder $query, string|Expression $dia, int|Expression|null $idiomaId, NivelCurricular|Expression $nivel, int|Expression|null $programaId = null, RegimenDeEsquema|Expression|null $regimen = null): void
     {
         $query->where('vigente_desde', '<=', $dia)
             ->where(fn (Builder $vigencia) => $vigencia->whereNull('vigente_hasta')->orWhere('vigente_hasta', '>=', $dia))
             ->where(fn (Builder $alcance) => $alcance->whereNull('idioma_id')->orWhere('idioma_id', $idiomaId))
             ->where(fn (Builder $alcance) => $alcance->whereNull('nivel')->orWhere('nivel', $nivel))
             ->where(fn (Builder $alcance) => $alcance->whereNull('programa_id')->when($programaId !== null, fn (Builder $mismo) => $mismo->orWhere('programa_id', $programaId)))
-            ->where(fn (Builder $alcance) => $alcance->whereNull('regimen')->when($regimen instanceof RegimenDeEsquema, fn (Builder $mismo) => $mismo->orWhere('regimen', $regimen)))
+            ->where(fn (Builder $alcance) => $alcance->whereNull('regimen')->when($regimen !== null, fn (Builder $mismo) => $mismo->orWhere('regimen', $regimen)))
             ->orderByRaw('regimen IS NULL, programa_id IS NULL, idioma_id IS NULL, nivel IS NULL')
             ->orderByDesc('vigente_desde')
             ->orderByDesc('id');

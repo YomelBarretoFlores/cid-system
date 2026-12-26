@@ -7,7 +7,6 @@ namespace App\Modules\Tablero\Actions;
 use App\Modules\Academico\Data\HorarioDeGrupo;
 use App\Modules\Certificacion\Enums\EstadoActa;
 use App\Modules\Docencia\Contracts\DocentesDeGrupos;
-use App\Modules\Matricula\Contracts\EstudiantesDelGrupo;
 use App\Modules\Tablero\Data\ColumnaDeReporte;
 use App\Modules\Tablero\Data\FiltrosDeReporte;
 use App\Modules\Tablero\Data\ReporteGeneral;
@@ -23,7 +22,6 @@ final readonly class GenerarReporteDeNotas
     public function __construct(
         private AlcanceDelReporte $alcance,
         private DocentesDeGrupos $docentesDeGrupos,
-        private EstudiantesDelGrupo $estudiantesDelGrupo,
     ) {}
 
     public function __invoke(FiltrosDeReporte $filtros): ReporteGeneral
@@ -33,6 +31,7 @@ final readonly class GenerarReporteDeNotas
         $ids = array_map(fn (HorarioDeGrupo $grupo): int => $grupo->grupoId, $grupos);
         $docentes = ($this->docentesDeGrupos)($ids);
         $actas = ResultadosPorGrupo::actas($ids);
+        $activos = ResultadosPorGrupo::activos($ids);
 
         return new ReporteGeneral('Notas por periodo', $periodo, $this->alcance->descripcion($filtros, $grupos), [
             new SeccionDeReporte('Notas por grupo', [
@@ -42,7 +41,7 @@ final readonly class GenerarReporteDeNotas
                 new ColumnaDeReporte('Promedio del grupo', TipoDeColumna::Decimal),
             ], array_map(fn (HorarioDeGrupo $grupo): array => [
                 $grupo->codigo, $grupo->idioma, $grupo->nivel->etiqueta(), $grupo->cicloNumero, $docentes[$grupo->grupoId] ?? 'Sin docente',
-                ...$this->resultado($grupo, $actas[$grupo->grupoId] ?? null),
+                ...$this->resultado($actas[$grupo->grupoId] ?? null, $activos[$grupo->grupoId] ?? 0),
             ], $grupos)),
         ]);
     }
@@ -50,10 +49,10 @@ final readonly class GenerarReporteDeNotas
     /**
      * @return list<string|int|float|null>
      */
-    private function resultado(HorarioDeGrupo $grupo, ?stdClass $acta): array
+    private function resultado(?stdClass $acta, int $activos): array
     {
         if (! $acta instanceof stdClass) {
-            return ['Sin acta', count(($this->estudiantesDelGrupo)($grupo->grupoId)), null, null, null, null];
+            return ['Sin acta', $activos, null, null, null, null];
         }
 
         return [
