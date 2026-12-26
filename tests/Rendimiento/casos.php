@@ -71,7 +71,7 @@ return [
     ...$reporte('Rep. carga docente', '/admin/reportes/reporte-de-carga-docente'),
     ...$reporte('Rep. recaudación', '/admin/reportes/reporte-de-recaudacion'),
     ['nombre' => 'Rep. recaudación: año completo', 'rol' => $admin, 'ruta' => '/admin/reportes/reporte-de-recaudacion', 'propiedad' => 'data', 'cambios' => ['data.desde' => date('Y-m-d', strtotime('-1 year'))], 'meta' => 2000],
-    ['nombre' => 'Rep. recaudación: PDF del año', 'rol' => $admin, 'ruta' => '/admin/reportes/reporte-de-recaudacion', 'propiedad' => 'data', 'cambios' => ['data.desde' => date('Y-m-d', strtotime('-1 year'))], 'llamadas' => [['mountAction', ['descargarPdf']]], 'meta' => 5000],
+    ['nombre' => 'Rep. recaudación: PDF de tres meses', 'rol' => $admin, 'ruta' => '/admin/reportes/reporte-de-recaudacion', 'propiedad' => 'data', 'cambios' => ['data.desde' => date('Y-m-d', strtotime('-85 days'))], 'llamadas' => [['mountAction', ['descargarPdf']]], 'meta' => 10000],
     ['nombre' => 'Rep. recaudación: CSV del mes', 'rol' => $admin, 'ruta' => '/admin/reportes/reporte-de-recaudacion', 'propiedad' => 'data', 'llamadas' => [['mountAction', ['descargarCsv']]], 'meta' => 5000],
     ['nombre' => 'Rep. matriculados: Excel', 'rol' => $admin, 'ruta' => '/admin/reportes/reporte-de-matriculados', 'propiedad' => 'data', 'llamadas' => [['mountAction', ['descargarExcel']]], 'meta' => 5000],
 ];

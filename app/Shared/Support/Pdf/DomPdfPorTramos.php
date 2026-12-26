@@ -28,23 +28,34 @@ final class DomPdfPorTramos extends DomPdfDriver
             return parent::generatePdf($html, $headerHtml, $footerHtml, $options);
         }
 
+        return $this->porTramos($documento, $options) ?? parent::generatePdf($html, $headerHtml, $footerHtml, $options);
+    }
+
+    // Null when the rows are so low that a batch fits on one page: it would never advance.
+    private function porTramos(DocumentoLargo $documento, PdfOptions $options): ?string
+    {
         $lienzo = null;
         $previo = '';
 
         foreach ($documento->tablas as $tabla) {
             $previo .= $tabla->antes.$tabla->apertura;
             $filas = $tabla->filas;
-            $anchos = [];
+            $anchos = null;
 
             while (count($filas) > self::FILAS) {
-                $tramo = $this->dibujar($documento->con($previo.$tabla->conAnchos(array_slice($filas, 0, self::FILAS), $anchos).$tabla->cierre), $options, $lienzo, esUltimo: false);
+                $tramo = $this->dibujar($documento->con($previo.$tabla->conAnchos(array_slice($filas, 0, self::FILAS), $anchos ?? []).$tabla->cierre), $options, $lienzo, esUltimo: false);
+
+                if ($tramo->filasSinDibujar >= self::FILAS) {
+                    return null;
+                }
+
                 $lienzo = $tramo->lienzo;
-                $anchos = $anchos === [] ? $tramo->anchos : $anchos;
+                $anchos ??= $tramo->anchos;
                 $filas = array_slice($filas, self::FILAS - $tramo->filasSinDibujar);
                 $previo = $tabla->apertura;
             }
 
-            $previo .= $tabla->conAnchos($filas, $anchos).$tabla->cierre;
+            $previo .= $tabla->conAnchos($filas, $anchos ?? []).$tabla->cierre;
         }
 
         return (string) $this->dibujar($documento->con($previo.$documento->final), $options, $lienzo, esUltimo: true)->lienzo->output();
@@ -53,7 +64,6 @@ final class DomPdfPorTramos extends DomPdfDriver
     // The last page of a batch is not printed unless it ends the document: its rows open the next batch, on that same page.
     private function dibujar(string $html, PdfOptions $options, ?Canvas $lienzo, bool $esUltimo): TramoDibujado
     {
-        $this->renovarTiempo();
         $dompdf = $this->buildDompdf($html, null, null, $options);
 
         if ($lienzo instanceof Canvas) {
@@ -79,16 +89,6 @@ final class DomPdfPorTramos extends DomPdfDriver
         gc_collect_cycles();
 
         return $tramo;
-    }
-
-    // A year of payments takes longer than a web request may run; each batch gets the configured time for itself.
-    private function renovarTiempo(): void
-    {
-        $limite = (int) ini_get('max_execution_time');
-
-        if ($limite > 0) {
-            set_time_limit($limite);
-        }
     }
 
     /**

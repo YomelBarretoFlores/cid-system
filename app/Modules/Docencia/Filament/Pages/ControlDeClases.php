@@ -112,7 +112,7 @@ final class ControlDeClases extends Page implements HasTable
             ->emptyStateHeading('No hay clases con estos filtros.');
     }
 
-    // Without a period the list covers every year, so the page shows only the latest ones.
+    // Without a period, teacher or group the list covers every year, so the page shows only the latest ones.
     public const int NO_DICTADAS_VISIBLES = 100;
 
     /**
@@ -127,6 +127,11 @@ final class ControlDeClases extends Page implements HasTable
         }
 
         return app(ListarClasesNoDictadas::class)($this->filtro('periodo'), $this->filtro('docente'), $this->filtro('grupo'));
+    }
+
+    public function limitaNoDictadas(): bool
+    {
+        return $this->filtro('periodo') === null && $this->filtro('docente') === null && $this->filtro('grupo') === null;
     }
 
     private function filtro(string $nombre): ?int

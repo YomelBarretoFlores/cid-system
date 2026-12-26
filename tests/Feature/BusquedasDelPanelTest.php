@@ -39,6 +39,12 @@ it('finds a payment by part of its operation number in any case, or by its perso
     Livewire::test(ListPagos::class)->searchTable($termino)->assertCanSeeTableRecords([$buscado])->assertCanNotSeeTableRecords([$otro]);
 })->with(['número' => '77A21', 'minúsculas' => '77a21', 'apellido con tilde' => 'núñez', 'sin tilde' => 'nunez ivan', 'documento' => '456789']);
 
+it('finds an operation number by the exact letters it was stored with', function (): void {
+    $pago = Pago::factory()->create(['numero_operacion' => 'OP-Ñ9']);
+
+    Livewire::test(ListPagos::class)->searchTable('OP-Ñ9')->assertCanSeeTableRecords([$pago]);
+});
+
 it('takes the wildcards typed in a search as plain text', function (): void {
     $pago = Pago::factory()->create(['numero_operacion' => 'OP-1']);
 

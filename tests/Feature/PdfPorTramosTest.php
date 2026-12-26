@@ -101,3 +101,13 @@ it('still prints in batches when the document has several megabytes', function (
         ->and($documento->tablas[0]->antes)->toBe('<h1>Año</h1>')
         ->and($documento->final)->toBe('<p>Fin</p>');
 });
+
+it('prints rows so low that a whole batch fits on one page', function (): void {
+    $filas = implode('', array_map(fn (int $n): string => "<tr><td>fila-{$n}</td></tr>", range(1, 400)));
+    $ruta = tempnam(sys_get_temp_dir(), 'ciln-pdf-').'.pdf';
+    Pdf::html("<html><head><style>@page { size: A4 portrait; margin: 1cm; } body { font-family: Helvetica; font-size: 3pt; line-height: 1; } td { padding: 0; } table { border-collapse: collapse; }</style></head><body><table data-larga><thead><tr><th>A</th></tr></thead><tbody>{$filas}</tbody></table></body></html>")->portrait()->save($ruta);
+    $textos = textosDelPdf((string) file_get_contents($ruta));
+    unlink($ruta);
+
+    expect(array_values(array_filter($textos, fn (string $texto): bool => str_starts_with($texto, 'fila-'))))->toBe(array_map(fn (int $n): string => "fila-{$n}", range(1, 400)));
+});

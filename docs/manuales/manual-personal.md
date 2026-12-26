@@ -29,7 +29,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.16 | 02/12/2026 | Docentes registrados solo con sus datos personales: RUC, banco, número de cuenta, condición laboral, grado académico e idiomas se completan después | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.17 | 23/12/2026 | Posgrado estudia el nivel completo: régimen «Nivel completo», periodos de nivel completo y una sola acta por nivel; hasta 40 ciclos por idioma | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.18 | 24/12/2026 | **Programar examen** (docente, día, hora y número de registro) para clasificación, reclasificación y suficiencia; constancia de examen de suficiencia | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
-| 1.19 | 25/12/2026 | Control de clases abre con el periodo en curso y limita a 100 las clases no dictadas cuando no se elige periodo | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.19 | 25/12/2026 | Control de clases abre con el periodo en curso y muestra las 100 clases no dictadas más recientes si no se elige ningún filtro; el PDF de recaudación admite hasta 3000 operaciones | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -537,7 +537,7 @@ Resultado esperado: el nuevo costo se aplica desde su vigencia; si el grado ten�
 
 **Docencia > Control de clases** muestra las clases registradas por los docentes, con los dos llamados de asistencia y la confirmación del delegado del curso. La página abre con el periodo en curso; quite ese filtro para ver todos. Filtre por **Periodo**, **Docente**, **Grupo** o **Estado** para revisar la **Fecha**, el **Horario**, el **Tema dictado**, los **Presentes al cierre**, el **Estado** de la clase, quién la confirmó (**Confirmada por**) y la **Observación** del delegado. La columna **Llamados** indica cuáles se tomaron: **Inicio y cierre**, **Solo cierre**, **Solo inicio** o **Registro posterior**. La columna **Presentes al cierre** cuenta a los estudiantes cuya asistencia final es presente (para cada uno vale el llamado de cierre; si no lo hay, el de inicio). **Confirmada por** muestra al estudiante que confirmó la clase, que puede ser el delegado o el alterno del grupo. Los estados son: registrada, con llamado de inicio, sin llamado de cierre, por confirmar, sin confirmar, confirmada, observada y registro posterior (su significado se explica en el manual del docente).
 
-**Clases no dictadas.** Debajo de la tabla, la sección **Clases no dictadas** lista, con su **Fecha**, **Horario**, **Grupo** y **Docente**, las clases del horario que ya pasaron sin ningún registro y cuyo plazo de registro posterior venció. Sin el filtro **Periodo** abarca todos los periodos y muestra las 100 más recientes, con el total; al filtrar por **Estado** se oculta. Estas clases no suman horas al docente ni cuentan como falta de los estudiantes.
+**Clases no dictadas.** Debajo de la tabla, la sección **Clases no dictadas** lista, con su **Fecha**, **Horario**, **Grupo** y **Docente**, las clases del horario que ya pasaron sin ningún registro y cuyo plazo de registro posterior venció. Sin periodo, docente ni grupo elegido abarca todos los periodos y muestra las 100 más recientes, con el total; al filtrar por **Estado** se oculta. Estas clases no suman horas al docente ni cuentan como falta de los estudiantes.
 
 ![Figura 15. Control de clases](figuras/p15-control-de-clases.png)
 

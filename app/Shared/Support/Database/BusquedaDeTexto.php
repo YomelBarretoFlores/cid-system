@@ -23,7 +23,9 @@ final class BusquedaDeTexto
      */
     public static function porCodigo(string $columna): Closure
     {
-        return fn (Builder $query, string $search): Builder => $query->whereLike($columna, '%'.self::literal($search).'%');
+        return fn (Builder $query, string $search): Builder => $query->where(fn (Builder $coincidencia): Builder => $coincidencia
+            ->whereLike($columna, '%'.self::literal($search).'%')
+            ->when(! Str::isAscii($search), fn (Builder $sinTildes): Builder => $sinTildes->orWhereLike($columna, '%'.self::literal(Str::ascii($search)).'%')));
     }
 
     /**
@@ -39,6 +41,6 @@ final class BusquedaDeTexto
 
     public static function literal(string $termino): string
     {
-        return addcslashes(Str::ascii(trim($termino)), '\\%_');
+        return addcslashes(trim($termino), '\\%_');
     }
 }

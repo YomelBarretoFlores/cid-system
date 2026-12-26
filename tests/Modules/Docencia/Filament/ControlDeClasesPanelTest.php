@@ -159,7 +159,7 @@ it('opens on the period in progress and still shows every period when that filte
         ->assertCanSeeTableRecords([$this->clases['confirmada'], $this->otraClase]);
 });
 
-it('shows only the latest classes not given when there are too many, and says how many there are', function (): void {
+it('shows only the latest classes not given of every year, and all of them once a filter is chosen', function (): void {
     $periodo = Periodo::factory()->create(['fecha_inicio' => '2026-01-01', 'fecha_fin' => '2026-12-31', 'matricula_inicio' => '2025-12-15', 'matricula_fin' => '2026-01-05']);
     $grupo = Grupo::factory()->create(['codigo' => 'ANUAL', 'periodo_id' => $periodo->id]);
     foreach ([1, 3, 5] as $dia) {
@@ -169,8 +169,12 @@ it('shows only the latest classes not given when there are too many, and says ho
     $this->actingAs($this->coordinador);
 
     Livewire::test(ControlDeClases::class)
-        ->filterTable('periodo', $periodo->id)
-        ->assertSee('Se muestran las 100 más recientes de 156.')
+        ->filterTable('periodo', null)
+        ->assertSee('Se muestran las 100 más recientes de ')
         ->assertSee('30/12/2026')
-        ->assertDontSee('02/01/2026');
+        ->assertDontSee('02/01/2026')
+        ->filterTable('periodo', $periodo->id)
+        ->assertDontSee('Se muestran las')
+        ->assertSee('30/12/2026')
+        ->assertSee('02/01/2026');
 });

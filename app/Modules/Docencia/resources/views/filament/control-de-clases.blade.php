@@ -2,11 +2,12 @@
     {{ $this->table }}
 
     @php($noDictadas = $this->clasesNoDictadas())
+    @php($visibles = $this->limitaNoDictadas() ? array_slice($noDictadas, 0, $this::NO_DICTADAS_VISIBLES) : $noDictadas)
     @if ($noDictadas !== [])
         <section aria-label="Clases no dictadas">
             <h2 class="titulo-formal">Clases no dictadas</h2>
-            @if (count($noDictadas) > $this::NO_DICTADAS_VISIBLES)
-                <p>Se muestran las {{ $this::NO_DICTADAS_VISIBLES }} más recientes de {{ count($noDictadas) }}. Elige un periodo, un docente o un grupo para ver las demás.</p>
+            @if (count($noDictadas) > count($visibles))
+                <p>Se muestran las {{ count($visibles) }} más recientes de {{ count($noDictadas) }}. Elige un periodo, un docente o un grupo para ver las demás.</p>
             @endif
             <div class="overflow-x-auto">
                 <table class="tabla-formal min-w-[640px]">
@@ -19,7 +20,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (array_slice($noDictadas, 0, $this::NO_DICTADAS_VISIBLES) as $clase)
+                        @foreach ($visibles as $clase)
                             <tr>
                                 <td>{{ $clase->fecha->format('d/m/Y') }}</td>
                                 <td>{{ $clase->horario }}</td>

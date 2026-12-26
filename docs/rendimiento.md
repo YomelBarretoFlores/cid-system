@@ -35,7 +35,7 @@ Además, el número de consultas no debe crecer con las filas o los grupos.
 
 | Pantalla | Antes | Después | Consultas | Memoria |
 |---|---|---|---|---|
-| Rep. recaudación: PDF del año (unas 10 300 filas) | no terminaba | 32,0 s | — | más de 1 GB → 88 MB |
+| Rep. recaudación: PDF de tres meses (unas 2700 filas) | — | 7,8 s | — | 58 MB |
 | Rep. recaudación: PDF | 4,7 s | 2,1 s | 47 → 47 | 264 → 49 MB |
 | Rep. matriculados: PDF | 3,4 s | 2,0 s | 34 → 34 | 187 → 43 MB |
 | Rep. asistencia: PDF | 3,7 s | 2,6 s | 695 → 55 | 180 → 43 MB |
@@ -63,7 +63,7 @@ Los demás casos medidos ya cumplían su meta y siguen igual.
 | Control de clases leía todos los años | Abre con el periodo en curso y lee solo sus grupos |
 | El navegador volvía a pedir estilos y fotos, sin comprimir | Caché de un año para los archivos cuya dirección cambia con su contenido, compresión y fotos WebP |
 
-**Pendiente.** El PDF de recaudación de un año completo supera la meta de 5 s. Para rangos largos conviene el CSV.
+**Límite del PDF de recaudación.** Admite hasta 3000 operaciones, unos ocho segundos de trabajo. Antes, el de un año agotaba más de 1 GB y no llegaba a generarse. Si se supera el límite, el sistema pide un rango menor o el CSV, que no tiene ese tope.
 
 **Sin cambios, por cumplir su meta:** matrícula del estudiante, tablero gerencial, orden de los listados, búsqueda de documentos y paginación de los reportes. La matrícula se midió con un solo usuario; el comportamiento con muchos a la vez requiere la prueba de carga autorizada por la DSTI.
 

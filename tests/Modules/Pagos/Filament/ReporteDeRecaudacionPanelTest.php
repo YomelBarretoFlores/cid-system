@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Pagos\Actions\ExportarRecaudacionPdf;
 use App\Modules\Pagos\Actions\GenerarReporteDeRecaudacion;
 use App\Modules\Pagos\Data\FiltrosDeRecaudacion;
+use App\Modules\Pagos\Data\ReporteDeRecaudacion as ReporteConDatos;
 use App\Modules\Pagos\Enums\PermisoPago;
 use App\Modules\Pagos\Enums\TipoConcepto;
 use App\Modules\Pagos\Filament\Pages\ReporteDeRecaudacion;
@@ -14,6 +15,7 @@ use App\Modules\Pagos\Models\MedioDePago;
 use App\Modules\Pagos\Models\Pago;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Livewire\Livewire;
 use Spatie\LaravelPdf\Facades\Pdf;
@@ -77,6 +79,14 @@ it('downloads the consolidated report as PDF for the treasury file', function ()
 
     Pdf::assertRespondedWithPdf(fn (PdfBuilder $pdf): bool => $pdf->downloadName === 'recaudacion-2026-10-01-al-2026-10-24.pdf'
         && collect(['Reporte de recaudación', 'Coordinación Académica', 'tabla-formal', 'Del 01/10/2026 al 24/10/2026', 'MAT-01', 'Derecho de matrícula', 'S/ 80.00', 'DNI 41234567', 'OP-1'])->every(fn (string $texto): bool => $pdf->contains($texto)));
+});
+
+it('refuses a PDF with more operations than it can print and points to the CSV', function (): void {
+    $filtros = new FiltrosDeRecaudacion(desde: CarbonImmutable::parse('2026-01-01'), hasta: CarbonImmutable::parse('2026-12-31'));
+    $reporte = fn (int $operaciones): ReporteConDatos => new ReporteConDatos($filtros, 0, $operaciones, [], [], []);
+
+    expect(fn () => app(ExportarRecaudacionPdf::class)($reporte(3001)))->toThrow(ReglaDeNegocioIncumplida::class, 'El detalle tiene 3001 operaciones y el PDF admite hasta 3000. Elige un rango de fechas menor o descarga el CSV.')
+        ->and(app(ExportarRecaudacionPdf::class)($reporte(3000)))->toBeInstanceOf(PdfBuilder::class);
 });
 
 it('renders the collection report as a real PDF file', function (): void {
