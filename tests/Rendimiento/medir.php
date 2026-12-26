@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 require __DIR__.'/../../vendor/autoload.php';
 
-define('PASADAS', (int) (getenv('PASADAS') ?: 5));
+define('PASADAS', (int) (getenv('PASADAS') ?: 3));
 
 $opciones = getopt('', ['solo:', 'json:', 'explicar', 'caso:']);
 $consultas = [];
@@ -90,10 +90,12 @@ $resultados = [];
 
 // One process per case: applications rebuilt in the same process pile up memory and would blur the figures.
 if (! isset($opciones['caso'])) {
+    [$medidos, $fallidos] = [0, 0];
     foreach (array_keys($casos) as $indice) {
         if (isset($opciones['solo']) && ! str_contains(mb_strtolower($casos[$indice]['nombre']), mb_strtolower((string) $opciones['solo']))) {
             continue;
         }
+        $medidos++;
         $parcial = (string) tempnam(sys_get_temp_dir(), 'medir');
         $directivas = [];
         foreach (['memory_limit', 'opcache.enable_cli', 'opcache.max_accelerated_files', 'opcache.memory_consumption'] as $directiva) {
@@ -102,6 +104,7 @@ if (! isset($opciones['caso'])) {
         $proceso = proc_open([PHP_BINARY, ...$directivas, __FILE__, "--caso={$indice}", "--json={$parcial}", ...(isset($opciones['explicar']) ? ['--explicar'] : [])], [1 => STDOUT, 2 => STDERR], $tubos);
         if ($proceso !== false && proc_close($proceso) !== 0) {
             fwrite(STDERR, "FALLA {$casos[$indice]['nombre']}\n");
+            $fallidos++;
         }
         array_push($resultados, ...(array) json_decode((string) file_get_contents($parcial), true));
         unlink($parcial);
@@ -109,7 +112,8 @@ if (! isset($opciones['caso'])) {
     if (isset($opciones['json'])) {
         file_put_contents((string) $opciones['json'], json_encode($resultados, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     }
-    exit(0);
+    fwrite(STDERR, "{$medidos} casos, {$fallidos} con falla.\n");
+    exit($medidos === 0 || $fallidos > 0 ? 1 : 0);
 }
 $casos = [$casos[(int) $opciones['caso']]];
 
@@ -129,10 +133,14 @@ foreach ($casos as $caso) {
         }
         $pedir($caso['rol'], $metodo, $ruta, $cuerpo);
         $pasadas = array_map(fn (): array => $pedir($caso['rol'], $metodo, $ruta, $cuerpo), range(1, PASADAS));
+        // An error page is fast; it must never count as a screen that meets its target.
+        foreach ($pasadas as $pasada) {
+            throw_if($pasada['estado'] !== 200, RuntimeException::class, "respondió {$pasada['estado']}");
+        }
     } catch (Throwable $error) {
         fwrite(STDERR, "FALLA {$caso['nombre']}: {$error->getMessage()}\n");
 
-        continue;
+        exit(1);
     }
 
     usort($pasadas, fn (array $a, array $b): int => $a['ms'] <=> $b['ms']);

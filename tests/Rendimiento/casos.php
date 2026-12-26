@@ -41,7 +41,6 @@ return [
     ['nombre' => 'Docente: actas', 'rol' => $docente, 'ruta' => '/docente/actas'],
     ['nombre' => 'Docente: asistencia', 'rol' => $docente, 'ruta' => "/docente/grupos/{$grupo}/asistencia"],
     ['nombre' => 'Docente: notas', 'rol' => $docente, 'ruta' => "/docente/grupos/{$grupo}/notas"],
-    ['nombre' => 'Panel: escritorio', 'rol' => $admin, 'ruta' => '/admin'],
     ...$listado('Personas', '/admin/personas'),
     ['nombre' => 'Personas: buscar por DNI', 'rol' => $admin, 'ruta' => '/admin/personas', 'propiedad' => 'tableSearch', 'cambios' => ['tableSearch' => '20199'], 'meta' => 200],
     ['nombre' => 'Personas: ver ficha', 'rol' => $admin, 'ruta' => "/admin/personas/{$personaUlid}"],

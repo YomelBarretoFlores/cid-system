@@ -38,6 +38,11 @@ ON CONFLICT (anio, numero, tipo) DO NOTHING;
 CREATE TEMP TABLE v_periodo AS
 SELECT v.m, p.id, p.nombre, p.fecha_inicio, p.fecha_fin, p.matricula_inicio, p.anio
 FROM v_mes v JOIN aca_periodos p ON p.fecha_inicio = v.inicio AND p.tipo = 'mensual';
+DO $$ BEGIN
+    IF (SELECT count(*) FROM v_periodo) <> 61 THEN
+        RAISE EXCEPTION 'The demo seed must be from this month: some of the 61 periods are missing';
+    END IF;
+END $$;
 
 -- Students (p up to 10,500) and 35 teachers (p above 90,000).
 CREATE TEMP TABLE v_persona AS

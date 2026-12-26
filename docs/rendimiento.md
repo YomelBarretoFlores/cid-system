@@ -18,7 +18,7 @@ tests/Rendimiento/medir.sh --solo="pagos"       # una sección
 tests/Rendimiento/medir.sh --explicar           # con el plan de las consultas lentas
 ```
 
-El cargador solo acepta una base con ese nombre. Las pantallas medidas están en `tests/Rendimiento/casos.php`.
+El cargador solo acepta una base con ese nombre. Si una pantalla responde con error, la medición termina con falla en lugar de contarla como rápida. El caso «PDF del año» falla a propósito hasta que se corrija. Las pantallas medidas están en `tests/Rendimiento/casos.php`.
 
 ## Metas
 
