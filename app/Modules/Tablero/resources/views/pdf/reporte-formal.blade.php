@@ -9,7 +9,7 @@
 
     @forelse ($reporte->secciones as $seccion)
         <h2>{{ mb_strtoupper($seccion->encabezado ?? $seccion->titulo) }}</h2>
-        <table class="registro">
+        <table class="registro" data-larga>
             <thead>
                 @if (collect($seccion->columnas)->contains(fn ($columna): bool => $columna->grupo !== null))
                     @php($grupos = collect($seccion->columnas)->chunkWhile(fn ($columna, $indice, $anteriores): bool => $columna->grupo !== null && $columna->grupo === $anteriores->last()->grupo))

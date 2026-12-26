@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Shared\Support\Database\ConectorPostgres;
 use App\Shared\Support\Filament\FichaDePersonaEnElPanel;
 use App\Shared\Support\Livewire\OlvidarErrorAlCorregir;
+use App\Shared\Support\Pdf\DomPdfPorTramos;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
@@ -22,6 +23,7 @@ final class AppServiceProvider extends ServiceProvider
             sinLimiteDeSentencia: $this->app->runningInConsole() && ConectorPostgres::liberaLimiteDeSentencia($_SERVER['argv'] ?? []),
         ));
         $this->app->singleton(FichaDePersonaEnElPanel::class);
+        $this->app->singleton('laravel-pdf.driver.dompdf', fn (): DomPdfPorTramos => new DomPdfPorTramos(config()->array('laravel-pdf.dompdf')));
         // Livewire reads its component hooks when it boots, before this provider's boot().
         Livewire::componentHook(OlvidarErrorAlCorregir::class);
     }

@@ -24,7 +24,7 @@
     </table>
 
     <h2>Detalle por estudiante</h2>
-    <table class="tabla-formal">
+    <table class="tabla-formal" data-larga>
         <thead><tr><th>Fecha</th><th>Documento</th><th>Estudiante</th><th>Concepto</th><th>Idioma</th><th>Nivel</th><th>Periodo</th><th>Medio</th><th>Operación</th><th class="monto">Monto</th></tr></thead>
         <tbody>
             @foreach ($reporte->detalle as $fila)

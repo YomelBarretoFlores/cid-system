@@ -1,7 +1,7 @@
 {{-- Body shared by the report page and its PDF: one formal table per section. --}}
 @foreach ($reporte->secciones as $seccion)
     <h2 class="titulo-formal">{{ $seccion->titulo }}</h2>
-    <table class="tabla-formal">
+    <table class="tabla-formal" data-larga>
         <thead>
             <tr>
                 @foreach ($seccion->columnas as $columna)

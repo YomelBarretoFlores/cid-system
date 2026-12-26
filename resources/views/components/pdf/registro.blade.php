@@ -59,7 +59,7 @@
             <button type="button" class="imprimir" onclick="window.print()">Imprimir</button>
         @endif
 
-        <div class="fondo"><img src="{{ $emblema }}" alt=""></div>
+        <div class="fondo" data-fijo><img src="{{ $emblema }}" alt=""></div>
 
         <table class="membrete">
             <tr>
@@ -77,7 +77,7 @@
 
         {{ $slot }}
 
-        <div class="pie">
+        <div class="pie" data-fijo>
             {{ $institucion->centro }} · {{ $institucion->direccion }} · Telf. {{ $institucion->telefono }} · {{ $institucion->web }}
         </div>
     </body>
