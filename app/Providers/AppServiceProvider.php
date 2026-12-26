@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Shared\Support\Database\ConectorPostgres;
+use App\Shared\Support\Database\RegistroDeConsultasLentas;
 use App\Shared\Support\Filament\FichaDePersonaEnElPanel;
 use App\Shared\Support\Livewire\OlvidarErrorAlCorregir;
 use App\Shared\Support\Pdf\DomPdfPorTramos;
@@ -33,5 +34,6 @@ final class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
         Model::shouldBeStrict(! $this->app->isProduction());
         DB::prohibitDestructiveCommands($this->app->isProduction());
+        DB::listen(RegistroDeConsultasLentas::anotar(...));
     }
 }
