@@ -6,7 +6,6 @@ namespace App\Modules\Certificacion\Filament\Resources\Documentos\Tables;
 
 use App\Modules\Certificacion\Enums\TipoDocumento;
 use App\Modules\Certificacion\Models\Documento;
-use App\Shared\Support\Database\BusquedaDeTexto;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -20,9 +19,9 @@ final class DocumentosTable
     {
         return $table
             ->columns([
-                TextColumn::make('codigo')->label('Código')->searchable(query: BusquedaDeTexto::porCodigo('codigo'))->weight('medium')->copyable(),
+                TextColumn::make('codigo')->label('Código')->searchable()->weight('medium')->copyable(),
                 TextColumn::make('tipo')->label('Tipo')->formatStateUsing(fn (TipoDocumento $state): string => $state->etiqueta()),
-                TextColumn::make('estudiante_nombre')->label('Estudiante')->searchable(query: BusquedaDeTexto::porNombre('estudiante_nombre')),
+                TextColumn::make('estudiante_nombre')->label('Estudiante')->searchable(),
                 TextColumn::make('curso')->label('Idioma y nivel')->state(fn (Documento $record): string => trim("{$record->idioma} ".($record->nivel?->etiqueta() ?? ''))),
                 TextColumn::make('nota_final')->label('Nota final')->placeholder('—'),
                 TextColumn::make('estado')

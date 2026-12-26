@@ -18,7 +18,7 @@ tests/Rendimiento/medir.sh --solo="pagos"       # una sección
 tests/Rendimiento/medir.sh --explicar           # con el plan de las consultas lentas
 ```
 
-El cargador solo acepta una base con ese nombre. Si una pantalla responde con error, la medición termina con falla en lugar de contarla como rápida. El caso «PDF del año» falla a propósito hasta que se corrija. Las pantallas medidas están en `tests/Rendimiento/casos.php`.
+El cargador solo acepta una base con ese nombre. Si una pantalla responde con error, la medición termina con falla en lugar de contarla como rápida. Las pantallas medidas están en `tests/Rendimiento/casos.php`.
 
 ## Metas
 
@@ -30,6 +30,44 @@ El cargador solo acepta una base con ese nombre. Si una pantalla responde con er
 | PDF y Excel largos | 5 s |
 
 Además, el número de consultas no debe crecer con las filas o los grupos.
+
+## Resultado (25/12/2026)
+
+| Pantalla | Antes | Después | Consultas | Memoria |
+|---|---|---|---|---|
+| Rep. recaudación: PDF del año (unas 10 300 filas) | no terminaba | 32,0 s | — | más de 1 GB → 88 MB |
+| Rep. recaudación: PDF | 4,7 s | 2,1 s | 47 → 47 | 264 → 49 MB |
+| Rep. matriculados: PDF | 3,4 s | 2,0 s | 34 → 34 | 187 → 43 MB |
+| Rep. asistencia: PDF | 3,7 s | 2,6 s | 695 → 55 | 180 → 43 MB |
+| Docente: mis grupos | 710 ms | 153 ms | 899 → 45 | 5 → 5 MB |
+| Pagos: buscar | 227 ms | 69 ms | 11 → 11 | 2 → 2 MB |
+| Trámites: buscar | 190 ms | 36 ms | 9 → 9 | 1 → 1 MB |
+| Matrículas: buscar | 106 ms | 35 ms | 17 → 17 | 2 → 2 MB |
+| Personas: buscar | 91 ms | 22 ms | 9 → 9 | 1 → 1 MB |
+| Control de clases: abrir | 491 ms | 69 ms | 31 → 37 | 28 → 2 MB |
+| Rep. asistencia: abrir | 317 ms | 176 ms | 354 → 34 | 2 → 6 MB |
+| Rep. notas: abrir | 179 ms | 51 ms | 188 → 25 | 2 → 2 MB |
+| Rep. administrativo: abrir | 200 ms | 67 ms | 191 → 28 | 2 → 2 MB |
+| Rep. estadístico: abrir | 184 ms | 46 ms | 189 → 26 | 2 → 2 MB |
+| Rep. mensual: abrir | 181 ms | 45 ms | 189 → 26 | 2 → 2 MB |
+| Rep. financiero: abrir | 231 ms | 98 ms | 194 → 31 | 6 → 5 MB |
+
+Los demás casos medidos ya cumplían su meta y siguen igual.
+
+| Causa | Corrección |
+|---|---|
+| El PDF se armaba entero en memoria | Las tablas largas se imprimen por tramos ([ADR 0005](adr/0005-dompdf-para-pdf.md)) |
+| Una consulta por cada grupo | Una sola consulta para todos los grupos |
+| Los códigos se comparaban sin tildes, lo más costoso de la búsqueda | Los códigos se comparan tal cual, sin distinguir mayúsculas |
+| Ningún índice servía para buscar a una persona por nombre | Índice de trigramas (`pg_trgm`) y otro por documento |
+| Control de clases leía todos los años | Abre con el periodo en curso y lee solo sus grupos |
+| El navegador volvía a pedir estilos y fotos, sin comprimir | Caché de un año para los archivos cuya dirección cambia con su contenido, compresión y fotos WebP |
+
+**Pendiente.** El PDF de recaudación de un año completo supera la meta de 5 s. Para rangos largos conviene el CSV.
+
+**Sin cambios, por cumplir su meta:** matrícula del estudiante, tablero gerencial, orden de los listados, búsqueda de documentos y paginación de los reportes. La matrícula se midió con un solo usuario; el comportamiento con muchos a la vez requiere la prueba de carga autorizada por la DSTI.
+
+Las consultas de más de medio segundo quedan en el registro del sistema como «Consulta lenta.», sin los valores buscados.
 
 ## Medición inicial (25/12/2026, versión `4a389d14`)
 

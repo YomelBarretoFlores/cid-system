@@ -15,8 +15,8 @@
 | Componente | Requisito |
 |---|---|
 | PHP | 8.5 con `pdo_pgsql`, `pgsql`, `gd`, `intl`, `zip`, `bcmath`, `mbstring` y `pcntl` (sin `pcntl` el worker de colas no corta un trabajo que pasa de `--timeout`) |
-| Base de datos | PostgreSQL 18 compilado con ICU (lo traen los paquetes oficiales), en el mismo servidor o en otro. La migración crea la intercalación `sin_tildes`, que permite buscar sin tildes ni mayúsculas en el panel; otra crea la extensión `btree_gist`. Ambas se cubren creando la base con el rol dueño como propietario (ver [Roles de PostgreSQL](#roles-de-postgresql)). |
-| Servidor web | Nginx o Apache apuntando a `public/`. Con Apache: `AllowOverride All`, `mod_rewrite` y `mod_headers`, para que `public/.htaccess` agregue las cabeceras de seguridad también a los archivos estáticos |
+| Base de datos | PostgreSQL 18 compilado con ICU (lo traen los paquetes oficiales), en el mismo servidor o en otro. La migración crea la intercalación `sin_tildes`, que permite buscar sin tildes ni mayúsculas en el panel; otras crean las extensiones `btree_gist` y `pg_trgm`. Todas se cubren creando la base con el rol dueño como propietario (ver [Roles de PostgreSQL](#roles-de-postgresql)). |
+| Servidor web | Nginx o Apache apuntando a `public/`. Con Apache: `AllowOverride All`, `mod_rewrite` y `mod_headers`, para que `public/.htaccess` agregue las cabeceras de seguridad también a los archivos estáticos y el navegador los conserve; `mod_deflate` y `mod_filter`, para comprimirlos (sin ellos el sistema funciona, pero más lento) |
 | Procesos | Worker de colas supervisado (Supervisor o systemd) y cron del scheduler |
 | Correo | SMTP institucional (ver [Correo](#correo)) |
 | Build de assets | Node solo en el build (`npm ci && npm run build`); no se necesita en ejecución |
@@ -209,7 +209,7 @@ Lo ejecuta un superusuario de PostgreSQL una sola vez, antes de la primera migra
 ```sql
 CREATE ROLE ciln_dueno LOGIN PASSWORD '<clave del dueño>';
 CREATE ROLE ciln_app LOGIN PASSWORD '<clave de la aplicación>';
--- El dueño de la base puede crear la intercalación sin_tildes y la extensión btree_gist de las migraciones.
+-- El dueño de la base puede crear la intercalación sin_tildes y las extensiones btree_gist y pg_trgm de las migraciones.
 CREATE DATABASE ciln OWNER ciln_dueno;
 \c ciln
 GRANT USAGE ON SCHEMA public TO ciln_app;

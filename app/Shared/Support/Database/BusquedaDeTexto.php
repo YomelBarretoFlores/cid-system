@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Searches of the panel tables. Filament compares every column with the accent-insensitive collation, which takes most
- * of the time on a large table; codes have no accents, and names use an expression an index can serve.
+ * of the time on a large table and means nothing for a code. The person search uses an expression an index can serve.
  */
 final class BusquedaDeTexto
 {
@@ -24,15 +24,6 @@ final class BusquedaDeTexto
     public static function porCodigo(string $columna): Closure
     {
         return fn (Builder $query, string $search): Builder => $query->whereLike($columna, '%'.self::literal($search).'%');
-    }
-
-    /**
-     * @param  literal-string  $columna
-     * @return Closure(Builder<covariant \Illuminate\Database\Eloquent\Model>, string): Builder<covariant \Illuminate\Database\Eloquent\Model>
-     */
-    public static function porNombre(string $columna): Closure
-    {
-        return fn (Builder $query, string $search): Builder => $query->whereRaw(self::sinTildes($columna).' ILIKE ?', ['%'.self::literal($search).'%']);
     }
 
     /**

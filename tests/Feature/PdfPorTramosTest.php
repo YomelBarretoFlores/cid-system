@@ -8,9 +8,12 @@ use Spatie\LaravelPdf\Drivers\PdfDriver;
 use Spatie\LaravelPdf\Facades\Pdf;
 
 // Helvetica keeps the text readable inside the PDF, so the test can follow every row.
-function pdfDeTabla(int $filas, string $despues = ''): string
+/** @param list<int> $unidas rows with their two first cells merged */
+function pdfDeTabla(int $filas, string $despues = '', array $unidas = []): string
 {
-    $cuerpo = implode('', array_map(fn (int $n): string => "<tr><td>fila-{$n}</td><td style=\"text-align: center\">dato</td></tr>", $filas > 0 ? range(1, $filas) : []));
+    $cuerpo = implode('', array_map(fn (int $n): string => in_array($n, $unidas, true)
+        ? "<tr><td colspan=\"2\">fila-{$n}</td></tr>"
+        : "<tr><td>fila-{$n}</td><td style=\"text-align: center\">dato</td></tr>", $filas > 0 ? range(1, $filas) : []));
     $ruta = tempnam(sys_get_temp_dir(), 'ciln-pdf-').'.pdf';
     Pdf::html(<<<HTML
         <html><head><style>@page { size: A4 landscape; margin: 1cm; } body { font-family: Helvetica; font-size: 8pt; } td, th { padding: 3pt; } table { width: 100%; } .pie { position: fixed; bottom: 0; }</style></head>
@@ -58,14 +61,14 @@ it('leaves the same pages as printing the whole table at once', function (): voi
     expect($porTramos)->toBe(textosDelPdf(pdfDeTabla(500)));
 });
 
-it('keeps every column in the same place on every page', function (): void {
-    preg_match_all('/BT ([\d.]+) [\d.]+ Td[^\n]*\((Encabezado|Dato)\)/', contenidoDelPdf(pdfDeTabla(500)), $encabezados, PREG_SET_ORDER);
+it('keeps every column in the same place on every page', function (array $unidas): void {
+    preg_match_all('/BT ([\d.]+) [\d.]+ Td[^\n]*\((Encabezado|Dato)\)/', contenidoDelPdf(pdfDeTabla(500, unidas: $unidas)), $encabezados, PREG_SET_ORDER);
     $posiciones = collect($encabezados)->groupBy(2)->map(fn ($apariciones) => $apariciones->map(fn (array $aparicion): int => (int) round((float) $aparicion[1]))->unique()->values()->all());
 
     expect($posiciones)->toHaveKeys(['Encabezado', 'Dato'])
         ->and($posiciones['Encabezado'])->toHaveCount(1)
         ->and($posiciones['Dato'])->toHaveCount(1);
-});
+})->with(['plain rows' => [[]], 'any row may merge cells' => [range(80, 130)]]);
 
 it('prints two long tables one after the other', function (): void {
     $otra = '<h2>Segunda</h2><table data-larga><thead><tr><th>Otro</th></tr></thead><tbody>'.implode('', array_map(fn (int $n): string => "<tr><td>otra-{$n}</td></tr>", range(1, 300))).'</tbody></table>';

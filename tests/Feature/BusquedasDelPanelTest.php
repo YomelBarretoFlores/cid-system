@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Certificacion\Enums\PermisoCertificacion;
+use App\Modules\Certificacion\Filament\Resources\Documentos\Pages\ListDocumentos;
+use App\Modules\Certificacion\Models\Documento;
 use App\Modules\Pagos\Enums\PermisoPago;
 use App\Modules\Pagos\Filament\Resources\Pagos\Pages\ListPagos;
 use App\Modules\Pagos\Models\Pago;
@@ -14,9 +17,18 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
+function constanciaDeNotasDe(string $nombre): Documento
+{
+    return Documento::query()->create([
+        'codigo' => 'CILN-'.fake()->unique()->regexify('[A-Z0-9]{10}'), 'tipo' => 'constancia_notas', 'persona_id' => Persona::factory()->create()->id,
+        'estudiante_nombre' => $nombre, 'estudiante_documento' => 'DNI 11111111', 'idioma' => 'Inglés', 'nivel' => 'basico', 'detalle' => [],
+        'emitido_por' => User::factory()->create()->id, 'emitido_en' => now(),
+    ]);
+}
+
 beforeEach(function (): void {
     Filament::setCurrentPanel('admin');
-    $this->actingAs(User::factory()->create()->givePermissionTo([User::ADMIN_PANEL_PERMISSION, ...PermisoPago::valores(), ...PermisoTramite::valores()]));
+    $this->actingAs(User::factory()->create()->givePermissionTo([User::ADMIN_PANEL_PERMISSION, ...PermisoPago::valores(), ...PermisoTramite::valores(), ...PermisoCertificacion::valores()]));
 });
 
 it('finds a payment by part of its operation number in any case, or by its person', function (string $termino): void {
@@ -38,6 +50,12 @@ it('finds a procedure by its code in any case', function (): void {
 
     Livewire::test(ListTramites::class)->searchTable('tr-2027-000777')->assertCanSeeTableRecords([$buscado])->assertCanNotSeeTableRecords([$otro]);
 });
+
+it('finds a document by a name with any diacritic, typed without it', function (string $nombre, string $termino): void {
+    [$buscado, $otro] = [constanciaDeNotasDe($nombre), constanciaDeNotasDe('Rojas Vega, Luz')];
+
+    Livewire::test(ListDocumentos::class)->searchTable($termino)->assertCanSeeTableRecords([$buscado])->assertCanNotSeeTableRecords([$otro]);
+})->with([['Gonçalves Lima, João', 'goncalves joao'], ['Núñez Dvořák, Iván', 'nunez dvorak']]);
 
 it('does not compare codes with the accent-insensitive collation, the slow part of these searches', function (string $pagina): void {
     DB::enableQueryLog();

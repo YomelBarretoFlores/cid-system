@@ -53,6 +53,7 @@ final class DomPdfPorTramos extends DomPdfDriver
     // The last page of a batch is not printed unless it ends the document: its rows open the next batch, on that same page.
     private function dibujar(string $html, PdfOptions $options, ?Canvas $lienzo, bool $esUltimo): TramoDibujado
     {
+        $this->renovarTiempo();
         $dompdf = $this->buildDompdf($html, null, null, $options);
 
         if ($lienzo instanceof Canvas) {
@@ -64,7 +65,8 @@ final class DomPdfPorTramos extends DomPdfDriver
         $anchos = [];
         $dompdf->setCallbacks([['event' => 'begin_page_render', 'f' => function (Frame $pagina) use (&$filasSinDibujar, &$anchos, $esUltimo): void {
             $filas = $this->filasDe($pagina);
-            $anchos = $filas === [] ? $anchos : $this->anchosDe(array_last($filas));
+            $deLaPagina = $filas === [] ? [] : $this->anchosDe($this->filaCompleta($filas));
+            $anchos = count($deLaPagina) >= count($anchos) ? $deLaPagina : $anchos;
 
             if (! $esUltimo && $pagina === array_last($this->hijosDe($pagina->get_parent()))) {
                 $filasSinDibujar = count($filas);
@@ -77,6 +79,16 @@ final class DomPdfPorTramos extends DomPdfDriver
         gc_collect_cycles();
 
         return $tramo;
+    }
+
+    // A year of payments takes longer than a web request may run; each batch gets the configured time for itself.
+    private function renovarTiempo(): void
+    {
+        $limite = (int) ini_get('max_execution_time');
+
+        if ($limite > 0) {
+            set_time_limit($limite);
+        }
     }
 
     /**
@@ -103,6 +115,18 @@ final class DomPdfPorTramos extends DomPdfDriver
         $tabla = $grupo->get_parent()->get_node();
 
         return $tabla instanceof \DOMElement && $tabla->hasAttribute(DocumentoLargo::TABLA);
+    }
+
+    /**
+     * The first row with the most cells, since others may merge some.
+     *
+     * @param  non-empty-list<Frame>  $filas
+     */
+    private function filaCompleta(array $filas): Frame
+    {
+        $celdas = array_map(fn (Frame $fila): int => count($this->hijosDe($fila)), $filas);
+
+        return $filas[(int) array_search(max($celdas), $celdas, true)];
     }
 
     /**

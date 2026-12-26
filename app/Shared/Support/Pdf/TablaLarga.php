@@ -18,12 +18,15 @@ final readonly class TablaLarga
      */
     public function conAnchos(array $filas, array $anchos): string
     {
-        if ($filas !== [] && $anchos !== []) {
-            $filas[0] = (string) preg_replace_callback('/<td\b/i', function () use (&$anchos): string {
+        // A row with merged cells cannot carry the widths of every column.
+        $completa = $anchos === [] ? null : array_find_key($filas, fn (string $fila): bool => preg_match_all('/<td\b/i', $fila) === count($anchos));
+
+        if ($completa !== null) {
+            $filas[$completa] = (string) preg_replace_callback('/<td\b/i', function () use (&$anchos): string {
                 $ancho = array_shift($anchos);
 
                 return $ancho === null ? '<td' : "<td width=\"{$ancho}pt\"";
-            }, $filas[0]);
+            }, $filas[$completa]);
         }
 
         return implode('', $filas);
