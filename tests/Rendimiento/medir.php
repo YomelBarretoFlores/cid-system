@@ -99,7 +99,8 @@ if (! isset($opciones['caso'])) {
         $parcial = (string) tempnam(sys_get_temp_dir(), 'medir');
         $directivas = [];
         foreach (['memory_limit', 'opcache.enable_cli', 'opcache.max_accelerated_files', 'opcache.memory_consumption'] as $directiva) {
-            array_push($directivas, '-d', $directiva.'='.ini_get($directiva));
+            $directivas[] = '-d';
+            $directivas[] = $directiva.'='.ini_get($directiva);
         }
         $proceso = proc_open([PHP_BINARY, ...$directivas, __FILE__, "--caso={$indice}", "--json={$parcial}", ...(isset($opciones['explicar']) ? ['--explicar'] : [])], [1 => STDOUT, 2 => STDERR], $tubos);
         if ($proceso !== false && proc_close($proceso) !== 0) {
