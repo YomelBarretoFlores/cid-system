@@ -26,6 +26,7 @@ use App\Modules\Academico\Actions\ListarCiclosDelIdioma;
 use App\Modules\Academico\Actions\ListarCiclosDelNivel;
 use App\Modules\Academico\Actions\ListarCursosDelPeriodo;
 use App\Modules\Academico\Actions\ListarGruposDelCiclo;
+use App\Modules\Academico\Actions\ListarGruposDelPeriodo;
 use App\Modules\Academico\Actions\ListarGruposParaTraslado;
 use App\Modules\Academico\Actions\ListarIniciosDePeriodos;
 use App\Modules\Academico\Actions\ListarOfertaDeMatricula;
@@ -52,6 +53,7 @@ use App\Modules\Academico\Contracts\CursosDelPeriodo;
 use App\Modules\Academico\Contracts\DetalleDeGrupos;
 use App\Modules\Academico\Contracts\EsquemaDelGrupo;
 use App\Modules\Academico\Contracts\EsquemasDeGrupos;
+use App\Modules\Academico\Contracts\GruposDelPeriodo;
 use App\Modules\Academico\Contracts\GruposParaTraslado;
 use App\Modules\Academico\Contracts\HorariosDeGrupos;
 use App\Modules\Academico\Contracts\IniciosDePeriodos;
@@ -98,6 +100,7 @@ final class AcademicoServiceProvider extends ModuleServiceProvider
         CiclosDelNivel::class => ListarCiclosDelNivel::class,
         CursosDelPeriodo::class => ListarCursosDelPeriodo::class,
         PeriodoEnCurso::class => BuscarPeriodoEnCurso::class,
+        GruposDelPeriodo::class => ListarGruposDelPeriodo::class,
         CiclosAnteriores::class => ListarCiclosAnteriores::class,
         IniciosDePeriodos::class => ListarIniciosDePeriodos::class,
         ProgramaPorDefecto::class => BuscarProgramaPorDefecto::class,

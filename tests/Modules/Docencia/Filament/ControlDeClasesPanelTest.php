@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Academico\Models\Grupo;
+use App\Modules\Academico\Models\Horario;
+use App\Modules\Academico\Models\Periodo;
 use App\Modules\Docencia\Actions\RegistrarLlamadoDeCierre;
 use App\Modules\Docencia\Enums\EstadoDeClase;
 use App\Modules\Docencia\Enums\PermisoDocencia;
@@ -19,6 +22,9 @@ beforeEach(function (): void {
     [$this->grupo, $estudiantes] = PortalDocente::grupoConEstudiantes($this->docente, 'Quispe', 'Álvarez');
     Persona::query()->whereKey($estudiantes[0]->persona_id)->update(['apellido_materno' => 'Rojas', 'nombres' => 'Ana']);
     $this->clases = PortalDocente::clasesEnCadaEstado($this->grupo, $this->docente, $this->usuario, $estudiantes);
+
+    // The page opens on the period in progress.
+    Periodo::query()->whereKey($this->grupo->periodo_id)->update(['estado' => 'en_curso']);
 
     [$otroUsuario, $this->otroDocente] = PortalDocente::docente();
     [$this->otroGrupo, [$luis]] = PortalDocente::grupoConEstudiantes($this->otroDocente, 'Zapata');
@@ -82,7 +88,7 @@ it('shows a class waiting for the delegate as por confirmar until the window clo
 it('filters the classes by teacher, group and period', function (string $filtro, Closure $valor, bool $delOtro): void {
     $this->actingAs($this->coordinador);
 
-    $pagina = Livewire::test(ControlDeClases::class)->filterTable($filtro, $valor->call($this));
+    $pagina = Livewire::test(ControlDeClases::class)->filterTable('periodo', null)->filterTable($filtro, $valor->call($this));
 
     $delOtro
         ? $pagina->assertCanSeeTableRecords([$this->otraClase])->assertCanNotSeeTableRecords(array_values($this->clases))
@@ -119,6 +125,9 @@ it('says which calls each class had, including one taken without the first call'
 it('lists below the table the classes not given, newest first, and follows the table filters', function (): void {
     $this->actingAs($this->coordinador);
 
+    Periodo::query()->whereKey($this->grupo->periodo_id)->update(['estado' => 'planificado']);
+    Periodo::query()->whereKey($this->otroGrupo->periodo_id)->update(['estado' => 'en_curso']);
+
     Livewire::test(ControlDeClases::class)
         ->assertSeeInOrder(['Clases no dictadas', '17/03/2027', '18:00 – 20:00', 'ING-01-A', '15/03/2027', '10/03/2027', '08/03/2027', '03/03/2027'])
         ->filterTable('docente', $this->docente->id)
@@ -138,4 +147,30 @@ it('shows no list of classes not given while every class is recorded or still in
     $this->actingAs($this->coordinador);
 
     Livewire::test(ControlDeClases::class)->assertDontSee('Clases no dictadas');
+});
+
+it('opens on the period in progress and still shows every period when that filter is cleared', function (): void {
+    $this->actingAs($this->coordinador);
+
+    Livewire::test(ControlDeClases::class)
+        ->assertCanSeeTableRecords([$this->clases['confirmada']])
+        ->assertCanNotSeeTableRecords([$this->otraClase])
+        ->filterTable('periodo', null)
+        ->assertCanSeeTableRecords([$this->clases['confirmada'], $this->otraClase]);
+});
+
+it('shows only the latest classes not given when there are too many, and says how many there are', function (): void {
+    $periodo = Periodo::factory()->create(['fecha_inicio' => '2026-01-01', 'fecha_fin' => '2026-12-31', 'matricula_inicio' => '2025-12-15', 'matricula_fin' => '2026-01-05']);
+    $grupo = Grupo::factory()->create(['codigo' => 'ANUAL', 'periodo_id' => $periodo->id]);
+    foreach ([1, 3, 5] as $dia) {
+        Horario::factory()->for($grupo)->create(['dia_semana' => $dia, 'hora_inicio' => '08:00', 'hora_fin' => '10:00']);
+    }
+    PortalDocente::asignar($grupo, $this->docente);
+    $this->actingAs($this->coordinador);
+
+    Livewire::test(ControlDeClases::class)
+        ->filterTable('periodo', $periodo->id)
+        ->assertSee('Se muestran las 100 más recientes de 156.')
+        ->assertSee('30/12/2026')
+        ->assertDontSee('02/01/2026');
 });

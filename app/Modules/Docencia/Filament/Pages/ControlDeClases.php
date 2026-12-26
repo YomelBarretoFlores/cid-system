@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Docencia\Filament\Pages;
 
 use App\Modules\Academico\Contracts\CatalogoDePeriodos;
+use App\Modules\Academico\Contracts\GruposDelPeriodo;
+use App\Modules\Academico\Contracts\PeriodoEnCurso;
 use App\Modules\Docencia\Actions\ListarClasesNoDictadas;
 use App\Modules\Docencia\Data\ClaseNoDictada;
 use App\Modules\Docencia\Enums\EstadoDeClase;
@@ -94,8 +96,9 @@ final class ControlDeClases extends Page implements HasTable
                 SelectFilter::make('periodo')
                     ->label('Periodo')
                     ->options(fn (): array => app(CatalogoDePeriodos::class)())
+                    ->default(fn (): ?int => app(PeriodoEnCurso::class)())
                     ->query(fn (Builder $query, array $data): Builder => is_numeric($data['value'] ?? null)
-                        ? $query->whereIn('grupo_id', app(NombresDelControlDeClases::class)->gruposDelPeriodo((int) $data['value']))
+                        ? $query->whereIn('grupo_id', app(GruposDelPeriodo::class)((int) $data['value']))
                         : $query),
                 SelectFilter::make('docente')->label('Docente')->attribute('docente_id')->searchable()->options(fn (): array => app(NombresDelControlDeClases::class)->docentes()),
                 SelectFilter::make('grupo')->label('Grupo')->attribute('grupo_id')->searchable()->options(fn (): array => app(NombresDelControlDeClases::class)->grupos()),
@@ -108,6 +111,9 @@ final class ControlDeClases extends Page implements HasTable
             ])
             ->emptyStateHeading('No hay clases con estos filtros.');
     }
+
+    // Without a period the list covers every year, so the page shows only the latest ones.
+    public const int NO_DICTADAS_VISIBLES = 100;
 
     /**
      * Classes with no record past their deadline for the groups the table filters show; none while a state is chosen, which only applies to recorded classes.

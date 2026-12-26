@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Docencia\Support;
 
+use App\Modules\Academico\Contracts\CatalogoDeGrupos;
 use App\Modules\Academico\Contracts\HorariosDeGrupos;
 use App\Modules\Academico\Data\HorarioDeGrupo;
 use App\Modules\Docencia\Models\ClaseDictada;
@@ -17,6 +18,7 @@ use Illuminate\Support\Collection;
 final readonly class NombresDelControlDeClases
 {
     public function __construct(
+        private CatalogoDeGrupos $catalogoDeGrupos,
         private HorariosDeGrupos $horariosDeGrupos,
         private FichasDePersonas $fichasDePersonas,
         private EstudiantesDelGrupo $estudiantesDelGrupo,
@@ -24,12 +26,13 @@ final readonly class NombresDelControlDeClases
     ) {}
 
     /**
-     * @param  list<int>|null  $grupoIds  null: every group with registered classes
-     * @return array<int, string> group id => "code · period"
+     * @return array<int, string> group id => "code · period", for every group with registered classes
      */
-    public function grupos(?array $grupoIds = null): array
+    public function grupos(): array
     {
-        return array_map(fn (HorarioDeGrupo $grupo): string => "{$grupo->codigo} · {$grupo->periodo}", $this->horarios($grupoIds));
+        $conClases = ClaseDictada::query()->distinct()->pluck('grupo_id', 'grupo_id')->all();
+
+        return array_intersect_key(($this->catalogoDeGrupos)(), $conClases);
     }
 
     /**
@@ -38,18 +41,7 @@ final readonly class NombresDelControlDeClases
      */
     public function codigos(array $grupoIds): array
     {
-        return array_map(fn (HorarioDeGrupo $grupo): string => $grupo->codigo, $this->horarios($grupoIds));
-    }
-
-    /**
-     * @return list<int> groups of the period that have registered classes
-     */
-    public function gruposDelPeriodo(int $periodoId): array
-    {
-        return array_values(array_map(
-            fn (HorarioDeGrupo $grupo): int => $grupo->grupoId,
-            array_filter($this->horarios(null), fn (HorarioDeGrupo $grupo): bool => $grupo->periodoId === $periodoId),
-        ));
+        return array_map(fn (HorarioDeGrupo $grupo): string => $grupo->codigo, $grupoIds === [] ? [] : ($this->horariosDeGrupos)($grupoIds));
     }
 
     /**
@@ -88,16 +80,5 @@ final readonly class NombresDelControlDeClases
         }
 
         return $nombres;
-    }
-
-    /**
-     * @param  list<int>|null  $grupoIds
-     * @return array<int, HorarioDeGrupo>
-     */
-    private function horarios(?array $grupoIds): array
-    {
-        $ids = $grupoIds ?? ClaseDictada::query()->distinct()->pluck('grupo_id')->map(intval(...))->all();
-
-        return $ids === [] ? [] : ($this->horariosDeGrupos)(array_values($ids));
     }
 }

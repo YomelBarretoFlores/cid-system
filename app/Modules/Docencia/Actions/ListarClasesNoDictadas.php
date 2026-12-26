@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Docencia\Actions;
 
+use App\Modules\Academico\Contracts\GruposDelPeriodo;
 use App\Modules\Academico\Contracts\HorariosDeGrupos;
 use App\Modules\Academico\Data\HorarioDeGrupo;
 use App\Modules\Academico\Enums\EstadoGrupo;
@@ -18,6 +19,7 @@ final readonly class ListarClasesNoDictadas
 {
     public function __construct(
         private HorariosDeGrupos $horariosDeGrupos,
+        private GruposDelPeriodo $gruposDelPeriodo,
         private DocentesDeGrupos $docentesDeGrupos,
     ) {}
 
@@ -29,6 +31,7 @@ final readonly class ListarClasesNoDictadas
         $ids = CargaAcademica::query()
             ->when($docenteId !== null, fn ($consulta) => $consulta->where('docente_id', $docenteId))
             ->when($grupoId !== null, fn ($consulta) => $consulta->where('grupo_id', $grupoId))
+            ->when($periodoId !== null, fn ($consulta) => $consulta->whereIntegerInRaw('grupo_id', ($this->gruposDelPeriodo)((int) $periodoId)))
             ->pluck('grupo_id')
             ->map(intval(...))
             ->all();
@@ -40,7 +43,7 @@ final readonly class ListarClasesNoDictadas
 
         $grupos = array_values(array_filter(
             ($this->horariosDeGrupos)($ids),
-            fn (HorarioDeGrupo $grupo): bool => $grupo->estado !== EstadoGrupo::Cancelado && ($periodoId === null || $grupo->periodoId === $periodoId),
+            fn (HorarioDeGrupo $grupo): bool => $grupo->estado !== EstadoGrupo::Cancelado,
         ));
         $docentes = ($this->docentesDeGrupos)(array_map(fn (HorarioDeGrupo $grupo): int => $grupo->grupoId, $grupos));
         $noDictadas = ClasesNoDictadas::de($grupos);
