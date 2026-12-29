@@ -296,6 +296,19 @@ it('offers the request form to download, with the requirements and cost of each 
     expect(file_get_contents(public_path('documentos/fut-centro-de-idiomas.pdf'), length: 5))->toBe('%PDF-');
 });
 
+it('announces the summer program under its own address, with its nine flyers to open in full size', function (): void {
+    preg_match('/<article id="vacaciones-utiles".*?<\/article>/s', $this->get('/')->assertOk()->getContent(), $articulo);
+    preg_match_all('/<a href="([^"]+\.webp[^"]*)"[^>]*>\s*<img src="([^"]+)" alt="([^"]+)"/', $articulo[0] ?? '', $afiches);
+
+    expect(strip_tags($articulo[0] ?? ''))->toContain('Vacaciones Útiles 2026', 'niñas y niños')
+        ->and($articulo[0] ?? '')->toContain('href="https://wa.me/51903317433"')
+        ->and($afiches[3])->toHaveCount(9)->each->toStartWith('Vacaciones Útiles 2026');
+
+    foreach ([...$afiches[1], ...$afiches[2]] as $url) {
+        expect(public_path(ltrim((string) parse_url($url, PHP_URL_PATH), '/')))->toBeFile();
+    }
+});
+
 it('announces the start date of each program only until that day, with the cost of the first month', function (string $hoy, bool $anunciado): void {
     $this->travelTo(CarbonImmutable::parse($hoy, 'America/Lima'));
     DB::table('pag_tarifas')->delete();

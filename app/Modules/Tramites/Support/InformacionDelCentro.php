@@ -162,6 +162,19 @@ final class InformacionDelCentro
         ['fecha' => '19 de noviembre de 2026', 'titulo' => 'Matrícula del ciclo de diciembre en siete idiomas', 'detalle' => 'Matrícula del 24 al 30 de noviembre: inglés, francés, italiano, portugués, quechua ancashino, alemán y japonés.', 'enlace' => 'https://www.facebook.com/Cidunasam', 'accion' => 'Ver en Facebook'],
     ];
 
+    /** @var array<string, string> file under images/noticias/vacaciones-utiles-2026 => what the flyer is about; the first one is shown large */
+    public const array AFICHES_DE_VACACIONES_UTILES = [
+        'general' => 'siete idiomas para niñas y niños: inglés, francés, italiano, portugués, quechua ancashino, alemán y japonés',
+        'ingles' => 'inglés',
+        'frances' => 'francés',
+        'italiano' => 'italiano',
+        'portugues' => 'portugués',
+        'quechua' => 'quechua',
+        'aleman' => 'alemán',
+        'japones' => 'japonés',
+        'reto-en-familia' => 'reto en familia, cómo se dice «gato» en siete idiomas',
+    ];
+
     /** @var array<string, string> */
     public const array REDES = [
         'Facebook' => 'https://www.facebook.com/Cidunasam',
