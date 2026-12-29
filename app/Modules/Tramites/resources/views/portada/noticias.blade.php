@@ -1,5 +1,18 @@
 @use('App\Shared\Ui\RecursoPublico')
 @use('App\Modules\Tramites\Support\InformacionDelCentro')
+<article id="vacaciones-utiles" aria-labelledby="titulo-vacaciones-utiles" class="grid scroll-mt-32 grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+    <div data-revelar class="col-span-2 flex flex-col items-start justify-center gap-4 pb-3 sm:pr-8 sm:pb-0">
+        <span class="text-[13.5px] font-medium text-real-600">29 de diciembre de 2026</span>
+        <h3 id="titulo-vacaciones-utiles" class="font-display text-[28px] leading-tight font-bold text-balance sm:text-[34px]">Vacaciones Útiles 2026</h3>
+        <p class="text-[16px] leading-relaxed text-pretty text-marino-900/80">Idiomas para niñas y niños: inglés, francés, italiano, portugués, quechua ancashino, alemán y japonés. Cada afiche trae palabras y un juego para practicar en casa.</p>
+        <x-publico.boton :href="InformacionDelCentro::ENLACE_DE_WHATSAPP">Informes y matrículas: {{ InformacionDelCentro::WHATSAPP }}</x-publico.boton>
+    </div>
+    @foreach (InformacionDelCentro::AFICHES_DE_VACACIONES_UTILES as $afiche => $tema)
+        <a href="{{ RecursoPublico::url("images/noticias/vacaciones-utiles-2026/{$afiche}.webp") }}" target="_blank" rel="noopener" @class(['block', 'col-span-2' => $loop->first])>
+            <img src="{{ RecursoPublico::url("images/noticias/vacaciones-utiles-2026/{$afiche}-600.webp") }}" alt="Vacaciones Útiles 2026: {{ $tema }}" width="600" height="750" loading="lazy" class="w-full">
+        </a>
+    @endforeach
+</article>
 <div class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
     <ol class="border-t border-marino-900/15">
         @foreach (InformacionDelCentro::COMUNICADOS as $comunicado)
