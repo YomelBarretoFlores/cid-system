@@ -452,6 +452,9 @@
                     @if ($apartados['noticias']['introduccion'])
                         <p class="max-w-[620px] {{ $nota }}">{{ $apartados['noticias']['introduccion'] }}</p>
                     @endif
+                    @isset($atajos['publicar-noticias'])
+                        <a href="{{ $atajos['publicar-noticias']['url'] }}" class="w-fit text-[14px] font-semibold text-real-600 underline underline-offset-3 hover:text-marino-900 print:hidden">Administrar noticias</a>
+                    @endisset
                 </div>
                 @include('tramites::portada.noticias')
             </div>

@@ -50,6 +50,7 @@ return [
     'tramites' => ['nombre' => 'Trámites', 'permisos' => [
         'tramites.gestionar' => 'Atender trámites',
         'tramites.configurar' => 'Configurar tipos de trámite',
+        'tramites.publicar' => 'Publicar noticias en la web',
     ]],
     'tablero' => ['nombre' => 'Tablero gerencial', 'permisos' => [
         'tablero.ver' => 'Ver el tablero gerencial',

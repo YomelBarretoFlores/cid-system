@@ -8,6 +8,7 @@ enum PermisoTramite: string
 {
     case Gestionar = 'tramites.gestionar';
     case Configurar = 'tramites.configurar';
+    case Publicar = 'tramites.publicar';
 
     /**
      * @return list<string>

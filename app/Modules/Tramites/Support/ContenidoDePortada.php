@@ -20,6 +20,7 @@ use App\Modules\Pagos\Data\TarifaVigente;
 use App\Modules\Pagos\Enums\TipoConcepto;
 use App\Modules\Personas\Contracts\CatalogoDeVinculos;
 use App\Modules\Personas\Data\TipoDeVinculo;
+use App\Modules\Tramites\Actions\ConsultarNoticiasPublicadas;
 use App\Modules\Tramites\Actions\ConsultarTextosDePortada;
 use App\Modules\Tramites\Data\TextosDeLaPortada;
 use App\Shared\Parametros\Contracts\ParametrosDelSistema;
@@ -40,6 +41,7 @@ final readonly class ContenidoDePortada
         private MediosDePago $mediosDePago,
         private ConsultarTextosDePortada $textosDePortada,
         private ParametrosDelSistema $parametrosDelSistema,
+        private ConsultarNoticiasPublicadas $noticiasPublicadas,
     ) {}
 
     /**
@@ -83,6 +85,7 @@ final readonly class ContenidoDePortada
             'umbralDePocasVacantes' => $parametros->umbralPocasVacantes,
             'institucion' => ['universidad' => $institucion->universidad, 'centro' => $institucion->centro, 'ciudad' => $institucion->ciudad],
             'ahora' => $ahora,
+            'noticias' => ($this->noticiasPublicadas)($ahora),
             'oferta' => $oferta,
             'grupos' => $grupos,
             'modalidades' => $this->modalidades($grupos, $catalogo),

@@ -21,13 +21,13 @@ function rechazaEnBase(Closure $sentencia, string $mensaje): void
     expect(fn () => DB::transaction($sentencia))->toThrow(QueryException::class, $mensaje);
 }
 
-it('ships the Anexo trámites with valid stages and the two trámite permissions', function (): void {
+it('ships the Anexo trámites with valid stages and the three trámite permissions', function (): void {
     $tipos = TipoTramite::query()->with('etapas')->orderBy('id')->get();
 
     expect($tipos->pluck('codigo')->all())->toBe(['CONSTANCIA-MATRICULA', 'CONSTANCIA-NOTAS', 'CERTIFICADO-NIVEL', 'TRASLADO', 'RETIRO', 'SUFICIENCIA', 'RECLASIFICACION', 'ACREDITACION', 'CERTIFICADO-POSGRADO', 'MEDIA-BECA', 'OTRO'])
         ->and($tipos->first()?->etapas->pluck('nombre')->all())->toBe(['Solicitud recibida', 'Pago validado', 'En firma de Dirección', 'Listo para recojo o descarga'])
         ->and($tipos->first()?->etapas->pluck('avance')->all())->toBe([0, 33, 66, 100])
-        ->and(Permission::query()->whereIn('name', PermisoTramite::valores())->count())->toBe(2);
+        ->and(Permission::query()->whereIn('name', PermisoTramite::valores())->count())->toBe(3);
 
     $tipos->each(fn (TipoTramite $tipo) => ReglasDeEtapas::validar(
         $tipo->etapas->map(fn (Etapa $etapa): array => ['nombre' => $etapa->nombre, 'avance' => $etapa->avance, 'condicion' => $etapa->condicion])->all(),

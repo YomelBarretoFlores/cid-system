@@ -298,6 +298,7 @@ it('places each taught language on the globe, starting from Huaraz, and leaves o
 });
 
 it('offers the request form to download, with the requirements and cost of each procedure, and the news of the center', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-29 10:00', 'America/Lima'));
     $this->get('/')
         ->assertOk()
         ->assertSee('href="'.RecursoPublico::url('documentos/fut-centro-de-idiomas.pdf').'"', false)
@@ -309,6 +310,7 @@ it('offers the request form to download, with the requirements and cost of each 
 });
 
 it('announces the summer program under its own address, with its nine flyers to open in full size', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-29 10:00', 'America/Lima'));
     preg_match('/<article id="vacaciones-utiles".*?<\/article>/s', $this->get('/')->assertOk()->getContent(), $articulo);
     preg_match_all('/<a href="([^"]+\.webp[^"]*)"[^>]*>\s*<img src="([^"]+)" alt="([^"]+)"/', $articulo[0] ?? '', $afiches);
 

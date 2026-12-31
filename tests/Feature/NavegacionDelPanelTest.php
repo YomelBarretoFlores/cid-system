@@ -40,7 +40,7 @@ it('orders the sidebar by TdR module, with every section in its group', function
         'Docencia' => ['Docentes', 'Control de clases', 'Expediente de horas'],
         'Certificación' => ['Actas pendientes', 'Actas finales', 'Constancias y certificados'],
         'Trámites' => ['Trámites'],
-        'Administración' => ['Reportes', 'Configuración'],
+        'Administración' => ['Reportes', 'Noticias de la web', 'Configuración'],
         'Seguridad' => ['Usuarios del personal', 'Cuentas de docentes', 'Roles', 'Auditoría'],
     ]);
 });

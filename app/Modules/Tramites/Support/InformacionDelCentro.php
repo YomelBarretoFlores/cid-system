@@ -153,28 +153,6 @@ final class InformacionDelCentro
         ],
     ];
 
-    /** @var list<array{fecha: string, titulo: string, detalle: string, enlace: string, accion: string}> */
-    public const array COMUNICADOS = [
-        ['fecha' => '22 de diciembre de 2026', 'titulo' => 'Inglés básico: inicio de clases en enero', 'detalle' => 'El ciclo regular empieza el lunes 4 de enero y el ciclo acelerado, el sábado 9 de enero. Ambos son presenciales.', 'enlace' => self::ENLACE_DE_WHATSAPP, 'accion' => 'Pedir informes por WhatsApp'],
-        ['fecha' => '14 de diciembre de 2026', 'titulo' => 'La UNASAM establece una alianza con el Tecnológico de Monterrey', 'detalle' => 'La alianza con la universidad mexicana busca impulsar la innovación educativa.', 'enlace' => 'https://www.unasam.edu.pe', 'accion' => 'Noticias de la UNASAM'],
-        ['fecha' => '2 de diciembre de 2026', 'titulo' => 'Nuevo sistema académico del Centro de Idiomas', 'detalle' => 'La matrícula, los pagos, las notas y los trámites se gestionan en línea. Se ingresa con el número de documento.', 'enlace' => '/ingresar', 'accion' => 'Ingresar al sistema'],
-        ['fecha' => '24 de noviembre de 2026', 'titulo' => 'Inicio de clases y listado de cursos de diciembre', 'detalle' => 'Las clases del ciclo de diciembre empezaron el 24 de noviembre. El listado incluye grupos presenciales y virtuales.', 'enlace' => '#oferta', 'accion' => 'Ver el listado de cursos'],
-        ['fecha' => '19 de noviembre de 2026', 'titulo' => 'Matrícula del ciclo de diciembre en siete idiomas', 'detalle' => 'Matrícula del 24 al 30 de noviembre: inglés, francés, italiano, portugués, quechua ancashino, alemán y japonés.', 'enlace' => 'https://www.facebook.com/Cidunasam', 'accion' => 'Ver en Facebook'],
-    ];
-
-    /** @var array<string, string> file under images/noticias/vacaciones-utiles-2026 => what the flyer is about; the first one is shown large */
-    public const array AFICHES_DE_VACACIONES_UTILES = [
-        'general' => 'siete idiomas para niñas y niños: inglés, francés, italiano, portugués, quechua ancashino, alemán y japonés',
-        'ingles' => 'inglés',
-        'frances' => 'francés',
-        'italiano' => 'italiano',
-        'portugues' => 'portugués',
-        'quechua' => 'quechua',
-        'aleman' => 'alemán',
-        'japones' => 'japonés',
-        'reto-en-familia' => 'reto en familia, cómo se dice «gato» en siete idiomas',
-    ];
-
     /** @var array<string, string> */
     public const array REDES = [
         'Facebook' => 'https://www.facebook.com/Cidunasam',

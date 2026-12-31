@@ -16,6 +16,7 @@ final class NombresDeTablas
         'cer_textos_documentos' => 'Textos de documentos',
         'per_textos_legales' => 'Textos legales',
         'tra_textos_portada' => 'Contenido de la portada',
+        'tra_noticias' => 'Noticias de la portada',
         'aca_idiomas' => 'Idiomas',
         'aca_ciclos' => 'Ciclos',
         'aca_periodos' => 'Periodos',

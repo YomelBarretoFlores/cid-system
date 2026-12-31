@@ -33,9 +33,9 @@ final readonly class LimpiezaDeTextosDePortada
     public function portada(array $datos): array
     {
         return [
-            'subtitulo' => $this->requerido($datos['subtitulo'] ?? $this->actuales->subtitulo, 200, 'el texto bajo el nombre del centro'),
-            'boton_principal' => $this->requerido($datos['boton_principal'] ?? $this->actuales->botonPrincipal, 40, 'el botón principal'),
-            'boton_secundario' => $this->requerido($datos['boton_secundario'] ?? $this->actuales->botonSecundario, 40, 'el botón secundario'),
+            'subtitulo' => TextoDePortada::requerido($datos['subtitulo'] ?? $this->actuales->subtitulo, 200, 'el texto bajo el nombre del centro'),
+            'boton_principal' => TextoDePortada::requerido($datos['boton_principal'] ?? $this->actuales->botonPrincipal, 40, 'el botón principal'),
+            'boton_secundario' => TextoDePortada::requerido($datos['boton_secundario'] ?? $this->actuales->botonSecundario, 40, 'el botón secundario'),
         ];
     }
 
@@ -65,13 +65,13 @@ final readonly class LimpiezaDeTextosDePortada
      */
     public function pie(array $datos): array
     {
-        $correo = $this->opcional(array_key_exists('correo', $datos) ? $datos['correo'] : $this->actuales->correo, 120, 'el correo de contacto');
+        $correo = TextoDePortada::opcional(array_key_exists('correo', $datos) ? $datos['correo'] : $this->actuales->correo, 120, 'el correo de contacto');
         throw_if($correo !== null && filter_var($correo, FILTER_VALIDATE_EMAIL) === false, ReglaDeNegocioIncumplida::class, 'Escribe un correo de contacto válido.');
 
         return [
-            'pie' => $this->requerido($datos['pie'] ?? $this->actuales->pie, 300, 'la descripción del pie de página'),
+            'pie' => TextoDePortada::requerido($datos['pie'] ?? $this->actuales->pie, 300, 'la descripción del pie de página'),
             'correo' => $correo,
-            'horario_atencion' => $this->opcional(array_key_exists('horario_atencion', $datos) ? $datos['horario_atencion'] : $this->actuales->horarioAtencion, 150, 'el horario de atención'),
+            'horario_atencion' => TextoDePortada::opcional(array_key_exists('horario_atencion', $datos) ? $datos['horario_atencion'] : $this->actuales->horarioAtencion, 150, 'el horario de atención'),
             'redes' => array_key_exists('redes', $datos) ? $this->redes($datos['redes']) : $this->actuales->redes,
         ];
     }
@@ -85,9 +85,9 @@ final readonly class LimpiezaDeTextosDePortada
         $nombre = "la sección «{$seccion->nombre()}»";
 
         return [
-            'etiqueta' => $this->requerido($recibida['etiqueta'] ?? null, 60, "la etiqueta de {$nombre}"),
-            'titulo' => $this->requerido($recibida['titulo'] ?? null, 120, "el título de {$nombre}"),
-            'introduccion' => $seccion->tieneIntroduccion() ? $this->opcional($recibida['introduccion'] ?? null, 400, "la introducción de {$nombre}") : null,
+            'etiqueta' => TextoDePortada::requerido($recibida['etiqueta'] ?? null, 60, "la etiqueta de {$nombre}"),
+            'titulo' => TextoDePortada::requerido($recibida['titulo'] ?? null, 120, "el título de {$nombre}"),
+            'introduccion' => $seccion->tieneIntroduccion() ? TextoDePortada::opcional($recibida['introduccion'] ?? null, 400, "la introducción de {$nombre}") : null,
             'visible' => filter_var($recibida['visible'] ?? true, FILTER_VALIDATE_BOOL),
         ];
     }
@@ -101,33 +101,17 @@ final readonly class LimpiezaDeTextosDePortada
         throw_if(count($filas) > self::MAXIMO_DE_REDES, ReglaDeNegocioIncumplida::class, 'Registra hasta '.self::MAXIMO_DE_REDES.' enlaces en el pie de página.');
 
         return array_map(fn (mixed $fila): array => [
-            'etiqueta' => $this->requerido(is_array($fila) ? ($fila['etiqueta'] ?? null) : null, 40, 'el nombre de cada enlace'),
+            'etiqueta' => TextoDePortada::requerido(is_array($fila) ? ($fila['etiqueta'] ?? null) : null, 40, 'el nombre de cada enlace'),
             'url' => $this->https(is_array($fila) ? ($fila['url'] ?? null) : null),
         ], $filas);
     }
 
     private function https(mixed $valor): string
     {
-        $url = $this->requerido($valor, 255, 'la dirección de cada enlace');
+        $url = TextoDePortada::requerido($valor, 255, 'la dirección de cada enlace');
         $valida = filter_var($url, FILTER_VALIDATE_URL) !== false && strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https';
         throw_unless($valida, ReglaDeNegocioIncumplida::class, 'Cada enlace del pie de página debe ser una dirección https://.');
 
         return $url;
-    }
-
-    private function requerido(mixed $valor, int $maximo, string $campo): string
-    {
-        $texto = $this->opcional($valor, $maximo, $campo);
-        throw_if($texto === null, ReglaDeNegocioIncumplida::class, "Completa {$campo}, hasta {$maximo} caracteres.");
-
-        return $texto;
-    }
-
-    private function opcional(mixed $valor, int $maximo, string $campo): ?string
-    {
-        $texto = trim(is_string($valor) ? $valor : '');
-        throw_if(mb_strlen($texto) > $maximo, ReglaDeNegocioIncumplida::class, "Completa {$campo}, hasta {$maximo} caracteres.");
-
-        return $texto === '' ? null : $texto;
     }
 }

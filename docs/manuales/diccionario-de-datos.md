@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_24_100020_add_proficiency_record_to_cer_documentos` |
+| Última migración aplicada | `2026_12_30_100100_create_tra_noticias_table` |
 
 **Convenciones:**
 
@@ -29,12 +29,12 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 | Pagos | 6 | 64 |
 | Docencia | 12 | 102 |
 | Certificación | 10 | 138 |
-| Trámites | 9 | 106 |
+| Trámites | 10 | 119 |
 | Auditoría | 1 | 10 |
 | Parámetros del sistema | 1 | 17 |
 | Seguridad y control de acceso | 9 | 53 |
 | Infraestructura de la aplicación | 7 | 45 |
-| **Total** | **74** | **746** |
+| **Total** | **75** | **759** |
 
 ## 3. Académico (oferta académica)
 
@@ -2105,7 +2105,46 @@ Historial inmutable de cambios de estado y etapa de cada trámite.
 - `tra_movimientos_bloqueo`: BEFORE DELETE, UPDATE, ejecuta `tra_impedir_borrado()`
 - `tra_movimientos_sin_truncate`: BEFORE TRUNCATE, ejecuta `tra_impedir_truncate()`
 
-### 9.5. `tra_notificaciones`
+### 9.5. `tra_noticias`
+
+Noticias y comunicados de la portada pública, con sus afiches.
+
+| N° | Columna | Tipo | Nulo | Por defecto | Descripción |
+|---|---|---|---|---|---|
+| 1 | `id` | bigint | No | Autoincremental | Identificador interno. |
+| 2 | `codigo` | varchar(80) | No |  | Dirección de la noticia dentro de la portada (#codigo); se genera del título y no cambia, para que los enlaces compartidos sigan sirviendo. |
+| 3 | `titulo` | varchar(150) | No |  | Título de la noticia. |
+| 4 | `detalle` | text | No |  | Texto de la noticia. |
+| 5 | `publicar_desde` | date | No |  | Fecha de la noticia y primer día en que se muestra (hora de Lima). |
+| 6 | `publicar_hasta` | date | Sí |  | Último día en que se muestra; vacío si no vence. |
+| 7 | `activa` | boolean | No | `true` | Indica si se muestra; una noticia se retira ocultándola. |
+| 8 | `afiches` | jsonb | No | `'[]'` | Imágenes en orden: lista de {archivo, miniatura, ancho, alto, descripcion}; la primera se muestra grande. |
+| 9 | `destino` | varchar(20) | Sí |  | A dónde lleva su botón: whatsapp, horarios, ingresar o enlace; vacío si no tiene botón. Valores: `whatsapp`, `horarios`, `ingresar`, `enlace`. |
+| 10 | `enlace` | varchar(255) | Sí |  | Dirección https del botón cuando el destino es enlace. |
+| 11 | `accion` | varchar(60) | Sí |  | Texto del botón. |
+| 12 | `created_at` | timestamptz | Sí |  | Fecha y hora de registro. |
+| 13 | `updated_at` | timestamptz | Sí |  | Fecha y hora de la última modificación. |
+
+**Llave primaria y restricciones únicas:**
+
+- `tra_noticias_pkey`: `PRIMARY KEY (id)`
+- `tra_noticias_codigo_unique`: `UNIQUE (codigo)`
+
+**Reglas de validación:**
+
+- `tra_noticias_accion_check`: `CHECK (((destino IS NULL) = (accion IS NULL)))`
+- `tra_noticias_afiches_check`: `CHECK ((jsonb_typeof(afiches) = 'array'))`
+- `tra_noticias_codigo_check`: `CHECK (((codigo) ~ '^[a-z0-9]+(-[a-z0-9]+)*$'))`
+- `tra_noticias_destino_check`: `CHECK (((destino) = ANY ((ARRAY['whatsapp', 'horarios', 'ingresar', 'enlace']))))`
+- `tra_noticias_enlace_check`: `CHECK ((((NOT ((destino) IS DISTINCT FROM 'enlace')) = (enlace IS NOT NULL)) AND ((enlace IS NULL) OR ((enlace) ~~ 'https://%'))))`
+- `tra_noticias_fechas_check`: `CHECK ((publicar_hasta >= publicar_desde))`
+- `tra_noticias_textos_check`: `CHECK (((btrim((titulo)) <> '') AND (btrim(detalle) <> '')))`
+
+**Triggers:**
+
+- `tra_noticias_auditoria`: AFTER INSERT, DELETE, UPDATE, ejecuta `aud_registrar()`
+
+### 9.6. `tra_notificaciones`
 
 Registro de correos enviados por cada cambio de estado de un trámite.
 
@@ -2142,7 +2181,7 @@ Registro de correos enviados por cada cambio de estado de un trámite.
 - `tra_notificaciones_bloqueo`: BEFORE DELETE, ejecuta `tra_impedir_borrado()`
 - `tra_notificaciones_sin_truncate`: BEFORE TRUNCATE, ejecuta `tra_impedir_truncate()`
 
-### 9.6. `tra_textos_portada`
+### 9.7. `tra_textos_portada`
 
 Textos editables de la portada pública (nosotros, pasos, niveles, preguntas frecuentes); una sola fila.
 
@@ -2182,7 +2221,7 @@ Textos editables de la portada pública (nosotros, pasos, niveles, preguntas fre
 
 - `tra_textos_portada_auditoria`: AFTER INSERT, DELETE, UPDATE, ejecuta `aud_registrar()`
 
-### 9.7. `tra_tipo_tramite_programa`
+### 9.8. `tra_tipo_tramite_programa`
 
 Programas cuyos estudiantes pueden solicitar un tipo de trámite; sin filas, lo solicita cualquiera.
 
@@ -2208,7 +2247,7 @@ Programas cuyos estudiantes pueden solicitar un tipo de trámite; sin filas, lo 
 
 - `tra_tipo_tramite_programa_auditoria`: AFTER INSERT, DELETE, UPDATE, ejecuta `aud_registrar()`
 
-### 9.8. `tra_tipos_tramite`
+### 9.9. `tra_tipos_tramite`
 
 Tipos de trámite configurables (constancia, certificado, traslado, retiro).
 
@@ -2251,7 +2290,7 @@ Tipos de trámite configurables (constancia, certificado, traslado, retiro).
 - `tra_tipos_tramite_auditoria`: AFTER INSERT, DELETE, UPDATE, ejecuta `aud_registrar()`
 - `tra_tipos_tramite_bloqueo`: BEFORE DELETE, ejecuta `tra_impedir_borrado()`
 
-### 9.9. `tra_tramites`
+### 9.10. `tra_tramites`
 
 Trámites solicitados, con su estado, etapa actual y una copia de las etapas al solicitarse.
 
@@ -2731,7 +2770,7 @@ Funciones de PostgreSQL que ejecutan los triggers descritos en cada tabla. `aud_
 | `aca_horarios_aula_libre()` | `aca_horarios` |
 | `aca_periodos_aula_libre()` | `aca_periodos` |
 | `aud_impedir_cambios()` | `aud_registros` |
-| `aud_registrar()` | `aca_aulas`, `aca_ciclos`, `aca_componentes_evaluacion`, `aca_esquemas_evaluacion`, `aca_grupos`, `aca_horarios`, `aca_idiomas`, `aca_modalidades`, `aca_periodos`, `aca_programas`, `cer_actas`, `cer_aprobaciones`, `cer_datos_institucionales`, `cer_denominaciones`, `cer_documentos`, `cer_firmantes`, `cer_notas_finales`, `cer_rectificaciones`, `cer_textos_documentos`, `doc_asistencias`, `doc_bancos`, `doc_cargas_academicas`, `doc_clases_dictadas`, `doc_condiciones_laborales`, `doc_costos_hora`, `doc_delegados`, `doc_disponibilidades`, `doc_docente_idiomas`, `doc_docentes`, `doc_grados_academicos`, `doc_notas_parciales`, `mat_habilitaciones`, `mat_matriculas`, `mat_movimientos`, `mat_solicitudes_clasificacion`, `model_has_permissions`, `model_has_roles`, `pag_conceptos`, `pag_configuracion`, `pag_fuentes_concepto`, `pag_medios_pago`, `pag_pagos`, `pag_tarifas`, `per_personas`, `per_textos_legales`, `per_tipos_documento`, `per_tipos_vinculo`, `role_has_permissions`, `roles`, `sis_parametros`, `tra_adjuntos`, `tra_etapas`, `tra_grados_fut`, `tra_textos_portada`, `tra_tipo_tramite_programa`, `tra_tipos_tramite`, `tra_tramites` |
+| `aud_registrar()` | `aca_aulas`, `aca_ciclos`, `aca_componentes_evaluacion`, `aca_esquemas_evaluacion`, `aca_grupos`, `aca_horarios`, `aca_idiomas`, `aca_modalidades`, `aca_periodos`, `aca_programas`, `cer_actas`, `cer_aprobaciones`, `cer_datos_institucionales`, `cer_denominaciones`, `cer_documentos`, `cer_firmantes`, `cer_notas_finales`, `cer_rectificaciones`, `cer_textos_documentos`, `doc_asistencias`, `doc_bancos`, `doc_cargas_academicas`, `doc_clases_dictadas`, `doc_condiciones_laborales`, `doc_costos_hora`, `doc_delegados`, `doc_disponibilidades`, `doc_docente_idiomas`, `doc_docentes`, `doc_grados_academicos`, `doc_notas_parciales`, `mat_habilitaciones`, `mat_matriculas`, `mat_movimientos`, `mat_solicitudes_clasificacion`, `model_has_permissions`, `model_has_roles`, `pag_conceptos`, `pag_configuracion`, `pag_fuentes_concepto`, `pag_medios_pago`, `pag_pagos`, `pag_tarifas`, `per_personas`, `per_textos_legales`, `per_tipos_documento`, `per_tipos_vinculo`, `role_has_permissions`, `roles`, `sis_parametros`, `tra_adjuntos`, `tra_etapas`, `tra_grados_fut`, `tra_noticias`, `tra_textos_portada`, `tra_tipo_tramite_programa`, `tra_tipos_tramite`, `tra_tramites` |
 | `cer_controlar_acta()` | `cer_actas` |
 | `cer_controlar_documentos()` | `cer_documentos` |
 | `cer_controlar_notas_finales()` | `cer_notas_finales` |
