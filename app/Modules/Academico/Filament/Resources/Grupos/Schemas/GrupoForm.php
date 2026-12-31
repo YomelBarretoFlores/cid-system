@@ -84,14 +84,8 @@ final class GrupoForm
                 ->helperText('Solo aparecen los periodos del programa elegido que no están cerrados.'),
             Select::make('ciclo_id')
                 ->label('Idioma y ciclo')
-                ->relationship('ciclo', 'nombre', fn (Builder $query): Builder => $query
-                    ->where('activo', true)
-                    ->whereHas('idioma', fn (Builder $idioma): Builder => $idioma->where('activo', true))
-                    ->with('idioma')
-                    ->orderBy('idioma_id')
-                    ->orderBy('numero'))
-                ->getOptionLabelFromRecordUsing(fn (Ciclo $record): string => self::etiquetaDeCiclo($record))
-                ->preload()
+                ->options(fn (?Grupo $record): array => self::ciclos($record?->ciclo_id))
+                ->searchable()
                 ->required()
                 ->live()
                 ->disabledOn('edit')
@@ -264,6 +258,25 @@ final class GrupoForm
         $siguiente = $record->cicloHasta->nombre ?? Ciclo::query()->siguienteDelNivel($ciclo)->value('nombre');
 
         return $siguiente === null ? "{$ciclo->nombre} no tiene ciclo siguiente en su nivel." : "Cubre también: {$siguiente}";
+    }
+
+    /**
+     * The active cycles plus the one stored, as «Idioma · Ciclo»: people search the list by language.
+     *
+     * @return array<int, string>
+     */
+    private static function ciclos(?int $guardado): array
+    {
+        return Ciclo::query()
+            ->with('idioma')
+            ->where(fn (Builder $query): Builder => $query
+                ->where(fn (Builder $activos): Builder => $activos->where('activo', true)->whereHas('idioma', fn (Builder $idioma): Builder => $idioma->where('activo', true)))
+                ->when($guardado, fn (Builder $q, int $id): Builder => $q->orWhere('id', $id)))
+            ->orderBy('idioma_id')
+            ->orderBy('numero')
+            ->get()
+            ->mapWithKeys(fn (Ciclo $ciclo): array => [$ciclo->id => self::etiquetaDeCiclo($ciclo)])
+            ->all();
     }
 
     /**

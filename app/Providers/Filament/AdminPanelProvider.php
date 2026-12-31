@@ -30,12 +30,15 @@ use Filament\Tables\Table;
 
 final class AdminPanelProvider extends PanelProvider
 {
+    // Filament shows only the first 50 options, and the cycles or periods past that number could not be chosen at all.
+    private const int OPCIONES_POR_LISTA = 500;
+
     public function boot(): void
     {
         FilamentTimezone::set('America/Lima');
         DatePicker::configureUsing(fn (DatePicker $campo): DatePicker => $campo->native(false)->format('Y-m-d')->displayFormat('j M Y')->firstDayOfWeek(1)->prefixIcon(Heroicon::OutlinedCalendar, isInline: true));
-        Select::configureUsing(fn (Select $campo): Select => $campo->native(false));
-        SelectFilter::configureUsing(fn (SelectFilter $filtro): SelectFilter => $filtro->native(false));
+        Select::configureUsing(fn (Select $campo): Select => $campo->native(false)->optionsLimit(self::OPCIONES_POR_LISTA));
+        SelectFilter::configureUsing(fn (SelectFilter $filtro): SelectFilter => $filtro->native(false)->optionsLimit(self::OPCIONES_POR_LISTA));
         Table::configureUsing(fn (Table $tabla): Table => $tabla->defaultSortOptionLabel('Predeterminado'));
     }
 
