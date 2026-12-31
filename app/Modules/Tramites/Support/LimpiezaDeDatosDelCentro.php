@@ -175,15 +175,12 @@ final class LimpiezaDeDatosDelCentro
      */
     private static function idioma(array $fila, array $fotos): array
     {
-        $lugar = TextoDePortada::requerido($fila['lugar'] ?? null, 60, 'el lugar de cada idioma');
-        throw_unless(LugaresDelGlobo::existe($lugar), ReglaDeNegocioIncumplida::class, 'Elige de la lista el lugar de cada idioma.');
         $foto = $fila['foto'] ?? null;
         throw_unless($foto === null || $foto === '' || in_array($foto, $fotos, true), ReglaDeNegocioIncumplida::class, 'La foto de un idioma cambió mientras editabas. Vuelve a abrir la página e inténtalo de nuevo.');
 
         return [
             'nombre' => TextoDePortada::requerido($fila['nombre'] ?? null, 60, 'el nombre de cada idioma'),
             'saludo' => TextoDePortada::requerido($fila['saludo'] ?? null, 40, 'el saludo de cada idioma'),
-            'lugar' => $lugar,
             'foto' => is_string($foto) && $foto !== '' ? $foto : null,
             'ciclos' => self::ciclos($fila['ciclos'] ?? null),
         ];

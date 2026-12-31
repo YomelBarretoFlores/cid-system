@@ -15,7 +15,7 @@ use App\Modules\Tramites\Data\DatosDelCentro;
 final class PresentacionDelCentro
 {
     /**
-     * @return array{programas: list<array{nombre: string, para: string, inicio: string|null, datos: array<string, string>, primerMes: string}>, programasEditados: bool, notaDeProgramas: string, whatsapp: array{numero: string, enlace: string}, lugarDePago: string, tramites: array<string, list<TramiteExplicado>>, fut: string, idiomasAnunciados: list<array{nombre: string, saludo: string, lugar: string, foto: string|null, ciclos: array{int, int, int}|null, coordenadas: array{float, float}|null}>}
+     * @return array{programas: list<array{nombre: string, para: string, inicio: string|null, datos: array<string, string>, primerMes: string}>, programasEditados: bool, notaDeProgramas: string, whatsapp: array{numero: string, enlace: string}, lugarDePago: string, tramites: array<string, list<TramiteExplicado>>, fut: string, idiomasAnunciados: list<array{nombre: string, saludo: string, foto: string|null, ciclos: array{int, int, int}|null}>}
      */
     public static function de(DatosDelCentro $centro): array
     {
@@ -36,7 +36,6 @@ final class PresentacionDelCentro
             'idiomasAnunciados' => array_map(fn (array $idioma): array => [
                 ...$idioma,
                 'foto' => $idioma['foto'] === null ? null : ImagenDePortada::url($idioma['foto']),
-                'coordenadas' => LugaresDelGlobo::coordenadas($idioma['lugar']),
             ], $centro->idiomas),
         ];
     }

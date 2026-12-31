@@ -125,19 +125,19 @@ it('offers the uploaded request form, replaces it and goes back to the one of th
     $this->get('/')->assertSee('href="'.RecursoPublico::url('documentos/fut-centro-de-idiomas.pdf').'"', false);
 });
 
-it('publishes the edited languages with their photo, greeting and place on the globe', function (): void {
+it('publishes the edited languages with their photo and greeting', function (): void {
     $idiomas = centroConCambios()['idiomas'];
     Livewire::actingAs($this->encargado)->test(EditarContenidoDePortada::class)
         ->fillForm(['idiomas' => [
-            [...$idiomas[1], 'saludo' => 'Salut', 'lugar' => 'Canadá'],
-            ['nombre' => 'Chino', 'saludo' => 'Nǐ hǎo', 'lugar' => 'China', 'ciclos' => ['4', '4', '4'], 'foto_nueva' => [UploadedFile::fake()->image('china.jpg', 1000, 1500)]],
+            [...$idiomas[1], 'saludo' => 'Salut'],
+            ['nombre' => 'Chino', 'saludo' => 'Nǐ hǎo', 'ciclos' => ['4', '4', '4'], 'foto_nueva' => [UploadedFile::fake()->image('china.jpg', 1000, 1500)]],
         ]])
         ->call('guardar')
         ->assertHasNoFormErrors();
 
     // The test helper fills the uploads first, so the rows are found by name.
     ['Francés' => $frances, 'Chino' => $chino] = array_column(app(ConsultarTextosDePortada::class)()->centro->idiomas, null, 'nombre');
-    $portada = $this->get('/')->assertSeeText('Salut')->assertSeeText('Nǐ hǎo')->assertSee('45.4', false)->assertSee('116.4', false)->assertDontSeeText('Japonés');
+    $portada = $this->get('/')->assertSeeText('Salut')->assertSeeText('Nǐ hǎo')->assertDontSeeText('Japonés');
 
     expect($frances['foto'])->toBe('images/portada/idiomas/frances.webp')
         ->and($chino['foto'])->toStartWith('portada/idiomas/')->and($chino['ciclos'])->toBe([4, 4, 4]);
@@ -165,7 +165,6 @@ it('refuses what the page could not show and keeps no file of it', function (Clo
     'a negative amount' => [fn (): array => ['programas' => [filaDelCentro('programas', ['pension' => '-1'])]], 'en soles'],
     'a date that does not exist' => [fn (): array => ['programas' => [filaDelCentro('programas', ['inicio' => '2027-02-30'])]], 'fecha de inicio válida'],
     'a procedure without requirements' => [fn (): array => ['tramites' => [filaDelCentro('tramites', ['requisitos' => " \n "])]], 'requisitos por trámite'],
-    'a place outside the list' => [fn (): array => ['idiomas' => [filaDelCentro('idiomas', ['lugar' => 'Atlántida'])]], 'Elige de la lista'],
     'a language twice' => [fn (): array => ['idiomas' => [filaDelCentro('idiomas'), filaDelCentro('idiomas', ['nombre' => 'Ingles británico'])]], 'una sola vez'],
     'only one level of cycles' => [fn (): array => ['idiomas' => [filaDelCentro('idiomas', ['ciclos' => ['4', '', null]])]], 'tres niveles'],
     'the photo of something else' => [fn (): array => ['idiomas' => [filaDelCentro('idiomas', ['foto' => 'portada/ajena.webp'])]], 'cambió mientras editabas'],

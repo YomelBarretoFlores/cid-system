@@ -2210,7 +2210,7 @@ Textos editables de la portada pública (nosotros, pasos, niveles, preguntas fre
 | 21 | `lugar_de_pago` | varchar(250) | Sí |  | Indicación de dónde pagar, en costos y trámites; vacía usa la publicada con el sistema. |
 | 22 | `tramites` | jsonb | Sí |  | Trámites que se explican: lista de {grupo, nombre, para, requisitos, costo, aviso}; vacía usa los publicados con el sistema. |
 | 23 | `fut` | varchar(255) | Sí |  | Ruta en el disco público (portada/) del FUT en PDF subido; vacía usa el incluido en el sistema. |
-| 24 | `idiomas` | jsonb | Sí |  | Idiomas que se anuncian: lista de {nombre, saludo, lugar, foto, ciclos}; vacía usa los publicados con el sistema. |
+| 24 | `idiomas` | jsonb | Sí |  | Idiomas que se anuncian: lista de {nombre, saludo, foto, ciclos}; vacía usa los publicados con el sistema. |
 
 **Llave primaria y restricciones únicas:**
 

@@ -22,13 +22,13 @@ final class InformacionDelCentro
 
     /** @var list<IdiomaAnunciado> */
     public const array IDIOMAS = [
-        ['nombre' => 'Inglés', 'saludo' => 'Hello', 'lugar' => 'Estados Unidos', 'foto' => 'images/portada/idiomas/ingles.webp', 'ciclos' => [10, 10, 6]],
-        ['nombre' => 'Francés', 'saludo' => 'Bonjour', 'lugar' => 'Francia', 'foto' => 'images/portada/idiomas/frances.webp', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Italiano', 'saludo' => 'Ciao', 'lugar' => 'Italia', 'foto' => 'images/portada/idiomas/italiano.webp', 'ciclos' => [4, 4, 4]],
-        ['nombre' => 'Portugués', 'saludo' => 'Olá', 'lugar' => 'Brasil', 'foto' => 'images/portada/idiomas/portugues.webp', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Quechua ancashino', 'saludo' => 'Nuestra lengua está viva', 'lugar' => 'Áncash, Perú', 'foto' => 'images/portada/idiomas/quechua.webp', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Alemán', 'saludo' => 'Hallo', 'lugar' => 'Alemania', 'foto' => 'images/portada/idiomas/aleman.webp', 'ciclos' => [6, 6, 6]],
-        ['nombre' => 'Japonés', 'saludo' => 'Konnichiwa', 'lugar' => 'Japón', 'foto' => 'images/portada/idiomas/japones.webp', 'ciclos' => null],
+        ['nombre' => 'Inglés', 'saludo' => 'Hello', 'foto' => 'images/portada/idiomas/ingles.webp', 'ciclos' => [10, 10, 6]],
+        ['nombre' => 'Francés', 'saludo' => 'Bonjour', 'foto' => 'images/portada/idiomas/frances.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Italiano', 'saludo' => 'Ciao', 'foto' => 'images/portada/idiomas/italiano.webp', 'ciclos' => [4, 4, 4]],
+        ['nombre' => 'Portugués', 'saludo' => 'Olá', 'foto' => 'images/portada/idiomas/portugues.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Quechua ancashino', 'saludo' => 'Nuestra lengua está viva', 'foto' => 'images/portada/idiomas/quechua.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Alemán', 'saludo' => 'Hallo', 'foto' => 'images/portada/idiomas/aleman.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Japonés', 'saludo' => 'Konnichiwa', 'foto' => 'images/portada/idiomas/japones.webp', 'ciclos' => null],
     ];
 
     /** @var array<string, list<array{string, string, string}>> level, hours and modality of each group */

@@ -46,7 +46,7 @@ return new class extends Migration
             COMMENT ON COLUMN tra_textos_portada.lugar_de_pago IS 'Indicación de dónde pagar, en costos y trámites; vacía usa la publicada con el sistema.';
             COMMENT ON COLUMN tra_textos_portada.tramites IS 'Trámites que se explican: lista de {grupo, nombre, para, requisitos, costo, aviso}; vacía usa los publicados con el sistema.';
             COMMENT ON COLUMN tra_textos_portada.fut IS 'Ruta en el disco público (portada/) del FUT en PDF subido; vacía usa el incluido en el sistema.';
-            COMMENT ON COLUMN tra_textos_portada.idiomas IS 'Idiomas que se anuncian: lista de {nombre, saludo, lugar, foto, ciclos}; vacía usa los publicados con el sistema.';
+            COMMENT ON COLUMN tra_textos_portada.idiomas IS 'Idiomas que se anuncian: lista de {nombre, saludo, foto, ciclos}; vacía usa los publicados con el sistema.';
             SQL);
     }
 

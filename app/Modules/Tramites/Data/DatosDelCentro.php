@@ -12,7 +12,7 @@ use App\Modules\Tramites\Support\InformacionDelCentro;
  *
  * @phpstan-type Programa array{nombre: string, para: string, inicio: string|null, dias: string, horario: string, duracion: string, modalidad: string, matricula: string, pension: string}
  * @phpstan-type TramiteExplicado array{grupo: string, nombre: string, para: string, requisitos: list<string>, costo: string, aviso: string|null}
- * @phpstan-type IdiomaAnunciado array{nombre: string, saludo: string, lugar: string, foto: string|null, ciclos: array{int, int, int}|null}
+ * @phpstan-type IdiomaAnunciado array{nombre: string, saludo: string, foto: string|null, ciclos: array{int, int, int}|null}
  */
 final readonly class DatosDelCentro
 {

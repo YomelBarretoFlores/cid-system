@@ -7,7 +7,7 @@ namespace App\Modules\Tramites\Support;
 use App\Shared\Ui\Formato;
 use Illuminate\Support\Arr;
 
-// What the home says of each language, the same on the globe and on its card: the catalog data of the registered ones, the published data of the rest.
+// What the home says of each language on its card: the catalog data of the registered ones, the published data of the rest.
 final class FichasDeIdiomas
 {
     private const array NIVELES = ['Básico', 'Intermedio', 'Avanzado'];

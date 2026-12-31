@@ -9,12 +9,10 @@ use App\Modules\Tramites\Support\FotoDePortada;
 use App\Modules\Tramites\Support\FutDePortada;
 use App\Modules\Tramites\Support\ImagenDePortada;
 use App\Modules\Tramites\Support\LimpiezaDeDatosDelCentro;
-use App\Modules\Tramites\Support\LugaresDelGlobo;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ImageEntry;
@@ -97,8 +95,7 @@ final class CamposDelCentro
                 ->schema([
                     Hidden::make('foto'),
                     TextInput::make('nombre')->label('Idioma')->required()->maxLength(60),
-                    TextInput::make('saludo')->label('Saludo')->required()->maxLength(40),
-                    Select::make('lugar')->label('Lugar en el globo')->options(LugaresDelGlobo::opciones())->searchable()->required(),
+                    TextInput::make('saludo')->label('Saludo')->required()->maxLength(40)->columnSpan(2),
                     self::ciclos(0, 'Ciclos del nivel básico'),
                     self::ciclos(1, 'Ciclos del nivel intermedio'),
                     self::ciclos(2, 'Ciclos del nivel avanzado'),
