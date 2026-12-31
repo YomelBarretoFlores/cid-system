@@ -31,7 +31,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.18 | 24/12/2026 | **Programar examen** (docente, día, hora y número de registro) para clasificación, reclasificación y suficiencia; constancia de examen de suficiencia | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.19 | 25/12/2026 | Control de clases abre con el periodo en curso y muestra las 100 clases no dictadas más recientes si no se elige ningún filtro; el PDF de recaudación admite hasta 3000 operaciones | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.20 | 30/12/2026 | Noticias de la web con afiches, fechas y enlace para compartir; programas, WhatsApp, trámites, FUT e idiomas editables en Contenido de la portada | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
-| 1.21 | 31/12/2026 | Enlace de la clase virtual opcional; matrícula con las clases en marcha hasta la última fecha del periodo | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.21 | 31/12/2026 | Enlace de la clase virtual opcional; matrícula con las clases en marcha hasta la última fecha del periodo; un solo formulario para el periodo del mes y el de Posgrado | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -411,13 +411,14 @@ Resultado esperado: el aula puede asignarse a los grupos presenciales.
 Finalidad: crear el periodo académico (mensual) y conducirlo por sus estados.
 
 1. Ingrese a **Oferta académica > Periodos** y pulse **Nuevo periodo**.
-2. Complete **Año**, **Número (mes o periodo)**, **Tipo de periodo** (**Mensual** o, para Posgrado, **Nivel completo**; no cambia después) y **Nombre**; las fechas de **Inicio de clases** y **Fin de clases**; **Matrícula desde** y **Matrícula hasta** (la matrícula no puede terminar después del fin de clases); opcionalmente **Matrícula extemporánea hasta** (posterior a «Matrícula hasta» y no posterior al fin de clases); y **Actas finales desde** y **Actas finales hasta**, que son los días en que el docente puede validar y cerrar el acta final.
-3. Guarde. El periodo se crea en estado **Planificado**.
+2. Complete **Año**, **Número de mes** y **Nombre**; las fechas de **Inicio de clases** y **Fin de clases**; **Matrícula desde** y **Matrícula hasta** (la matrícula no puede terminar después del fin de clases); opcionalmente **Matrícula extemporánea hasta** (posterior a «Matrícula hasta» y no posterior al fin de clases); y **Actas finales desde** y **Actas finales hasta**, que son los días en que el docente puede validar y cerrar el acta final.
+3. Si ese mes también empiezan grupos de Posgrado, marque **Este mes también empiezan grupos de Posgrado** y complete **Fin de clases de Posgrado** (se proponen tres meses y puede cambiarse) y las fechas de **Actas de Posgrado**. El sistema crea además el periodo «Posgrado: …», con el mismo inicio y las mismas fechas de matrícula. Jóvenes y Adultos y Niños comparten el periodo del mes. Los grupos de Posgrado que ya venían estudiando siguen en su periodo: no se crea otro para ellos. Si lo decide después, use **Agregar Posgrado** al editar el periodo.
+4. Pulse **Crear**. El periodo se crea en estado **Planificado**.
 
 Matrícula con clases en marcha: el inicio de clases no corta la matrícula. Un estudiante puede matricularse mientras no venza la última fecha de matrícula del periodo, aunque su grupo ya esté dictando clases; su asistencia cuenta desde el día en que se matricula. Para recibir estudiantes durante todo el periodo, ponga en **Matrícula hasta** la fecha de **Fin de clases** (sin recargo) o use **Matrícula extemporánea hasta** (con recargo). Un grupo cuya acta final ya se cerró no recibe más matrículas.
 
 Matrícula extemporánea: si el periodo la tiene, los grupos siguen abiertos a la matrícula hasta esa fecha. El pago de matrícula hecho en ese plazo debe incluir el recargo de **Configuración > Pagos > Configuración de pagos** (por ejemplo, S/ 10.00 + 20 % = S/ 12.00). Al validar un pago de matrícula por la tarifa sin recargo, el sistema pide la justificación del monto.
-4. Cuando corresponda, use en el listado los botones de cambio de estado, que siempre piden confirmación.
+5. Cuando corresponda, use en el listado los botones de cambio de estado, que siempre piden confirmación. **Abrir matrícula** e **Iniciar periodo** se aplican a la vez al periodo del mes y al de Posgrado que empiezan el mismo día; la confirmación lo indica. **Cerrar periodo** se hace por separado, porque terminan en fechas distintas.
 
 *Tabla 8. Estados del periodo*
 
@@ -442,8 +443,8 @@ Resultado esperado: el estado del periodo se actualiza en el listado.
 Finalidad: crear los grupos de cada ciclo y registrar sus horarios.
 
 1. Ingrese a **Oferta académica > Grupos** y pulse **Nuevo grupo**.
-2. En **Grupo**, elija el **Periodo** y el **Idioma y ciclo** (no cambian después de crear el grupo).
-3. Elija el **Programa** (se propone el programa por defecto, sección 4.5) y complete **Código de grupo**, **Modalidad** (del catálogo de modalidades, sección 3.6), **Acelerado** si corresponde, **Aula** y/o **Enlace de la clase virtual** según la modalidad (el enlace es opcional: regístrelo si es fijo y déjelo vacío si el docente comparte uno distinto en cada clase, por ejemplo en el grupo de WhatsApp), **Cupo máximo** y **Cupo mínimo de apertura**.
+2. En **Grupo**, elija el **Programa** (se propone el programa por defecto, sección 4.5), el **Periodo** (solo aparecen los del programa elegido que no están cerrados) y el **Idioma y ciclo**. El periodo y el ciclo no cambian después de crear el grupo.
+3. Complete **Código de grupo**, **Modalidad** (del catálogo de modalidades, sección 3.6), **Acelerado** si corresponde, **Aula** y/o **Enlace de la clase virtual** según la modalidad (el enlace es opcional: regístrelo si es fijo y déjelo vacío si el docente comparte uno distinto en cada clase, por ejemplo en el grupo de WhatsApp), **Cupo máximo** y **Cupo mínimo de apertura**.
 4. En **Horario**, pulse **Agregar día de clase** por cada día, con su **Día**, **Desde** y **Hasta**.
 5. En **Docente** (visible con el permiso «Gestionar docencia»), elija al docente o déjelo **Por asignar**. Solo aparecen los docentes activos habilitados para el idioma hasta el nivel del ciclo; si el docente registró su disponibilidad, el horario debe estar dentro de ella (sección 5.2).
 6. Pulse **Crear**. El grupo, su horario y su docente se guardan juntos: si el docente no puede tomar el grupo (por ejemplo, una sesión que se cruza con otro de sus grupos o que queda fuera de la disponibilidad que registró), el sistema muestra el motivo y no guarda nada. Se abre la ficha del grupo, que muestra al **Docente**; desde ella, **Asignar docente** o **Cambiar docente** lo asigna o reemplaza con las mismas reglas, y la sección **Horarios** permite agregar, editar o quitar días.
@@ -469,8 +470,8 @@ Un grupo **acelerado** cubre dos ciclos seguidos del mismo nivel con una sola no
 
 Un grupo de **nivel completo** (programa Posgrado) cubre todos los ciclos activos del nivel, con una sola acta y una sola nota por estudiante:
 
-1. Cree primero un periodo con **Tipo de periodo** «Nivel completo» y las fechas de los tres meses (sección 4.3). Puede empezar el mismo mes que un periodo mensual.
-2. En el grupo, elija ese periodo, el **primer ciclo del nivel** y el programa **Posgrado**. El formulario marca **Acelerado** y muestra los ciclos que cubre («Cubre el nivel completo: Intermedio I a Intermedio X.»).
+1. Al crear el periodo del mes en que empieza, marque **Este mes también empiezan grupos de Posgrado** (sección 4.3).
+2. En el grupo, elija el programa **Posgrado**, su periodo y el **primer ciclo del nivel**. El formulario marca **Acelerado** y muestra los ciclos que cubre («Cubre el nivel completo: Intermedio I a Intermedio X.»).
 3. Registre un sistema de evaluación con régimen **Nivel completo** (sección 3.3) para las notas de cada mes y su promedio final.
 
 - Al cerrar el acta, el récord muestra cada ciclo del nivel con la misma nota y las horas de cada uno. Quien aprueba completa el nivel y queda habilitado para el siguiente.

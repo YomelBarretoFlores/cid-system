@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Academico\Filament\Resources\Grupos\Schemas;
 
 use App\Modules\Academico\Data\DatosDeGrupo;
+use App\Modules\Academico\Enums\EstadoPeriodo;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Models\Aula;
 use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
 use App\Modules\Academico\Models\Modalidad;
+use App\Modules\Academico\Models\Periodo;
 use App\Modules\Academico\Models\Programa;
 use App\Modules\Docencia\Contracts\DocenteDelGrupo;
 use App\Modules\Docencia\Contracts\DocentesHabilitados;
@@ -53,12 +56,32 @@ final class GrupoForm
     private static function grupo(): array
     {
         return [
-            Select::make('periodo_id')
-                ->label('Periodo')
-                ->relationship('periodo', 'nombre')
+            Select::make('programa_id')
+                ->label('Programa')
+                ->relationship('programa', 'nombre', fn (Builder $query, ?Grupo $record): Builder => $query
+                    ->where(fn (Builder $disponibles): Builder => $disponibles->where('activo', true)->when($record?->programa_id, fn (Builder $q, int $actual): Builder => $q->orWhereKey($actual)))
+                    ->orderBy('nombre'))
+                ->default(fn (): ?int => Programa::query()->where('por_defecto', true)->value('id'))
                 ->preload()
                 ->required()
-                ->disabledOn('edit'),
+                ->live()
+                // A program without regular groups leaves nothing to choose.
+                ->afterStateUpdated(function (mixed $state, Get $get, Set $set): void {
+                    if (self::programa($state)?->regimen->admiteGrupo(false) === false) {
+                        $set('es_acelerado', true);
+                    }
+
+                    if (! array_key_exists(self::entero($get('periodo_id')), self::periodos($state))) {
+                        $set('periodo_id', null);
+                    }
+                })
+                ->helperText('Decide qué periodos se pueden elegir y si el grupo es regular, acelerado o cubre el nivel completo.'),
+            Select::make('periodo_id')
+                ->label('Periodo')
+                ->options(fn (Get $get, ?Grupo $record): array => self::periodos($get('programa_id'), $record))
+                ->required()
+                ->disabledOn('edit')
+                ->helperText('Solo aparecen los periodos del programa elegido que no están cerrados.'),
             Select::make('ciclo_id')
                 ->label('Idioma y ciclo')
                 ->relationship('ciclo', 'nombre', fn (Builder $query): Builder => $query
@@ -73,22 +96,6 @@ final class GrupoForm
                 ->live()
                 ->disabledOn('edit')
                 ->helperText('El periodo y el ciclo no cambian después de crear el grupo.'),
-            Select::make('programa_id')
-                ->label('Programa')
-                ->relationship('programa', 'nombre', fn (Builder $query, ?Grupo $record): Builder => $query
-                    ->where(fn (Builder $disponibles): Builder => $disponibles->where('activo', true)->when($record?->programa_id, fn (Builder $q, int $actual): Builder => $q->orWhereKey($actual)))
-                    ->orderBy('nombre'))
-                ->default(fn (): ?int => Programa::query()->where('por_defecto', true)->value('id'))
-                ->preload()
-                ->required()
-                ->live()
-                // A program without regular groups leaves nothing to choose.
-                ->afterStateUpdated(function (mixed $state, Set $set): void {
-                    if (self::programa($state)?->regimen->admiteGrupo(false) === false) {
-                        $set('es_acelerado', true);
-                    }
-                })
-                ->helperText('El régimen del programa decide si el grupo es regular, acelerado o cubre el nivel completo.'),
             TextInput::make('codigo')->label('Código de grupo')->required()->maxLength(20),
             Select::make('modalidad')
                 ->label('Modalidad')
@@ -245,7 +252,7 @@ final class GrupoForm
         $ciclo = $record->ciclo ?? Ciclo::query()->find(self::entero($get('ciclo_id')));
 
         if ($ciclo === null) {
-            return 'Cubre también el ciclo siguiente del mismo nivel.';
+            return self::programa($get('programa_id'))?->regimen->cubreNivel() === true ? 'Cubre todos los ciclos del nivel.' : 'Cubre también el ciclo siguiente del mismo nivel.';
         }
 
         if ($record->cubre_nivel ?? self::programa($get('programa_id'))?->regimen->cubreNivel() ?? false) {
@@ -257,6 +264,24 @@ final class GrupoForm
         $siguiente = $record->cicloHasta->nombre ?? Ciclo::query()->siguienteDelNivel($ciclo)->value('nombre');
 
         return $siguiente === null ? "{$ciclo->nombre} no tiene ciclo siguiente en su nivel." : "Cubre también: {$siguiente}";
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function periodos(mixed $programaId, ?Grupo $grupo = null): array
+    {
+        $programa = self::programa($programaId);
+
+        return Periodo::query()
+            ->where(fn (Builder $query): Builder => $query
+                ->where(fn (Builder $elegibles): Builder => $elegibles
+                    ->where('estado', '!=', EstadoPeriodo::Cerrado)
+                    ->when($programa, fn (Builder $q, Programa $elegido): Builder => $q->where('tipo', TipoDePeriodo::delPrograma($elegido->regimen))))
+                ->when($grupo?->periodo_id, fn (Builder $q, int $actual): Builder => $q->orWhere('id', $actual)))
+            ->orderByDesc('fecha_inicio')
+            ->pluck('nombre', 'id')
+            ->all();
     }
 
     private static function programa(mixed $id): ?Programa

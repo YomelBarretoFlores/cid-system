@@ -54,6 +54,6 @@ final class EditPeriodo extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return AccionesDePeriodo::cambiosDeEstado();
+        return [AccionesDePeriodo::agregarPosgrado(), ...AccionesDePeriodo::cambiosDeEstado()];
     }
 }

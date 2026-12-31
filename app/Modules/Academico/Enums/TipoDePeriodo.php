@@ -13,15 +13,12 @@ enum TipoDePeriodo: string
     {
         return match ($this) {
             self::Mensual => 'Mensual',
-            self::Nivel => 'Nivel completo',
+            self::Nivel => 'Posgrado (nivel completo)',
         };
     }
 
-    /**
-     * @return array<string, string>
-     */
-    public static function opciones(): array
+    public static function delPrograma(RegimenDePrograma $regimen): self
     {
-        return array_column(array_map(fn (self $tipo): array => [$tipo->value, $tipo->etiqueta()], self::cases()), 1, 0);
+        return $regimen->cubreNivel() ? self::Nivel : self::Mensual;
     }
 }

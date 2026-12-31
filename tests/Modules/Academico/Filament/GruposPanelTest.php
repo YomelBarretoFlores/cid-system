@@ -149,14 +149,12 @@ it('turns on the accelerated regime when Posgrado is chosen and creates its grou
     $this->actingAs($this->gestor);
 
     Livewire::test(CreateGrupo::class)
-        ->fillForm(formularioDeGrupo(['programa_id' => $posgrado->id]))
-        ->call('create')
-        ->assertNotified('Un grupo del programa Posgrado va en un periodo de nivel completo; Marzo 2027 es mensual.');
-
-    Livewire::test(CreateGrupo::class)
-        ->fillForm(formularioDeGrupo(['periodo_id' => $trimestre->id]))
+        ->fillForm(formularioDeGrupo())
+        ->assertFormFieldExists('periodo_id', fn (Select $campo): bool => $campo->getOptions() === [$this->periodo->id => 'Marzo 2027'])
         ->set('data.programa_id', $posgrado->id)
-        ->assertSchemaStateSet(['es_acelerado' => true])
+        ->assertSchemaStateSet(['es_acelerado' => true, 'periodo_id' => null])
+        ->assertFormFieldExists('periodo_id', fn (Select $campo): bool => $campo->getOptions() === [$trimestre->id => 'Posgrado: marzo a mayo'])
+        ->set('data.periodo_id', $trimestre->id)
         ->assertSee('Cubre el nivel completo:')
         ->call('create')
         ->assertHasNoFormErrors();
@@ -167,12 +165,28 @@ it('turns on the accelerated regime when Posgrado is chosen and creates its grou
     Livewire::test(ListGrupos::class)->assertTableColumnStateSet('programa.nombre', 'Posgrado', $grupo)->assertTableColumnStateSet('es_acelerado', 'Nivel completo', $grupo);
 });
 
+it('says a Posgrado group covers the whole level before its cycle is chosen', function (): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateGrupo::class)
+        ->set('data.programa_id', Programa::query()->where('codigo', 'POSGRADO')->value('id'))
+        ->assertSee('Cubre todos los ciclos del nivel.');
+});
+
+it('leaves the closed periods out of a new group', function (): void {
+    $this->periodo->update(['estado' => EstadoPeriodo::Cerrado]);
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateGrupo::class)->assertFormFieldExists('periodo_id', fn (Select $campo): bool => $campo->getOptions() === []);
+});
+
 it('refuses a regular group in Posgrado', function (): void {
     $this->actingAs($this->gestor);
 
     Livewire::test(CreateGrupo::class)
         ->fillForm(formularioDeGrupo())
         ->set('data.programa_id', Programa::query()->where('codigo', 'POSGRADO')->value('id'))
+        ->set('data.periodo_id', Periodo::factory()->create(['tipo' => 'nivel'])->id)
         ->set('data.es_acelerado', false)
         ->call('create')
         ->assertNotified('El programa Posgrado solo admite grupos acelerados.');

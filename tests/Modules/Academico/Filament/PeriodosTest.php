@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Modules\Academico\Actions\AgregarPeriodoDePosgrado;
+use App\Modules\Academico\Actions\AvanzarPeriodosDelMes;
 use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Enums\PermisoAcademico;
+use App\Modules\Academico\Enums\TipoDePeriodo;
 use App\Modules\Academico\Filament\Resources\Periodos\Pages\CreatePeriodo;
 use App\Modules\Academico\Filament\Resources\Periodos\Pages\EditPeriodo;
 use App\Modules\Academico\Filament\Resources\Periodos\Pages\ListPeriodos;
@@ -344,12 +347,91 @@ it('starts classes keeping the enrollment open until its last day and says until
         ->and($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::EnCurso);
 });
 
-it('creates a whole-level period in the month of a monthly one and refuses a second one of its kind', function (): void {
+it('creates the period of the month and the one of Posgrado from a single form, proposing three months', function (): void {
     $this->actingAs($this->gestor);
-    $trimestre = datosDePeriodo(['numero' => 3, 'tipo' => 'nivel', 'nombre' => 'Posgrado: marzo a mayo', 'fecha_fin' => '2027-05-31']);
 
-    Livewire::test(CreatePeriodo::class)->fillForm($trimestre)->call('create')->assertHasNoFormErrors();
-    Livewire::test(CreatePeriodo::class)->fillForm($trimestre)->call('create')->assertHasFormErrors(['numero' => PeriodoForm::PERIODO_REPETIDO]);
+    Livewire::test(CreatePeriodo::class)
+        ->fillForm(datosDePeriodo(['matricula_extemporanea_fin' => '2027-04-12']))
+        ->assertDontSee('Fin de clases de Posgrado')
+        ->set('data.con_posgrado', true)
+        ->assertSchemaStateSet(['posgrado_fecha_fin' => '2027-06-30'])
+        ->fillForm(['posgrado_fecha_fin' => '2027-07-09', 'posgrado_actas_inicio' => '2027-07-05', 'posgrado_actas_fin' => '2027-07-14'])
+        ->call('create')
+        ->assertHasNoFormErrors();
 
-    expect(Periodo::query()->where(['anio' => 2027, 'numero' => 3, 'tipo' => 'nivel'])->sole()->nombre)->toBe('Posgrado: marzo a mayo');
+    $mensual = Periodo::query()->where(['anio' => 2027, 'numero' => 4, 'tipo' => 'mensual'])->sole();
+
+    expect($mensual)->nombre->toBe('Abril 2027')->fecha_fin->toDateString()->toBe('2027-04-30')
+        ->and($mensual->delMismoMes())
+        ->nombre->toBe('Posgrado: Abril 2027 a Julio 2027')
+        ->tipo->toBe(TipoDePeriodo::Nivel)
+        ->estado->toBe(EstadoPeriodo::Planificado)
+        ->fecha_inicio->toDateString()->toBe('2027-04-01')
+        ->fecha_fin->toDateString()->toBe('2027-07-09')
+        ->matricula_inicio->toDateString()->toBe('2027-03-20')
+        ->matricula_fin->toDateString()->toBe('2027-04-05')
+        ->matricula_extemporanea_fin->toDateString()->toBe('2027-04-12')
+        ->actas_fin->toDateString()->toBe('2027-07-14');
 });
+
+it('creates neither period when the Posgrado dates are refused', function (array $cambios): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreatePeriodo::class)
+        ->fillForm(datosDePeriodo())
+        ->set('data.con_posgrado', true)
+        ->fillForm($cambios)
+        ->call('create');
+
+    expect(Periodo::query()->count())->toBe(1);
+})->with([
+    'without the end of classes' => [['posgrado_fecha_fin' => null]],
+    'ending before the enrollment' => [['posgrado_fecha_fin' => '2027-04-03']],
+    'acta dates without their end' => [['posgrado_actas_inicio' => '2027-06-28']],
+]);
+
+it('adds Posgrado later to a month that has none, once', function (): void {
+    $this->actingAs($this->gestor);
+    Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
+        ->mountAction('agregarPosgrado')
+        ->assertActionDataSet(['fecha_fin' => '2027-05-31'])
+        ->callMountedAction()
+        ->assertHasNoActionErrors()
+        ->assertNotified('Periodo de Posgrado creado');
+
+    expect($this->periodo->delMismoMes()?->nombre)->toBe('Posgrado: Marzo 2027 a Mayo 2027');
+    Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])->assertActionHidden('agregarPosgrado');
+    Livewire::test(EditPeriodo::class, ['record' => $this->periodo->delMismoMes()?->getRouteKey()])->assertActionHidden('agregarPosgrado');
+});
+
+it('opens and starts both periods of the month at once and closes only the chosen one', function (): void {
+    $posgrado = app(AgregarPeriodoDePosgrado::class)($this->periodo->id, ['fecha_fin' => '2027-05-31']);
+    $this->travelTo(CarbonImmutable::parse('2027-03-08 09:00', 'America/Lima'));
+    $this->actingAs($this->gestor);
+    $avanzar = fn (string $accion) => Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
+        ->assertActionExists($accion, fn ($boton): bool => str_contains((string) $boton->getModalDescription(), 'Se aplica también a «Posgrado: Marzo 2027 a Mayo 2027».') === ($accion !== 'cerrar'))
+        ->callAction($accion);
+    $estados = fn (): array => [$this->periodo->refresh()->estado, $posgrado->refresh()->estado];
+
+    $avanzar('abrirMatricula');
+    expect($estados())->toBe([EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::MatriculaAbierta]);
+
+    $avanzar('iniciarClases');
+    expect($estados())->toBe([EstadoPeriodo::EnCurso, EstadoPeriodo::EnCurso]);
+
+    $avanzar('cerrar');
+    expect($estados())->toBe([EstadoPeriodo::Cerrado, EstadoPeriodo::EnCurso]);
+});
+
+it('moves a period alone when the other one of the month starts another day or is in another state', function (array $cambios): void {
+    $posgrado = app(AgregarPeriodoDePosgrado::class)($this->periodo->id, ['fecha_fin' => '2027-05-31']);
+    $posgrado->update($cambios);
+
+    app(AvanzarPeriodosDelMes::class)($this->periodo->id, EstadoPeriodo::MatriculaAbierta);
+
+    expect($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::MatriculaAbierta)
+        ->and($posgrado->refresh()->estado)->toBe($cambios['estado'] ?? EstadoPeriodo::Planificado);
+})->with([
+    'another start' => [['fecha_inicio' => '2027-03-08']],
+    'another state' => [['estado' => EstadoPeriodo::EnCurso]],
+]);

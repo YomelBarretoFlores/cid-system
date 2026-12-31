@@ -88,6 +88,19 @@ final class Periodo extends Model
         return $this->hasMany(Grupo::class);
     }
 
+    public function delMismoMes(): ?self
+    {
+        return self::query()->where(['anio' => $this->anio, 'numero' => $this->numero])->where('tipo', '!=', $this->tipo)->first();
+    }
+
+    // The period of the month that moves along with this one: same start and still in the same state.
+    public function companero(): ?self
+    {
+        $otro = $this->delMismoMes();
+
+        return $otro?->estado === $this->estado && $otro->fecha_inicio->isSameDay($this->fecha_inicio) ? $otro : null;
+    }
+
     public function finDeMatricula(): CarbonImmutable
     {
         return $this->matricula_extemporanea_fin ?? $this->matricula_fin;
