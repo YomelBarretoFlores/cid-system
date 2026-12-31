@@ -202,6 +202,18 @@ it('creates a virtual group with its link and no classroom', function (): void {
         ->enlace_virtual->toBe('https://meet.example.test/b');
 });
 
+it('creates a virtual group leaving the link empty', function (): void {
+    $this->actingAs($this->gestor);
+
+    Livewire::test(CreateGrupo::class)
+        ->fillForm(formularioDeGrupo(['modalidad' => 'virtual', 'aula_id' => null, 'enlace_virtual' => null]))
+        ->assertSee('Opcional. Déjalo vacío si el docente comparte un enlace distinto en cada clase.')
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Grupo::query()->where('codigo', 'ING-03-B')->sole())->aula_id->toBeNull()->enlace_virtual->toBeNull();
+});
+
 it('edits a group through the action and refuses a quota below the enrolled students', function (): void {
     $this->actingAs($this->gestor);
 

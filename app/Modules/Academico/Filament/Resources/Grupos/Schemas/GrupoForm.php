@@ -113,7 +113,7 @@ final class GrupoForm
                 ->label('Enlace de la clase virtual')
                 ->url()
                 ->maxLength(255)
-                ->required(fn (Get $get): bool => self::esVirtual($get))
+                ->helperText('Opcional. Déjalo vacío si el docente comparte un enlace distinto en cada clase.')
                 ->visible(fn (Get $get): bool => self::modalidad($get)->usa_enlace ?? false),
             // Same limits as GuardarGrupo, so they show on the field instead of after saving.
             TextInput::make('cupo_maximo')->label('Cupo máximo')->integer()->maxValue(999)->required()
@@ -286,7 +286,6 @@ final class GrupoForm
         return $codigo === '' ? null : Modalidad::query()->where('codigo', $codigo)->first();
     }
 
-    // Without a classroom the class link is where the group meets.
     private static function esVirtual(Get $get): bool
     {
         $modalidad = self::modalidad($get);

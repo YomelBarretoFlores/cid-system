@@ -43,7 +43,7 @@ final readonly class ArmarHorarioSemanal
     {
         return new GrupoDelHorario(
             sprintf('%02d', $posicion), $posicion, $ficha->codigo, $ficha->idioma, $ficha->cicloNumero, $ficha->nivel, $ficha->modalidad,
-            $docente, $ficha->aula, $ficha->aulaCodigo, $ficha->enlaceVirtual, $ficha->horarioCompacto(),
+            $docente, $ficha->aula, $ficha->aulaCodigo, $ficha->enlaceVirtual, $ficha->horarioCompacto(), $ficha->enLinea,
         );
     }
 }

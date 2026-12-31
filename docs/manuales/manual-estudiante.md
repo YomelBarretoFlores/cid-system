@@ -317,7 +317,7 @@ Muestra sus matrículas por periodo, de la más reciente a la más antigua.
 3. Para obtener la ficha de matrícula del periodo, presione **Ficha de matrícula (PDF)**; se abre en una pestaña nueva.
 4. Para obtener la constancia de una matrícula, presione **Constancia (PDF)** en la columna **Documentos**; se abre en una pestaña nueva.
 
-**Resultado:** el documento PDF se abre en una pestaña nueva, listo para guardar o imprimir. Si el grupo es virtual, la columna **Aula** muestra el enlace **Clase virtual**. La **Condición** indica si cursa el ciclo por primera vez (**Regular**) o lo repite (**Repitente**); el **Estado** indica si la matrícula está **Activa** o **Retirada**. La **Constancia (PDF)** solo se ofrece para matrículas activas.
+**Resultado:** el documento PDF se abre en una pestaña nueva, listo para guardar o imprimir. Si el grupo es virtual, la columna **Aula** muestra el enlace **Clase virtual**; si el grupo no tiene un enlace fijo, indica «El docente comparte el enlace de cada clase.». La **Condición** indica si cursa el ciclo por primera vez (**Regular**) o lo repite (**Repitente**); el **Estado** indica si la matrícula está **Activa** o **Retirada**. La **Constancia (PDF)** solo se ofrece para matrículas activas.
 
 ![Figura 18. Pantalla «Mis matrículas»](figuras/mis-matriculas.png)
 

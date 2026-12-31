@@ -80,7 +80,7 @@ final class ModalidadResource extends Resource
                 Textarea::make('descripcion')->label('Descripción en la página pública')->maxLength(300)->rows(2)->columnSpanFull(),
                 TextEntry::make('codigo')->label('Código')->visibleOn('edit')->helperText('Se genera al crear y no cambia.'),
                 Toggle::make('usa_aula')->label('Se dicta en aula')->default(true)->disabledOn('edit')->helperText('No cambia después de crear la modalidad.'),
-                Toggle::make('usa_enlace')->label('Admite enlace de clase en línea')->default(false)->disabledOn('edit')->helperText('Sin aula, el enlace es obligatorio.'),
+                Toggle::make('usa_enlace')->label('Admite enlace de clase en línea')->default(false)->disabledOn('edit')->helperText('En cada grupo, el enlace es opcional.'),
                 Toggle::make('activo')->label('Disponible para grupos nuevos')->default(true),
             ]);
     }

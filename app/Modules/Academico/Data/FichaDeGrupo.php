@@ -36,6 +36,7 @@ final readonly class FichaDeGrupo
         public ?int $cicloNumeroHasta = null,
         public string $curriculo = '01',
         public string $cicloNombre = '',
+        public bool $enLinea = false,
     ) {}
 
     public static function desde(Grupo $grupo): self
@@ -60,7 +61,14 @@ final readonly class FichaDeGrupo
             cicloNumeroHasta: $grupo->cicloHasta?->numero,
             curriculo: $grupo->ciclo->idioma->curriculo,
             cicloNombre: $grupo->ciclo->nombre,
+            enLinea: $grupo->aula === null && ($grupo->enlace_virtual !== null || ! $grupo->modalidadDeDictado->usa_aula),
         );
+    }
+
+    // Where the group meets; an online group says so even when its teacher shares a new link for each class.
+    public function lugar(string $enLinea = 'Virtual', string $sinAula = 'Por asignar'): string
+    {
+        return $this->aula ?? ($this->enLinea ? $enLinea : $sinAula);
     }
 
     /**

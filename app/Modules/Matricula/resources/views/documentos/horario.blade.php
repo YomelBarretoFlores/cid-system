@@ -20,6 +20,8 @@
                         {{ $grupo->lugar() }}
                         @if ($grupo->enlaceVirtual !== null)
                             <br><a href="{{ $grupo->enlaceVirtual }}" target="_blank" rel="noopener noreferrer" class="enlace break-all">{{ $grupo->enlaceVirtual }}</a>
+                        @elseif ($grupo->enLinea)
+                            <br>El docente comparte el enlace de cada clase.
                         @endif
                     </td>
                     <td style="font-weight: bold;">Modalidad</td>

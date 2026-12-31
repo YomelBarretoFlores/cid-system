@@ -84,8 +84,21 @@ it('adds Sunday only when a class falls on it and keeps short gaps as empty rows
         ->and(array_slice(franjasLeidas($horario), 5, 3))->toBe(['09:30 - 10:00 6=[02] [VIRTUAL]', '10:00 - 10:30 ', '10:30 - 11:00 7=[01] [A-101]']);
 });
 
-it('names a course without classroom or link the same way in the course list and in the grid', function (): void {
+it('says a virtual course is virtual even without a fixed link, and who shares it', function (): void {
     Grupo::query()->where('codigo', 'ITA-1-M')->update(['enlace_virtual' => null]);
+
+    $horario = horarioDelPeriodo();
+
+    expect($horario->grupos[1]->lugar())->toBe('Virtual')
+        ->and($horario->franjas[0]->celdas[2][0]->etiqueta())->toBe('[02] [VIRTUAL]');
+
+    $this->actingAs($this->escenario['usuario'])->get(route('estudiante.reportes', ['ver' => 'horario']))
+        ->assertOk()->assertSeeText('El docente comparte el enlace de cada clase.');
+    $this->get(route('estudiante.matriculas'))->assertOk()->assertSeeText('El docente comparte el enlace de cada clase.');
+});
+
+it('names a face-to-face course without classroom the same way in the course list and in the grid', function (): void {
+    Grupo::query()->where('codigo', 'ITA-1-M')->update(['modalidad' => 'presencial', 'enlace_virtual' => null]);
 
     $horario = horarioDelPeriodo();
 

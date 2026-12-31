@@ -22,6 +22,7 @@ final readonly class GrupoDelHorario
         public ?string $aulaCodigo,
         public ?string $enlaceVirtual,
         public array $horarios,
+        public bool $enLinea,
     ) {}
 
     public function lugar(): string
@@ -37,6 +38,6 @@ final readonly class GrupoDelHorario
 
     private function sinAula(): string
     {
-        return $this->enlaceVirtual === null ? 'Por asignar' : 'Virtual';
+        return $this->enLinea ? 'Virtual' : 'Por asignar';
     }
 }

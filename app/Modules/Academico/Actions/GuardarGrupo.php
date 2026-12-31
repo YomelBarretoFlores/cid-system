@@ -92,7 +92,6 @@ final readonly class GuardarGrupo
             return;
         }
 
-        throw_if(blank($datos->enlaceVirtual), ReglaDeNegocioIncumplida::class, "Un grupo {$nombre} necesita el enlace de la clase.");
         throw_if($datos->aulaId !== null, ReglaDeNegocioIncumplida::class, "Un grupo {$nombre} no usa aula.");
     }
 

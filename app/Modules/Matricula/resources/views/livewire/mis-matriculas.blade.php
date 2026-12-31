@@ -58,7 +58,10 @@
                                         @elseif ($grupo->enlaceVirtual !== null)
                                             <a href="{{ $grupo->enlaceVirtual }}" target="_blank" rel="noopener noreferrer" class="enlace whitespace-nowrap">Clase virtual</a>
                                         @else
-                                            Por asignar
+                                            {{ $grupo->lugar('Clase virtual') }}
+                                            @if ($grupo->enLinea)
+                                                <span class="block text-[13px] text-apagado">El docente comparte el enlace de cada clase.</span>
+                                            @endif
                                         @endif
                                     </td>
                                     <td>{{ $docentes[$matricula->grupo_id] ?? 'Por asignar' }}</td>
@@ -93,7 +96,7 @@
                             </div>
                             <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13.5px]">
                                 <dt class="text-apagado">Horario</dt><dd>{{ implode(' · ', $grupo->horarioCompacto()) ?: 'Por confirmar' }}</dd>
-                                <dt class="text-apagado">Aula</dt><dd>{{ $grupo->aula ?? ($grupo->enlaceVirtual !== null ? 'Clase virtual' : 'Por asignar') }}</dd>
+                                <dt class="text-apagado">Aula</dt><dd>{{ $grupo->lugar('Clase virtual') }}</dd>
                                 <dt class="text-apagado">Docente</dt><dd>{{ $docentes[$matricula->grupo_id] ?? 'Por asignar' }}</dd>
                             </dl>
                             @if ($matricula->estado === EstadoMatricula::Activa)

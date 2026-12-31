@@ -67,12 +67,15 @@ it('saves a group in a new modality and shows its name to other modules and on t
     $this->get('/')->assertOk()->assertSeeText('Híbrida')->assertSeeText('Algunas semanas en aula y otras en línea.');
 });
 
-it('asks a modality without classroom for the class link and refuses a classroom', function (): void {
+it('refuses a classroom in a modality without one and leaves its class link optional', function (): void {
     app(GuardarModalidad::class)(null, ['nombre' => 'A distancia', 'descripcion' => null, 'orden' => 5, 'activo' => true, 'usa_aula' => false, 'usa_enlace' => true]);
 
-    expect(fn (): Grupo => app(GuardarGrupo::class)(grupoDeModalidad('a_distancia', null)))->toThrow(ReglaDeNegocioIncumplida::class, 'Un grupo a distancia necesita el enlace de la clase.')
-        ->and(fn (): Grupo => app(GuardarGrupo::class)(grupoDeModalidad('a_distancia', $this->aula->id, 'https://meet.test/x')))->toThrow(ReglaDeNegocioIncumplida::class, 'Un grupo a distancia no usa aula.')
-        ->and(app(GuardarGrupo::class)(grupoDeModalidad('a_distancia', null, 'https://meet.test/x'))->aula_id)->toBeNull();
+    expect(fn (): Grupo => app(GuardarGrupo::class)(grupoDeModalidad('a_distancia', $this->aula->id, 'https://meet.test/x')))->toThrow(ReglaDeNegocioIncumplida::class, 'Un grupo a distancia no usa aula.');
+
+    $grupo = app(GuardarGrupo::class)(grupoDeModalidad('a_distancia', null));
+
+    expect($grupo->enlace_virtual)->toBeNull()
+        ->and(app(DetalleDeGrupos::class)([$grupo->id])[$grupo->id]->lugar())->toBe('Virtual');
 });
 
 it('refuses an inactive or unknown modality for a new group but keeps it on the groups that have it', function (): void {

@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_30_110000_let_staff_edit_what_the_home_page_had_fixed` |
+| Última migración aplicada | `2026_12_31_100000_describe_the_class_link_as_optional` |
 
 **Convenciones:**
 
@@ -218,7 +218,7 @@ Oferta académica: grupo de un ciclo en un periodo, con modalidad, aula, cupos y
 | 6 | `codigo` | varchar(20) | No |  | Código del grupo; único dentro del periodo. |
 | 7 | `modalidad` | varchar(255) | No |  | Modalidad de dictado. Referencia a `aca_modalidades` por su código. Referencia a `aca_modalidades`. |
 | 8 | `es_acelerado` | boolean | No | `false` | Indica si el grupo es de régimen acelerado. |
-| 9 | `enlace_virtual` | varchar(255) | Sí |  | Enlace de la clase virtual. |
+| 9 | `enlace_virtual` | varchar(255) | Sí |  | Enlace fijo de la clase virtual; vacío si el docente comparte uno distinto en cada clase. |
 | 10 | `cupo_maximo` | smallint | No |  | Cupo máximo de estudiantes. |
 | 11 | `cupo_minimo` | smallint | No |  | Cupo mínimo para abrir el grupo. |
 | 12 | `matriculados` | smallint | No | `'0'` | Matriculados activos; las vacantes son cupo_maximo menos este valor. Solo lo cambia el sistema con bloqueo de fila. |
@@ -329,7 +329,7 @@ Modalidades de dictado que el CILN administra; cada grupo tiene una y el portal 
 | 2 | `codigo` | varchar(40) | No |  | Código único de la modalidad; se genera al crearla y no cambia. |
 | 3 | `nombre` | varchar(60) | No |  | Nombre único de la modalidad, como aparece en el portal y en los documentos. |
 | 4 | `descripcion` | text | Sí |  | Descripción que muestra la página pública. |
-| 5 | `usa_aula` | boolean | No |  | Indica si sus grupos se dictan en un aula; si no, el grupo necesita el enlace de la clase. |
+| 5 | `usa_aula` | boolean | No |  | Indica si sus grupos se dictan en un aula; si no, el grupo es en línea. |
 | 6 | `usa_enlace` | boolean | No |  | Indica si sus grupos admiten el enlace de una clase en línea. |
 | 7 | `activo` | boolean | No | `true` | Indica si se ofrece para grupos nuevos. |
 | 8 | `orden` | smallint | No | `'0'` | Orden en las listas y en la página pública. |

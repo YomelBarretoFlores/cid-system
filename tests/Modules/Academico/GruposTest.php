@@ -131,12 +131,17 @@ it('stores a virtual group with its link and no classroom', function (): void {
         ->cupo_maximo->toBe(40);
 });
 
+it('stores a virtual group without a fixed link, since the teacher may share a new one for each class', function (): void {
+    $grupo = app(GuardarGrupo::class)(datosDeGrupo(['modalidad' => 'virtual', 'aulaId' => null, 'enlaceVirtual' => null]));
+
+    expect($grupo->refresh())->modalidad->toBe('virtual')->aula_id->toBeNull()->enlace_virtual->toBeNull();
+});
+
 it('enforces the group rules with business errors', function (array $cambios, string $mensaje): void {
     expect(fn (): Grupo => app(GuardarGrupo::class)(datosDeGrupo($cambios)))
         ->toThrow(ReglaDeNegocioIncumplida::class, $mensaje)
         ->and(Grupo::query()->count())->toBe(0);
 })->with([
-    'virtual without link' => [['modalidad' => 'virtual', 'aulaId' => null, 'enlaceVirtual' => null], 'Un grupo virtual necesita el enlace de la clase.'],
     'virtual with classroom' => [['modalidad' => 'virtual', 'enlaceVirtual' => 'https://meet.example.test/x'], 'Un grupo virtual no usa aula.'],
     'face-to-face without classroom' => [['aulaId' => null], 'Un grupo presencial necesita un aula.'],
     'blended without classroom' => [['modalidad' => 'semipresencial', 'aulaId' => null], 'Un grupo semipresencial necesita un aula.'],

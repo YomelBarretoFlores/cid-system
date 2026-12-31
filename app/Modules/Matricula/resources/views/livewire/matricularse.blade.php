@@ -140,7 +140,7 @@
                                                 @endforelse
                                             </td>
                                             <td>{{ $grupo->modalidad }}{{ $grupo->esAcelerado ? ' · Acelerado' : '' }}</td>
-                                            <td>{{ $grupo->aula ?? ($grupo->enlaceVirtual !== null ? 'Virtual' : 'Por asignar') }}</td>
+                                            <td>{{ $grupo->lugar() }}</td>
                                             <td id="grupo-{{ $grupo->id }}-vacantes" aria-live="polite" class="whitespace-nowrap tabular-nums">{{ $sinVacantes ? 'Sin vacantes' : $grupo->vacantesDisponibles }}</td>
                                         </tr>
                                     @endforeach
