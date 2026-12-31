@@ -113,7 +113,8 @@ it('shows every report instead of a tab that does not exist', function (): void 
 });
 
 it('shows the schedule and the approved cycles in their own tabs, reachable by link', function (): void {
-    ActasFinales::historial($this->escenario['persona'], 'Quechua', [[1, '13.00', 'aprobado']]);
+    // The page opens on the newest period, so the history belongs to an older one.
+    ActasFinales::historial($this->escenario['persona'], 'Quechua', [[1, '13.00', 'aprobado']], periodoId: Periodo::factory()->create(['anio' => 2025, 'fecha_inicio' => '2025-03-01', 'fecha_fin' => '2025-03-31', 'matricula_inicio' => '2025-02-15', 'matricula_fin' => '2025-03-05'])->id);
 
     $this->actingAs($this->escenario['usuario'])->get(route('estudiante.reportes', ['ver' => 'horario']))
         ->assertOk()
