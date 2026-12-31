@@ -16,8 +16,6 @@ use Filament\Support\Icons\Heroicon;
 
 final class AccionesDePeriodo
 {
-    private const string AL_INICIAR = 'Se cierra la matrícula y los grupos que llegaron a su cupo mínimo pasan a Cerrado.';
-
     /**
      * @return list<Action>
      */
@@ -32,9 +30,9 @@ final class AccionesDePeriodo
             self::transicion('iniciarClases', EstadoPeriodo::EnCurso, 'Iniciar periodo', 'Periodo en curso')
                 ->icon(Heroicon::OutlinedPlay)
                 ->color('info')
-                ->modalDescription(fn (Periodo $record): string => CambiarEstadoPeriodo::empiezaDespuesDeHoy($record)
-                    ? self::AL_INICIAR." Las clases siguen empezando el {$record->fecha_inicio->format('d/m/Y')}."
-                    : self::AL_INICIAR)
+                ->modalDescription(fn (Periodo $record): string => self::alIniciar($record).(CambiarEstadoPeriodo::empiezaDespuesDeHoy($record)
+                    ? " Las clases siguen empezando el {$record->fecha_inicio->format('d/m/Y')}."
+                    : ''))
                 ->after(fn (Periodo $record) => self::avisarGruposAbiertos($record)),
             self::transicion('volverAMatricula', EstadoPeriodo::MatriculaAbierta, 'Volver a matrícula abierta', 'Matrícula abierta otra vez')
                 ->icon(Heroicon::OutlinedArrowUturnLeft)
@@ -44,7 +42,7 @@ final class AccionesDePeriodo
             self::transicion('cerrar', EstadoPeriodo::Cerrado, 'Cerrar periodo', 'Periodo cerrado')
                 ->icon(Heroicon::OutlinedLockClosed)
                 ->color('warning')
-                ->modalDescription('Un periodo cerrado no puede volver a abrirse. Sus grupos cerrados pasan a Finalizado y los programados se cancelan.'),
+                ->modalDescription('Un periodo cerrado no puede volver a abrirse. Sus grupos cerrados, y los abiertos que llegaron a su cupo mínimo, pasan a Finalizado; los programados se cancelan.'),
         ];
     }
 
@@ -63,6 +61,13 @@ final class AccionesDePeriodo
             ->after(fn (Periodo $record): Periodo => $record->refresh());
     }
 
+    private static function alIniciar(Periodo $periodo): string
+    {
+        return $periodo->matriculaTerminada()
+            ? 'Los grupos que llegaron a su cupo mínimo pasan a Cerrado.'
+            : "La matrícula sigue abierta hasta el {$periodo->finDeMatricula()->format('d/m/Y')}; al terminar, los grupos que llegaron a su cupo mínimo pasan a Cerrado.";
+    }
+
     // A group below its minimum is a decision for staff: start it anyway or cancel it.
     private static function avisarGruposAbiertos(Periodo $periodo): void
     {
@@ -70,7 +75,7 @@ final class AccionesDePeriodo
             return;
         }
 
-        $abiertos = Grupo::query()->where('periodo_id', $periodo->id)->where('estado', EstadoGrupo::Abierto)->orderBy('codigo')->get(['codigo', 'matriculados', 'cupo_minimo']);
+        $abiertos = Grupo::query()->where('periodo_id', $periodo->id)->where('estado', EstadoGrupo::Abierto)->whereColumn('matriculados', '<', 'cupo_minimo')->orderBy('codigo')->get(['codigo', 'matriculados', 'cupo_minimo']);
 
         if ($abiertos->isEmpty()) {
             return;
@@ -78,7 +83,9 @@ final class AccionesDePeriodo
 
         $lista = $abiertos->map(fn (Grupo $grupo): string => "{$grupo->codigo} ({$grupo->matriculados} de {$grupo->cupo_minimo})")->implode(', ');
         Notification::make()->warning()->persistent()
-            ->title("Quedaron abiertos por no llegar a su cupo mínimo: {$lista}. Ciérralos para iniciarlos de todas formas, o cancélalos.")
+            ->title($periodo->matriculaTerminada()
+                ? "Quedaron abiertos por no llegar a su cupo mínimo: {$lista}. Ciérralos para iniciarlos de todas formas, o cancélalos."
+                : "Aún no llegan a su cupo mínimo: {$lista}. Siguen recibiendo matrículas hasta el {$periodo->finDeMatricula()->format('d/m/Y')}.")
             ->send();
     }
 }

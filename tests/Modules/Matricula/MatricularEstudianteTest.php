@@ -22,6 +22,7 @@ use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\ActasFinales;
 
 beforeEach(function (): void {
     Event::fake([EstudianteMatriculado::class]);
@@ -119,10 +120,23 @@ it('blocks a group whose enrollment is not open', function (Closure $cerrar): vo
 })->with([
     'group not opened' => [fn () => test()->grupo->update(['estado' => EstadoGrupo::Programado])],
     'group cancelled' => [fn () => test()->grupo->update(['estado' => EstadoGrupo::Cancelado])],
-    'period not in enrollment' => [fn () => test()->periodo->update(['estado' => EstadoPeriodo::EnCurso])],
+    'period closed' => [fn () => test()->periodo->update(['estado' => EstadoPeriodo::Cerrado])],
     'day after the window in Lima' => [fn () => test()->travelTo(enLima(test()->periodo->matricula_fin->addDay(), '00:30'))],
     'day before the window in Lima' => [fn () => test()->travelTo(enLima(test()->periodo->matricula_inicio->subDay(), '23:30'))],
 ]);
+
+it('enrolls a student in a group whose classes already started', function (): void {
+    $this->periodo->update(['estado' => EstadoPeriodo::EnCurso, 'fecha_inicio' => CarbonImmutable::today('America/Lima')->subDays(2)->toDateString()]);
+
+    expect(matricular()->refresh()->estado)->toBe(EstadoMatricula::Activa)
+        ->and($this->grupo->refresh()->matriculados)->toBe(1);
+});
+
+it('refuses a group whose acta is already closed, giving the vacancy back', function (): void {
+    ActasFinales::cerrarLaDe($this->grupo);
+
+    expectBloqueo(fn (): Matricula => matricular(), 'El acta final de este grupo ya se cerró; no recibe más matrículas.');
+});
 
 it('keeps enrollment open until the last day ends in Lima', function (): void {
     $this->travelTo(enLima($this->periodo->matricula_fin, '23:30'));

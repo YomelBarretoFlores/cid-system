@@ -290,14 +290,14 @@ Permite matricularse en un grupo del periodo abierto. El sistema revisa automát
 
 | Requisito | Qué verifica el sistema |
 |---|---|
-| Periodo de matrícula abierto | Que la fecha actual esté dentro del plazo de matrícula del periodo o, si el periodo lo tiene, del plazo de matrícula extemporánea (el pago de matrícula lleva un recargo). La página de inicio muestra ambas fechas. |
+| Periodo de matrícula abierto | Que la fecha actual esté dentro del plazo de matrícula del periodo o, si el periodo lo tiene, del plazo de matrícula extemporánea (el pago de matrícula lleva un recargo). El plazo puede seguir vigente aunque las clases ya hayan empezado. La página de inicio muestra ambas fechas. |
 | Ciclo que te corresponde | El ciclo que le toca en cada idioma: el ciclo 1 si recién empieza, el siguiente si aprobó el anterior, o el que resulta de un examen de clasificación, de reclasificación o de suficiencia. |
 | Pago de matrícula validado y sin usar | Que tenga al menos un pago de matrícula validado por el CILN que no se haya usado en otra matrícula. |
 | Grupos de tu ciclo con vacantes | Que exista al menos un grupo abierto de su ciclo con vacantes disponibles. |
 | Sin otra matrícula en el mismo ciclo y periodo | Que no tenga otra matrícula activa en el mismo ciclo del periodo. |
 
 4. En **Pago que se usará**, elija el **Pago de matrícula**.
-5. En **Elige tu grupo**, marque el grupo que prefiera según su horario, modalidad, aula y vacantes. Debajo verá el **Grupo elegido**.
+5. En **Elige tu grupo**, bajo el código de cada grupo verá su periodo y, si ya empezó, desde qué día está en clases. Marque el grupo que prefiera según su horario, modalidad, aula y vacantes. Debajo verá el **Grupo elegido**.
 6. Presione **Matricularme**.
 
 **Resultado:** se muestra el mensaje «Te matriculaste en el grupo …» con el código del grupo, y la matrícula aparece en **Mis matrículas**. Si algún requisito no se cumple, el sistema indica cuál falta y cómo resolverlo.

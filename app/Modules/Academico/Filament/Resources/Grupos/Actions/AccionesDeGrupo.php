@@ -21,8 +21,7 @@ final class AccionesDeGrupo
         return [
             self::transicion('abrir', EstadoGrupo::Abierto, 'Grupo abierto')
                 ->label(fn (Grupo $record): string => $record->estado === EstadoGrupo::Cerrado ? 'Reabrir' : 'Abrir')
-                // A group only opens in a period that takes enrollments; once classes start, the period goes back to enrollment instead.
-                ->visible(fn (Grupo $record): bool => $record->estado->puedeTransitarA(EstadoGrupo::Abierto) && $record->periodo->estado->admiteGruposAbiertos())
+                ->visible(fn (Grupo $record): bool => $record->estado->puedeTransitarA(EstadoGrupo::Abierto) && $record->periodo->admiteGruposAbiertos())
                 ->icon(Heroicon::OutlinedLockOpen)
                 ->color('success'),
             self::transicion('cerrar', EstadoGrupo::Cerrado, 'Grupo cerrado')

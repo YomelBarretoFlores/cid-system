@@ -40,8 +40,10 @@ final readonly class ListarOfertaPublica implements OfertaPublica
     private function conMatriculaAbierta(string $hoy): ?Periodo
     {
         return Periodo::query()
-            ->where('estado', EstadoPeriodo::MatriculaAbierta->value)
+            ->whereIn('estado', EstadoPeriodo::conMatricula())
             ->conMatriculaEn($hoy)
+            // The page shows one period: the next one, once its enrollment opens, before the one whose classes already started.
+            ->orderByRaw('estado = ?', [EstadoPeriodo::EnCurso->value])
             ->mensualesPrimero()
             ->orderBy('fecha_inicio')
             ->first();

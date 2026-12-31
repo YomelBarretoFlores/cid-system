@@ -33,10 +33,14 @@ enum EstadoPeriodo: string
         };
     }
 
-    /** A group opens only while its period is being prepared or taking enrollments. */
-    public function admiteGruposAbiertos(): bool
+    /**
+     * Students may join once classes started: the dates of the period, not its start, end the enrollment.
+     *
+     * @return list<self>
+     */
+    public static function conMatricula(): array
     {
-        return $this === self::Planificado || $this === self::MatriculaAbierta;
+        return [self::MatriculaAbierta, self::EnCurso];
     }
 
     public function siguiente(): ?self

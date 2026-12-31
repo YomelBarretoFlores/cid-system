@@ -8,6 +8,7 @@ use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Periodo;
+use App\Modules\Academico\Support\CierreDeGruposCompletos;
 use App\Modules\Docencia\Contracts\ClasesDictadasDelGrupo;
 use App\Shared\Support\Database\Transaccion;
 use App\Shared\Support\Exceptions\ReglaDeNegocioIncumplida;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 final readonly class CambiarEstadoPeriodo
 {
-    public function __construct(private CambiarEstadoGrupo $cambiarEstadoGrupo, private ClasesDictadasDelGrupo $clasesDictadasDelGrupo) {}
+    public function __construct(private CambiarEstadoGrupo $cambiarEstadoGrupo, private ClasesDictadasDelGrupo $clasesDictadasDelGrupo, private CierreDeGruposCompletos $cierreDeGruposCompletos) {}
 
     /**
      * @param  bool  $antesDelInicio  the user confirmed starting classes before the period start date
@@ -63,7 +64,10 @@ final readonly class CambiarEstadoPeriodo
             $this->asegurarFechaDeInicio($periodo);
         }
 
-        $this->cerrarGruposCompletos($periodo);
+        // Enrollment goes on until its last day, even with classes under way; the daily task closes the groups then.
+        if ($periodo->matriculaTerminada()) {
+            ($this->cierreDeGruposCompletos)($periodo);
+        }
     }
 
     // Undoes an early start: with the groups locked (the lock class recording takes) no class may exist yet; the period reopens first, since a group only reopens in a period with enrollment open.
@@ -83,18 +87,10 @@ final readonly class CambiarEstadoPeriodo
         $grupos->where('estado', EstadoGrupo::Cerrado)->each(fn (Grupo $grupo): Grupo => ($this->cambiarEstadoGrupo)($grupo->id, EstadoGrupo::Abierto));
     }
 
-    // Starting classes closes enrollment in the groups that reached their minimum; the others stay open for someone to start them anyway or cancel them.
-    private function cerrarGruposCompletos(Periodo $periodo): void
-    {
-        /** @var Collection<int, Grupo> $grupos */
-        $grupos = Grupo::query()->where('periodo_id', $periodo->id)->orderBy('id')->lockForUpdate()->get();
-
-        $grupos->filter(fn (Grupo $grupo): bool => $grupo->estado === EstadoGrupo::Abierto && $grupo->matriculados >= $grupo->cupo_minimo)
-            ->each(fn (Grupo $grupo): Grupo => ($this->cambiarEstadoGrupo)($grupo->id, EstadoGrupo::Cerrado));
-    }
-
     private function cerrarGrupos(Periodo $periodo): void
     {
+        ($this->cierreDeGruposCompletos)($periodo);
+
         // Period row first, then its groups in ID order, the order every group change of the period follows.
         /** @var Collection<int, Grupo> $grupos */
         $grupos = Grupo::query()->where('periodo_id', $periodo->id)->orderBy('id')->lockForUpdate()->get();

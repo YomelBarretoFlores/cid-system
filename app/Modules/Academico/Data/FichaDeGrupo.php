@@ -7,6 +7,7 @@ namespace App\Modules\Academico\Data;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
 use App\Shared\Ui\Formato;
+use Carbon\CarbonImmutable;
 
 final readonly class FichaDeGrupo
 {
@@ -37,6 +38,7 @@ final readonly class FichaDeGrupo
         public string $curriculo = '01',
         public string $cicloNombre = '',
         public bool $enLinea = false,
+        public ?CarbonImmutable $clasesDesde = null,
     ) {}
 
     public static function desde(Grupo $grupo): self
@@ -62,7 +64,13 @@ final readonly class FichaDeGrupo
             curriculo: $grupo->ciclo->idioma->curriculo,
             cicloNombre: $grupo->ciclo->nombre,
             enLinea: $grupo->aula === null && ($grupo->enlace_virtual !== null || ! $grupo->modalidadDeDictado->usa_aula),
+            clasesDesde: $grupo->periodo->fecha_inicio,
         );
+    }
+
+    public function clasesIniciadas(): bool
+    {
+        return $this->clasesDesde instanceof CarbonImmutable && $this->clasesDesde->toDateString() <= CarbonImmutable::today('America/Lima')->toDateString();
     }
 
     // Where the group meets; an online group says so even when its teacher shares a new link for each class.

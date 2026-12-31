@@ -60,7 +60,7 @@ it('hides groups that are not open for enrollment and languages that are inactiv
     'group scheduled' => [fn (Grupo $grupo) => $grupo->update(['estado' => EstadoGrupo::Programado])],
     'group closed' => [fn (Grupo $grupo) => $grupo->update(['estado' => EstadoGrupo::Cerrado])],
     'group cancelled' => [fn (Grupo $grupo) => $grupo->update(['estado' => EstadoGrupo::Cancelado])],
-    'period in progress' => [fn () => test()->periodo->update(['estado' => EstadoPeriodo::EnCurso])],
+    'period closed' => [fn () => test()->periodo->update(['estado' => EstadoPeriodo::Cerrado])],
     'window already over' => [fn () => test()->travelTo(test()->periodo->matricula_fin->addDays(2))],
     'language inactive' => [fn () => test()->ingles->update(['activo' => false])],
 ]);
@@ -95,6 +95,7 @@ it('describes each offered group with its schedule, classroom and live vacancies
         programa: 'Jóvenes y Adultos',
         cicloNumeroHasta: 2,
         cicloNombre: $this->inglesI->nombre,
+        clasesDesde: $this->periodo->fecha_inicio,
     )]);
 });
 

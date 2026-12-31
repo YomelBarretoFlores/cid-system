@@ -6,6 +6,7 @@ namespace App\Modules\Matricula\Support;
 
 use App\Modules\Academico\Contracts\OfertaDeMatricula;
 use App\Modules\Academico\Data\FichaDeGrupo;
+use App\Modules\Certificacion\Contracts\EstadosDeActas;
 use App\Modules\Matricula\Models\Habilitacion;
 use App\Modules\Matricula\Models\Matricula;
 use App\Modules\Pagos\Contracts\PagosValidadosDePersona;
@@ -18,6 +19,7 @@ final readonly class OpcionesDeMatricula
     public function __construct(
         private OfertaDeMatricula $ofertaDeMatricula,
         private PagosValidadosDePersona $pagosValidados,
+        private EstadosDeActas $estadosDeActas,
     ) {}
 
     /**
@@ -27,9 +29,12 @@ final readonly class OpcionesDeMatricula
      */
     public function oferta(?int $personaId): array
     {
-        return ($this->ofertaDeMatricula)(
+        $grupos = ($this->ofertaDeMatricula)(
             $personaId === null ? [] : Habilitacion::query()->where('persona_id', $personaId)->pluck('ciclo_id', 'idioma_id')->all(),
         );
+        $conActa = ($this->estadosDeActas)(array_column($grupos, 'id'));
+
+        return array_values(array_filter($grupos, fn (FichaDeGrupo $grupo): bool => ! isset($conActa[$grupo->id])));
     }
 
     /**

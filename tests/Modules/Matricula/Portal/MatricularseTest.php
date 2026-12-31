@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Models\Ciclo;
 use App\Modules\Academico\Models\Grupo;
 use App\Modules\Academico\Models\Horario;
@@ -14,7 +15,9 @@ use App\Modules\Pagos\Models\Concepto;
 use App\Modules\Pagos\Models\Pago;
 use App\Modules\Personas\Models\Persona;
 use App\Shared\Auth\Models\User;
+use Carbon\CarbonImmutable;
 use Livewire\Livewire;
+use Tests\Support\ActasFinales;
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();
@@ -39,6 +42,17 @@ it('shows the open groups of the enabled cycle in one formal table per language 
         ->assertSee('<table class="tabla-portal">', false)
         ->assertSee('wire:poll.15s.visible', false)
         ->assertDontSee('ING-II-A');
+});
+
+it('tells which period each group belongs to and when its classes started, and hides one with its acta closed', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-03-03 10:00', 'America/Lima'));
+    $this->periodo->update(['nombre' => 'Marzo 2027', 'estado' => EstadoPeriodo::EnCurso, 'matricula_inicio' => '2027-02-15', 'matricula_fin' => '2027-02-27', 'matricula_extemporanea_fin' => '2027-03-10', 'fecha_inicio' => '2027-03-01', 'fecha_fin' => '2027-03-31']);
+
+    $this->actingAs($this->user)->get(route('estudiante.matricula'))->assertOk()->assertSeeTextInOrder(['ING-I-A', 'Marzo 2027 · en clases desde el 1 de marzo']);
+
+    ActasFinales::cerrarLaDe($this->grupo);
+
+    $this->get(route('estudiante.matricula'))->assertOk()->assertDontSeeText('ING-I-A');
 });
 
 it('marks a group without vacancies and disables its choice', function (): void {

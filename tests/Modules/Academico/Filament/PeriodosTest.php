@@ -313,16 +313,34 @@ it('sets a late enrollment window after the regular one and lists its end', func
 
 it('starts classes closing the groups that reached their minimum and names the ones left open', function (): void {
     $this->periodo->update(['estado' => EstadoPeriodo::MatriculaAbierta]);
+    $this->travelTo($this->periodo->matricula_fin->addDays(2));
     $completo = Grupo::factory()->for($this->periodo)->create(['codigo' => 'Grupo A', 'cupo_minimo' => 1, 'matriculados' => 1]);
     Grupo::factory()->for($this->periodo)->create(['codigo' => 'Grupo B', 'cupo_minimo' => 10, 'matriculados' => 3]);
     $this->actingAs($this->gestor);
 
     Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
-        ->assertActionExists('iniciarClases', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'Se cierra la matrícula y los grupos que llegaron a su cupo mínimo pasan a Cerrado.'))
+        ->assertActionExists('iniciarClases', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), 'Los grupos que llegaron a su cupo mínimo pasan a Cerrado.'))
         ->callAction('iniciarClases')
         ->assertNotified('Quedaron abiertos por no llegar a su cupo mínimo: Grupo B (3 de 10). Ciérralos para iniciarlos de todas formas, o cancélalos.');
 
     expect($completo->refresh()->estado)->toBe(EstadoGrupo::Cerrado)
+        ->and($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::EnCurso);
+});
+
+it('starts classes keeping the enrollment open until its last day and says until when', function (): void {
+    $this->periodo->update(['estado' => EstadoPeriodo::MatriculaAbierta]);
+    $this->travelTo($this->periodo->matricula_fin->subDay());
+    $hasta = $this->periodo->matricula_fin->format('d/m/Y');
+    $completo = Grupo::factory()->for($this->periodo)->create(['codigo' => 'Grupo A', 'cupo_minimo' => 1, 'matriculados' => 1]);
+    Grupo::factory()->for($this->periodo)->create(['codigo' => 'Grupo B', 'cupo_minimo' => 10, 'matriculados' => 3]);
+    $this->actingAs($this->gestor);
+
+    Livewire::test(EditPeriodo::class, ['record' => $this->periodo->getRouteKey()])
+        ->assertActionExists('iniciarClases', fn ($accion): bool => str_contains((string) $accion->getModalDescription(), "La matrícula sigue abierta hasta el {$hasta}"))
+        ->callAction('iniciarClases')
+        ->assertNotified("Aún no llegan a su cupo mínimo: Grupo B (3 de 10). Siguen recibiendo matrículas hasta el {$hasta}.");
+
+    expect($completo->refresh()->estado)->toBe(EstadoGrupo::Abierto)
         ->and($this->periodo->refresh()->estado)->toBe(EstadoPeriodo::EnCurso);
 });
 

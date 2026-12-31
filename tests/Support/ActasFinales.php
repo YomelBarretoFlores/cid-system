@@ -78,6 +78,14 @@ final class ActasFinales
         return $registrado;
     }
 
+    // A closed acta of the group itself, for the rules that only ask whether it exists.
+    public static function cerrarLaDe(Grupo $grupo): void
+    {
+        self::historial(Persona::factory()->create(), 'Francés', [[1, '15.00', 'aprobado']], 'abierta');
+        DB::table('cer_actas')->update(['grupo_id' => $grupo->id]);
+        DB::table('cer_actas')->update(['estado' => 'cerrada', 'validada_por' => User::factory()->create()->id, 'validada_en' => now()]);
+    }
+
     /**
      * Closed actas of past cycles for one student, without going through the teacher flow; the language gets the 4/4/4 plan unless it has its cycles already.
      *

@@ -1,4 +1,5 @@
 @use('App\Shared\Support\RotuloDeGrupo')
+@use('App\Shared\Ui\Formato')
 @php
     $conPago = $opcionesDePago !== [];
     $puedeMatricularse = $cumple['periodo'] && $cumple['pago'] && $cumple['grupos'];
@@ -130,7 +131,10 @@
                                                 <input type="radio" name="grupo" value="{{ $grupo->id }}" wire:model="grupo" aria-label="Elegir el grupo {{ $grupo->codigo }}" @disabled($sinVacantes)
                                                     x-on:change="eleccion = @js("{$grupo->codigo} · {$idioma}, ciclo {$grupo->cicloNumero}")" class="casilla size-4 focus:outline-none">
                                             </td>
-                                            <td class="font-semibold whitespace-nowrap">{{ $grupo->codigo }}</td>
+                                            <td class="whitespace-nowrap">
+                                                <span class="font-semibold">{{ $grupo->codigo }}</span>
+                                                <span class="block text-[13px] text-apagado">{{ $grupo->periodo }}{{ $grupo->clasesIniciadas() ? ' · en clases desde el '.Formato::diaDeMes($grupo->clasesDesde) : '' }}</span>
+                                            </td>
                                             <td class="whitespace-nowrap">{{ $grupo->etiquetaDeCiclos() }} · {{ $grupo->nivel }}</td>
                                             <td class="whitespace-nowrap">
                                                 @forelse ($grupo->horarioCompacto() as $horario)

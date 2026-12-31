@@ -17,7 +17,7 @@ final readonly class VerificarMatriculaExtemporanea implements MatriculaExtempor
         $dia = $fecha->toDateString();
 
         return Periodo::query()
-            ->whereIn('estado', [EstadoPeriodo::MatriculaAbierta, EstadoPeriodo::EnCurso])
+            ->whereIn('estado', EstadoPeriodo::conMatricula())
             ->where('matricula_fin', '<', $dia)
             ->where('matricula_extemporanea_fin', '>=', $dia)
             ->exists() && ! $this->enMatriculaRegular($dia);
@@ -27,7 +27,7 @@ final readonly class VerificarMatriculaExtemporanea implements MatriculaExtempor
     private function enMatriculaRegular(string $dia): bool
     {
         return Periodo::query()
-            ->where('estado', EstadoPeriodo::MatriculaAbierta)
+            ->whereIn('estado', EstadoPeriodo::conMatricula())
             ->where('matricula_inicio', '<=', $dia)
             ->where('matricula_fin', '>=', $dia)
             ->exists();

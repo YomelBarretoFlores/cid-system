@@ -17,8 +17,8 @@ beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2027-03-01 00:05', 'America/Lima'));
 });
 
-it('closes the open groups that reached their minimum when classes start and leaves the others open', function (): void {
-    $periodo = Periodo::factory()->create(['estado' => EstadoPeriodo::MatriculaAbierta]);
+it('closes the open groups that reached their minimum when classes start after the enrollment ended and leaves the others open', function (): void {
+    $periodo = Periodo::factory()->create(['estado' => EstadoPeriodo::MatriculaAbierta, 'matricula_fin' => '2027-02-28']);
     $completo = Grupo::factory()->for($periodo)->create(['cupo_minimo' => 2, 'matriculados' => 2]);
     $incompleto = Grupo::factory()->for($periodo)->create(['cupo_minimo' => 10, 'matriculados' => 3]);
     $programado = Grupo::factory()->for($periodo)->create(['estado' => EstadoGrupo::Programado, 'cupo_minimo' => 0]);
@@ -34,7 +34,7 @@ it('closes the open groups that reached their minimum when classes start and lea
 });
 
 it('starts on its start date a period nobody started, leaving the earlier and future ones', function (): void {
-    $hoy = Periodo::factory()->create(['nombre' => 'Marzo 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-03-01', 'fecha_fin' => '2027-03-31', 'matricula_inicio' => '2027-02-20', 'matricula_fin' => '2027-03-05']);
+    $hoy = Periodo::factory()->create(['nombre' => 'Marzo 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-03-01', 'fecha_fin' => '2027-03-31', 'matricula_inicio' => '2027-02-20', 'matricula_fin' => '2027-02-28']);
     $atrasado = Periodo::factory()->create(['nombre' => 'Febrero 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-02-01', 'fecha_fin' => '2027-02-28', 'matricula_inicio' => '2027-01-20', 'matricula_fin' => '2027-02-05']);
     $futuro = Periodo::factory()->create(['nombre' => 'Abril 2027', 'estado' => EstadoPeriodo::MatriculaAbierta, 'fecha_inicio' => '2027-04-01', 'fecha_fin' => '2027-04-30', 'matricula_inicio' => '2027-02-25', 'matricula_fin' => '2027-04-05']);
     $planificado = Periodo::factory()->create(['nombre' => 'Enero 2027', 'estado' => EstadoPeriodo::Planificado, 'fecha_inicio' => '2027-01-01', 'fecha_fin' => '2027-01-31', 'matricula_inicio' => '2026-12-20', 'matricula_fin' => '2027-01-05']);

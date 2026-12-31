@@ -7,6 +7,7 @@ namespace App\Modules\Matricula\Actions;
 use App\Modules\Academico\Contracts\ConsultaGruposDelCiclo;
 use App\Modules\Academico\Contracts\ReservaDeVacante;
 use App\Modules\Academico\Data\GrupoData;
+use App\Modules\Certificacion\Contracts\EstadosDeActas;
 use App\Modules\Matricula\Enums\CondicionMatricula;
 use App\Modules\Matricula\Enums\EstadoMatricula;
 use App\Modules\Matricula\Events\EstudianteMatriculado;
@@ -24,6 +25,7 @@ final readonly class MatricularEstudiante
         private VerificacionDePago $verificacionDePago,
         private ReservaDeVacante $reservaDeVacante,
         private ConsultaGruposDelCiclo $gruposDelCiclo,
+        private EstadosDeActas $estadosDeActas,
     ) {}
 
     public function __invoke(int $personaId, int $grupoId, int $pagoId): Matricula
@@ -42,6 +44,7 @@ final readonly class MatricularEstudiante
             }
 
             $grupo = ($this->reservaDeVacante)($grupoId);
+            $this->asegurarSinActa($grupoId);
             $this->asegurarHabilitacion($personaId, $grupo);
 
             $matricula = Matricula::query()->create([
@@ -56,6 +59,14 @@ final readonly class MatricularEstudiante
 
             return $matricula;
         });
+    }
+
+    // Closing the acta takes the same group lock as the vacancy, so nobody joins a group whose grades are already final.
+    private function asegurarSinActa(int $grupoId): void
+    {
+        if (($this->estadosDeActas)([$grupoId]) !== []) {
+            throw new ReglaDeNegocioIncumplida('El acta final de este grupo ya se cerró; no recibe más matrículas.');
+        }
     }
 
     private function reintento(Matricula $previa, int $personaId, int $grupoId): Matricula

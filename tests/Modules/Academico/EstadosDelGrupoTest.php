@@ -25,8 +25,8 @@ it('refuses to open a group that is missing its schedule, its teacher or a perio
         ->toThrow(ReglaDeNegocioIncumplida::class, $mensaje)
         ->and($this->grupo->refresh()->estado)->toBe(EstadoGrupo::Programado);
 })->with([
-    'nothing ready' => [fn (Grupo $grupo, Periodo $periodo) => $periodo->update(['estado' => EstadoPeriodo::EnCurso]),
-        'No se puede abrir el grupo ING-01-A: no tiene horario; no tiene docente asignado; su periodo Marzo 2027 está En curso y solo se abren grupos de periodos Planificados o con matrícula abierta.'],
+    'nothing ready' => [fn (Grupo $grupo, Periodo $periodo) => $periodo->update(['estado' => EstadoPeriodo::Cerrado]),
+        'No se puede abrir el grupo ING-01-A: no tiene horario; no tiene docente asignado; su periodo Marzo 2027 está Cerrado y solo se abren grupos de periodos Planificados o con matrícula abierta.'],
     'no schedule' => [OfertaAcademica::asignarDocente(...),
         'No se puede abrir el grupo ING-01-A: no tiene horario.'],
     'no teacher' => [fn (Grupo $grupo) => Horario::factory()->for($grupo)->create(),

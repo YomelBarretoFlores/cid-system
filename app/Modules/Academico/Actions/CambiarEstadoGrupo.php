@@ -7,6 +7,7 @@ namespace App\Modules\Academico\Actions;
 use App\Modules\Academico\Enums\EstadoGrupo;
 use App\Modules\Academico\Enums\EstadoPeriodo;
 use App\Modules\Academico\Models\Grupo;
+use App\Modules\Academico\Models\Periodo;
 use App\Modules\Docencia\Contracts\DocenteDelGrupo;
 use App\Modules\Docencia\Data\DocenteAsignado;
 use App\Shared\Support\Database\Transaccion;
@@ -53,12 +54,19 @@ final readonly class CambiarEstadoGrupo
         $faltantes = array_keys(array_filter([
             'no tiene horario' => ! $grupo->horarios()->exists(),
             'no tiene docente asignado' => ! ($this->docenteDelGrupo)($grupo->id) instanceof DocenteAsignado,
-            "su periodo {$periodo->nombre} está {$periodo->estado->etiqueta()} y solo se abren grupos de periodos Planificados o con matrícula abierta" => ! $periodo->estado->admiteGruposAbiertos(),
+            $this->motivoDelPeriodo($periodo) => ! $periodo->admiteGruposAbiertos(),
         ]));
 
         if ($faltantes !== []) {
             throw new ReglaDeNegocioIncumplida("No se puede abrir el grupo {$grupo->codigo}: ".implode('; ', $faltantes).'.');
         }
+    }
+
+    private function motivoDelPeriodo(Periodo $periodo): string
+    {
+        return $periodo->estado === EstadoPeriodo::EnCurso
+            ? "su periodo {$periodo->nombre} está En curso y su matrícula ya terminó"
+            : "su periodo {$periodo->nombre} está {$periodo->estado->etiqueta()} y solo se abren grupos de periodos Planificados o con matrícula abierta";
     }
 
     private function asegurarCupoMinimo(Grupo $grupo, bool $bajoElMinimo): void

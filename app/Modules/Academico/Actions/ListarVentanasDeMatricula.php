@@ -17,7 +17,7 @@ final readonly class ListarVentanasDeMatricula implements VentanasDeMatricula
         $hoy = CarbonImmutable::today('America/Lima')->toDateString();
 
         return array_values(Periodo::query()
-            ->whereIn('estado', [EstadoPeriodo::Planificado, EstadoPeriodo::MatriculaAbierta])
+            ->whereIn('estado', [EstadoPeriodo::Planificado, ...EstadoPeriodo::conMatricula()])
             ->conMatriculaPendienteDesde($hoy)
             ->orderBy('matricula_inicio')
             ->get()
@@ -26,7 +26,7 @@ final readonly class ListarVentanasDeMatricula implements VentanasDeMatricula
                 periodo: $periodo->nombre,
                 inicio: $periodo->matricula_inicio,
                 fin: $periodo->matricula_fin,
-                abierta: $periodo->estado === EstadoPeriodo::MatriculaAbierta && $periodo->matricula_inicio->toDateString() <= $hoy,
+                abierta: $periodo->estado !== EstadoPeriodo::Planificado && $periodo->matricula_inicio->toDateString() <= $hoy,
                 extemporaneaFin: $periodo->matricula_extemporanea_fin,
             ))
             ->all());

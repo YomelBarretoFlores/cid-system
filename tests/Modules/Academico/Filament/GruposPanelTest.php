@@ -291,6 +291,7 @@ it('offers each state change only where the transition is allowed', function ():
 
 it('hides open and reopen while the period of the group no longer takes enrollments', function (): void {
     $this->periodo->update(['estado' => EstadoPeriodo::EnCurso]);
+    $this->travelTo($this->periodo->matricula_fin->addDays(2));
     $programado = Grupo::factory()->create(['periodo_id' => $this->periodo->id, 'estado' => EstadoGrupo::Programado]);
     $cerrado = Grupo::factory()->create(['periodo_id' => $this->periodo->id, 'estado' => EstadoGrupo::Cerrado]);
     $this->actingAs($this->gestor);

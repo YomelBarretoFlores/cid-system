@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Academico\Actions\CerrarMatriculasTerminadas;
 use App\Modules\Academico\Actions\IniciarClasesPendientes;
 use App\Modules\Certificacion\Contracts\MatriculasAprobadas;
 use App\Modules\Matricula\Actions\ExpirarSolicitudesDeClasificacion;
@@ -26,10 +27,12 @@ Artisan::command('clasificacion:expirar', function (ExpirarSolicitudesDeClasific
     $this->info('Solicitudes de clasificación vencidas: '.$expirar());
 })->purpose('Mark placement test requests past their date as expired');
 
-Artisan::command('academico:iniciar-clases', function (IniciarClasesPendientes $iniciar): void {
+Artisan::command('academico:iniciar-clases', function (IniciarClasesPendientes $iniciar, CerrarMatriculasTerminadas $cerrar): void {
     $iniciados = $iniciar();
+    $terminadas = $cerrar();
     $this->info('Periodos iniciados: '.($iniciados === [] ? 'ninguno' : implode(', ', $iniciados)));
-})->purpose('Start the classes of the periods that begin today, closing the groups that reached their minimum');
+    $this->info('Matrículas terminadas: '.($terminadas === [] ? 'ninguna' : implode(', ', $terminadas)));
+})->purpose('Start the classes of the periods that begin today and close the complete groups of those whose enrollment ended');
 
 Artisan::command('matricula:recalcular-habilitaciones', function (MatriculasAprobadas $aprobadas, HabilitarCiclosSiguientes $habilitar): void {
     $this->info('Habilitaciones actualizadas: '.$habilitar($aprobadas()));

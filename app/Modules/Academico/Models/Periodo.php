@@ -88,6 +88,26 @@ final class Periodo extends Model
         return $this->hasMany(Grupo::class);
     }
 
+    public function finDeMatricula(): CarbonImmutable
+    {
+        return $this->matricula_extemporanea_fin ?? $this->matricula_fin;
+    }
+
+    public function matriculaTerminada(): bool
+    {
+        return $this->finDeMatricula()->toDateString() < CarbonImmutable::today('America/Lima')->toDateString();
+    }
+
+    // A group opens while its period is being prepared or taking enrollments, which may go on after classes start.
+    public function admiteGruposAbiertos(): bool
+    {
+        return match ($this->estado) {
+            EstadoPeriodo::Planificado, EstadoPeriodo::MatriculaAbierta => true,
+            EstadoPeriodo::EnCurso => ! $this->matriculaTerminada(),
+            EstadoPeriodo::Cerrado => false,
+        };
+    }
+
     protected function casts(): array
     {
         return [
