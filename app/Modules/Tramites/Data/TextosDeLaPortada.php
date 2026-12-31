@@ -6,6 +6,7 @@ namespace App\Modules\Tramites\Data;
 
 use App\Modules\Tramites\Enums\SeccionDePortada;
 use App\Modules\Tramites\Models\TextosDePortada;
+use App\Modules\Tramites\Support\InformacionDelCentro;
 
 final readonly class TextosDeLaPortada
 {
@@ -37,7 +38,8 @@ final readonly class TextosDeLaPortada
         public string $pie = self::PIE,
         public ?string $correo = null,
         public ?string $horarioAtencion = null,
-        public array $redes = [],
+        public array $redes = InformacionDelCentro::REDES,
+        public DatosDelCentro $centro = new DatosDelCentro,
     ) {}
 
     public static function desde(TextosDePortada $textos): self
@@ -53,6 +55,7 @@ final readonly class TextosDeLaPortada
             correo: $textos->correo,
             horarioAtencion: $textos->horario_atencion,
             redes: $textos->redes,
+            centro: DatosDelCentro::desde($textos),
         );
     }
 

@@ -21,7 +21,7 @@ final class VerVistaPreviaDePortada
             return redirect(EditarContenidoDePortada::getUrl(panel: 'admin'));
         }
 
-        return response()->view('tramites::vista-previa-de-portada', [...$portada->conTextos($borrador['textos']), 'fotoPendiente' => $borrador['fotoPendiente'], 'atajos' => $atajos(auth()->user())])
+        return response()->view('tramites::vista-previa-de-portada', [...$portada->conTextos($borrador['textos']), 'archivosPendientes' => $borrador['archivosPendientes'], 'atajos' => $atajos(auth()->user())])
             ->header('Cache-Control', 'private, no-store')
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }

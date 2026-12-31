@@ -2,8 +2,8 @@
 <x-layouts.base title="Vista previa de la portada" :indexable="false" :marco="false">
     <div role="status" class="border-b border-marino-900/20 bg-ambar-fondo px-4 py-2 text-center text-[14px] text-ambar-texto print:hidden">
         <strong class="font-semibold">Vista previa: los cambios aún no se guardaron.</strong>
-        @if ($fotoPendiente)
-            La foto nueva se mostrará después de guardar.
+        @if ($archivosPendientes)
+            Las fotos y archivos nuevos se mostrarán después de guardar.
         @endif
         Pulse «Editar» en una sección para volver a ella en el formulario; guarde en el panel para publicar.
     </div>

@@ -6,7 +6,6 @@ namespace App\Modules\Tramites\Support;
 
 use App\Modules\Tramites\Data\TextosDeLaPortada;
 use App\Modules\Tramites\Models\TextosDePortada;
-use Illuminate\Http\UploadedFile;
 
 // The unsaved panel texts kept in the editor's own session, so the preview tab shows them without touching the saved row.
 final class BorradorDePortada
@@ -14,26 +13,26 @@ final class BorradorDePortada
     private const string CLAVE = 'tramites.portada.borrador';
 
     /**
-     * A new photo is only stored on saving, so the preview keeps showing the saved one.
+     * A new file is only stored on saving, so the preview keeps showing the saved one.
      *
      * @param  array<string, mixed>  $estado  the form state, already checked by the form rules
      */
     public static function guardar(array $estado, TextosDeLaPortada $actuales): void
     {
-        $fotoNueva = $estado['foto_portada'] ?? null;
-        $fotoPendiente = $fotoNueva instanceof UploadedFile;
+        $conservar = fn (string $campo, ?string $actual): ?string => filled($estado[$campo] ?? null) ? $actual : null;
 
         session()->put(self::CLAVE, [
             'textos' => [
                 ...new LimpiezaDeTextosDePortada($actuales)->todo($estado),
-                'foto_portada' => $fotoPendiente ? $actuales->fotoPortada : FotoDePortada::elegida($fotoNueva, $actuales->fotoPortada),
+                'foto_portada' => $conservar('foto_portada', $actuales->fotoPortada),
+                'fut' => $conservar('fut', $actuales->centro->fut),
             ],
-            'foto_pendiente' => $fotoPendiente,
+            'archivos_pendientes' => ArchivosDePortada::hayPendientes($estado),
         ]);
     }
 
     /**
-     * @return array{textos: TextosDeLaPortada, fotoPendiente: bool}|null
+     * @return array{textos: TextosDeLaPortada, archivosPendientes: bool}|null
      */
     public static function leer(): ?array
     {
@@ -45,7 +44,7 @@ final class BorradorDePortada
 
         return [
             'textos' => TextosDeLaPortada::desde(new TextosDePortada()->forceFill($borrador['textos'])),
-            'fotoPendiente' => (bool) ($borrador['foto_pendiente'] ?? false),
+            'archivosPendientes' => (bool) ($borrador['archivos_pendientes'] ?? false),
         ];
     }
 }

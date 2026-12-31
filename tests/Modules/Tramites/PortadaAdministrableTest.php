@@ -56,7 +56,7 @@ it('shows today\'s cover, section titles and footer by default, with the address
         ->assertSeeText('Huaraz, Áncash. Idiomas extranjeros y lenguas originarias en ciclos por nivel.')
         ->assertSeeTextInOrder(['Dirección:', 'Prolongación Simón Bolívar S/N – Huaraz', 'Teléfono:', '043-640020 / Anexo 3105'])
         ->assertDontSeeText('Correo:')
-        ->assertDontSee('aria-label="Redes del centro"', false);
+        ->assertSeeInOrder(['aria-label="Redes del centro"', 'href="https://www.facebook.com/Cidunasam"'], false);
 });
 
 it('publishes the cover texts, section titles and footer saved in the panel', function (): void {

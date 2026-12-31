@@ -1,7 +1,6 @@
-@use('App\Modules\Tramites\Support\InformacionDelCentro')
 @use('Carbon\CarbonImmutable')
 <ol class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3 lg:gap-y-0">
-    @foreach (InformacionDelCentro::PROGRAMAS as $programa)
+    @foreach ($programas as $programa)
         @php($inicio = $programa['inicio'] === null ? null : CarbonImmutable::parse($programa['inicio'], 'America/Lima'))
         <li data-revelar style="--orden: {{ $loop->index }}" class="flex flex-col border border-marino-900/15 bg-white lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-0">
             <div class="flex flex-col gap-2 bg-marino-900 p-6 text-white">
@@ -32,7 +31,7 @@
                     <span class="font-display text-[26px] font-bold text-real-600 tabular-nums">{{ $programa['primerMes'] }}</span>
                 </p>
                 @if ($programa['inicio'] === null)
-                    <x-publico.boton variante="claro" :href="InformacionDelCentro::ENLACE_DE_WHATSAPP" rel="noopener">Pedir informes<span class="sr-only"> de {{ $programa['nombre'] }} por WhatsApp</span></x-publico.boton>
+                    <x-publico.boton variante="claro" :href="$whatsapp['enlace']" rel="noopener">Pedir informes<span class="sr-only"> de {{ $programa['nombre'] }} por WhatsApp</span></x-publico.boton>
                 @else
                     <x-publico.boton :href="route('estudiante.registro')">Matricularme<span class="sr-only"> en {{ $programa['nombre'] }}</span></x-publico.boton>
                 @endif
@@ -40,4 +39,4 @@
         </li>
     @endforeach
 </ol>
-<p class="max-w-[80ch] text-[15px] text-pretty text-marino-800">Para el ciclo acelerado, presente en la oficina del centro su recibo y una copia de su DNI con su número de WhatsApp. Nota mínima aprobatoria: {{ InformacionDelCentro::NOTA_MINIMA }}. Informes por WhatsApp: <a href="{{ InformacionDelCentro::ENLACE_DE_WHATSAPP }}" rel="noopener" class="font-semibold text-real-600 underline underline-offset-3 hover:text-marino-900">{{ InformacionDelCentro::WHATSAPP }}</a>.</p>
+<p class="max-w-[80ch] text-[15px] text-pretty text-marino-800">{{ $notaDeProgramas }} Informes por WhatsApp: <a href="{{ $whatsapp['enlace'] }}" rel="noopener" class="font-semibold text-real-600 underline underline-offset-3 hover:text-marino-900">{{ $whatsapp['numero'] }}</a>.</p>

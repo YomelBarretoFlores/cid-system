@@ -2,7 +2,6 @@
 @php
     use App\Modules\Tramites\Enums\SeccionDePortada;
     use App\Modules\Tramites\Support\FichasDeIdiomas;
-    use App\Modules\Tramites\Support\InformacionDelCentro;
     use App\Modules\Tramites\Support\SeccionesVisibles;
     use App\Shared\Ui\Formato;
     use Illuminate\Support\Arr;
@@ -16,7 +15,7 @@
         $grupo->vacantes === 0 => ['Sin vacantes', 'text-marino-900/80'],
         default => [$grupo->vacantes.($grupo->vacantes === 1 ? ' vacante' : ' vacantes'), $grupo->vacantes <= $umbralDePocasVacantes ? 'text-ambar-texto' : 'text-verde-texto'],
     };
-    $fichas = FichasDeIdiomas::de($idiomas, $otrosIdiomas, $grupos !== []);
+    $fichas = FichasDeIdiomas::de($idiomas, $otrosIdiomas, $idiomasAnunciados, $grupos !== []);
     $visibles = new SeccionesVisibles($apartados, $fechas !== []);
     $visible = $visibles->visible(...);
     $avisos = $oferta === null ? [] : [
@@ -25,13 +24,13 @@
             : 'Matrícula '.$oferta->periodo.' desde el '.Formato::diaDeMes($oferta->matriculaInicio),
         'Inicio de clases: '.Formato::diaDeMes($oferta->clasesInicio),
     ];
-    $hayProgramas = $visible('programas') && $vinculos === [];
+    $hayProgramas = $visible('programas') && ($vinculos === [] || $programasEditados);
     $accesos = array_filter([
         ['#requisitos', 'Matricularme', 'Pasos para inscribirse', $visible('requisitos')],
         ['#oferta', 'Ver horarios', 'Cursos por idioma y nivel', $visible('oferta')],
         ['#costos', 'Consultar costos', 'Matrícula, pensión y tasas', $visible('costos')],
         ['#tramites', 'Hacer un trámite', 'Constancias, certificados y exámenes', $visible('tramites')],
-        [RecursoPublico::url(InformacionDelCentro::FUT), 'Descargar el FUT', 'Formato de solicitud en PDF', $visible('tramites')],
+        [$fut, 'Descargar el FUT', 'Formato de solicitud en PDF', $visible('tramites')],
         [route('verificacion.documento'), 'Verificar', 'Constancias y certificados', true],
     ], fn (array $acceso): bool => $acceso[3]);
     $contenedor = 'mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8';
@@ -39,7 +38,7 @@
     $nota = 'text-[16px] leading-relaxed text-pretty text-marino-900/80';
     // The default title speaks of fees by link, which the published list does not split.
     $tituloDeCostos = $vinculos === [] && $apartados['costos']['titulo'] === SeccionDePortada::Costos->porDefecto()['titulo'] ? 'Costos y tarifas' : $apartados['costos']['titulo'];
-    $introduccionDeCostos = $vinculos === [] && $apartados['costos']['introduccion'] === SeccionDePortada::Costos->porDefecto()['introduccion'] ? InformacionDelCentro::LUGAR_DE_PAGO.' Luego registre su recibo en el portal y preséntelo en la oficina del Centro de Idiomas.' : $apartados['costos']['introduccion'];
+    $introduccionDeCostos = $vinculos === [] && $apartados['costos']['introduccion'] === SeccionDePortada::Costos->porDefecto()['introduccion'] ? $lugarDePago.' Luego registre su recibo en el portal y preséntelo en la oficina del Centro de Idiomas.' : $apartados['costos']['introduccion'];
     $tituloDeOferta = $grupos === [] && $apartados['oferta']['titulo'] === SeccionDePortada::Oferta->porDefecto()['titulo'] ? 'Horarios de los cursos' : $apartados['oferta']['titulo'];
     $numero = fn (int $indice): string => str_pad((string) ($indice + 1), 2, '0', STR_PAD_LEFT);
 @endphp
@@ -507,12 +506,12 @@
                         <p class="max-w-[480px] {{ $nota }}">{{ $apartados['empieza']['introduccion'] }}</p>
                     @endif
                     <dl class="flex flex-col border-t border-marino-900/15 text-[16px]">
-                        @foreach ([...$pie['contacto'], 'WhatsApp' => InformacionDelCentro::WHATSAPP] as $dato => $valor)
+                        @foreach ([...$pie['contacto'], 'WhatsApp' => $whatsapp['numero']] as $dato => $valor)
                             <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-marino-900/15 py-3">
                                 <dt class="text-plomo">{{ $dato }}</dt>
                                 <dd class="font-medium">
                                     @if ($dato === 'WhatsApp')
-                                        <a href="{{ InformacionDelCentro::ENLACE_DE_WHATSAPP }}" rel="noopener" class="text-real-600 underline underline-offset-3 hover:text-marino-900">{{ $valor }}</a>
+                                        <a href="{{ $whatsapp['enlace'] }}" rel="noopener" class="text-real-600 underline underline-offset-3 hover:text-marino-900">{{ $valor }}</a>
                                     @else
                                         {{ $valor }}
                                     @endif

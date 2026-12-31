@@ -8,7 +8,7 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 |---|---|
 | Gestor de base de datos | PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) |
 | Esquema | `public` |
-| Última migración aplicada | `2026_12_30_100100_create_tra_noticias_table` |
+| Última migración aplicada | `2026_12_30_110000_let_staff_edit_what_the_home_page_had_fixed` |
 
 **Convenciones:**
 
@@ -29,12 +29,12 @@ Este diccionario describe la base de datos del Sistema de Gestión Académica y 
 | Pagos | 6 | 64 |
 | Docencia | 12 | 102 |
 | Certificación | 10 | 138 |
-| Trámites | 10 | 119 |
+| Trámites | 10 | 126 |
 | Auditoría | 1 | 10 |
 | Parámetros del sistema | 1 | 17 |
 | Seguridad y control de acceso | 9 | 53 |
 | Infraestructura de la aplicación | 7 | 45 |
-| **Total** | **75** | **759** |
+| **Total** | **75** | **766** |
 
 ## 3. Académico (oferta académica)
 
@@ -2202,8 +2202,15 @@ Textos editables de la portada pública (nosotros, pasos, niveles, preguntas fre
 | 13 | `pie` | varchar(300) | No | `'Huaraz, Áncash. Idiomas extranjeros y lenguas originarias en ciclos por nivel.'` | Descripción del centro en el pie de página. |
 | 14 | `correo` | varchar(120) | Sí |  | Correo de contacto del pie de página; la dirección y el teléfono vienen de los datos institucionales. |
 | 15 | `horario_atencion` | varchar(150) | Sí |  | Horario de atención del pie de página. |
-| 16 | `redes` | jsonb | No | `'[]'` | Enlaces del pie de página (redes sociales, web): lista de {etiqueta, url}, solo https, hasta 6. |
+| 16 | `redes` | jsonb | No | `'[]'` | Enlaces de la sección de noticias y del pie de página (redes sociales, web): lista de {etiqueta, url}, solo https, hasta 6. |
 | 17 | `secciones` | jsonb | No | `'{"ruta": {"titulo": "Ruta de aprendizaje", "visible": true, "etiqueta": "Plan de estudios", "introduccion": "Cada nivel agrupa varios ciclos. El estudiante avanza de un ciclo al siguiente al aprobarlo."}, "centro": {"titulo": "Idiomas para la universidad y la región", "visible": true, "etiqueta": "El centro", "introduccion": null}, "costos": {"titulo": "Costos según su vínculo con la UNASAM", "visible": true, "etiqueta": "TUPA / TUSNE", "introduccion": "Pague en el Banco de la Nación, Págalo.pe o la caja de la universidad y registre su recibo en el portal."}, "fechas": {"titulo": "Fechas del periodo", "visible": true, "etiqueta": "Calendario", "introduccion": null}, "oferta": {"titulo": "Horarios y vacantes", "visible": true, "etiqueta": "Oferta", "introduccion": null}, "empieza": {"titulo": "Matrícula en línea", "visible": true, "etiqueta": "Huaraz, Áncash", "introduccion": "Cree su cuenta, registre su pago y elija su horario. El CILN valida su recibo y su ficha de matrícula se descarga al instante."}, "idiomas": {"titulo": "Idiomas", "visible": true, "etiqueta": "Oferta académica", "introduccion": "Cada idioma se estudia por ciclos, organizados en niveles. Al aprobar un nivel se solicita el certificado correspondiente."}, "preguntas": {"titulo": "Preguntas frecuentes", "visible": true, "etiqueta": "Orientación", "introduccion": "Lo que más consultan los postulantes y estudiantes del CILN."}, "requisitos": {"titulo": "Cómo matricularse", "visible": true, "etiqueta": "Matrícula", "introduccion": "Todo el proceso es en línea: cree su cuenta, registre su pago y elija un grupo con vacantes."}, "clasificacion": {"titulo": "¿Ya conoce el idioma?", "visible": true, "etiqueta": "Examen de clasificación", "introduccion": "Rinda el examen de clasificación y, según su resultado, empiece en un ciclo superior sin cursar desde el ciclo I."}}'` | Por sección de la portada (centro, idiomas, requisitos, oferta, clasificacion, ruta, costos, fechas, preguntas, empieza): {etiqueta, titulo, introduccion, visible}. |
+| 18 | `programas` | jsonb | Sí |  | Programas que se anuncian: lista de {nombre, para, inicio, dias, horario, duracion, modalidad, matricula, pension}; vacía usa los publicados con el sistema. |
+| 19 | `nota_programas` | varchar(400) | Sí |  | Nota al pie de los programas; vacía usa la publicada con el sistema. |
+| 20 | `whatsapp` | varchar(9) | Sí |  | Celular de informes por WhatsApp, 9 dígitos sin código de país; vacío usa el publicado con el sistema. |
+| 21 | `lugar_de_pago` | varchar(250) | Sí |  | Indicación de dónde pagar, en costos y trámites; vacía usa la publicada con el sistema. |
+| 22 | `tramites` | jsonb | Sí |  | Trámites que se explican: lista de {grupo, nombre, para, requisitos, costo, aviso}; vacía usa los publicados con el sistema. |
+| 23 | `fut` | varchar(255) | Sí |  | Ruta en el disco público (portada/) del FUT en PDF subido; vacía usa el incluido en el sistema. |
+| 24 | `idiomas` | jsonb | Sí |  | Idiomas que se anuncian: lista de {nombre, saludo, lugar, foto, ciclos}; vacía usa los publicados con el sistema. |
 
 **Llave primaria y restricciones únicas:**
 
@@ -2211,11 +2218,13 @@ Textos editables de la portada pública (nosotros, pasos, niveles, preguntas fre
 
 **Reglas de validación:**
 
+- `tra_textos_portada_centro_check`: `CHECK (((jsonb_typeof(programas) = 'array') AND (jsonb_typeof(tramites) = 'array') AND (jsonb_typeof(idiomas) = 'array')))`
 - `tra_textos_portada_estructura_check`: `CHECK (((jsonb_typeof(secciones) = 'object') AND (jsonb_typeof(redes) = 'array')))`
 - `tra_textos_portada_listas_check`: `CHECK (((jsonb_typeof(pasos_matricula) = 'array') AND (jsonb_typeof(pasos_clasificacion) = 'array') AND (jsonb_typeof(niveles) = 'array') AND (jsonb_typeof(preguntas) = 'array')))`
 - `tra_textos_portada_nosotros_check`: `CHECK ((btrim(nosotros) <> ''))`
 - `tra_textos_portada_portada_check`: `CHECK (((btrim((subtitulo)) <> '') AND (btrim((boton_principal)) <> '') AND (btrim((boton_secundario)) <> '') AND (btrim((pie)) <> '')))`
 - `tra_textos_portada_unica_check`: `CHECK ((id = 1))`
+- `tra_textos_portada_whatsapp_check`: `CHECK (((whatsapp) ~ '^9[0-9]{8}$'))`
 
 **Triggers:**
 

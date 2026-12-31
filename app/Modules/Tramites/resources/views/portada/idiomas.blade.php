@@ -1,12 +1,11 @@
-@use('App\Shared\Ui\RecursoPublico')
-@use('App\Modules\Tramites\Support\InformacionDelCentro')
+@use('App\Modules\Tramites\Support\IdiomasAnunciados')
 <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
     @foreach ($fichas as ['nombre' => $nombre, 'grupos' => $cantidad, 'datos' => $datos, 'resumen' => $resumen])
-        @php($oficial = InformacionDelCentro::idioma($nombre))
+        @php($oficial = IdiomasAnunciados::buscar($idiomasAnunciados, $nombre))
         <li data-idioma="{{ $nombre }}" class="flex min-w-0 flex-col gap-3">
             <div @class(['relative isolate flex aspect-[4/5] items-end overflow-hidden bg-marino-900 text-white'])>
-                @if ($oficial)
-                    <img src="{{ RecursoPublico::url($oficial['foto']) }}" alt="" width="508" height="635" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 ease-salida motion-safe:hover:scale-105">
+                @if ($oficial['foto'] ?? null)
+                    <img src="{{ $oficial['foto'] }}" alt="" width="508" height="635" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 ease-salida motion-safe:hover:scale-105">
                     <span aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-marino-950 via-marino-950/45 via-25% to-transparent to-50%"></span>
                 @endif
                 <p class="p-4 font-display text-[clamp(18px,2vw,26px)] leading-tight font-bold text-balance">{{ $oficial['saludo'] ?? $nombre }}</p>
@@ -30,7 +29,7 @@
             @if ($cantidad > 0 && $visible('oferta'))
                 <a href="#oferta" x-on:click="$dispatch('elegir-idioma', @js($nombre))" class="mt-auto self-start text-[15px] font-semibold text-real-600 underline underline-offset-3 hover:text-marino-900">Ver {{ $cantidad }} {{ $cantidad === 1 ? 'grupo' : 'grupos' }}<span class="sr-only"> de {{ $nombre }}</span></a>
             @elseif ($datos === [])
-                <a href="{{ InformacionDelCentro::ENLACE_DE_WHATSAPP }}" rel="noopener" class="mt-auto self-start text-[15px] font-semibold text-real-600 underline underline-offset-3 hover:text-marino-900">Consultar próxima apertura<span class="sr-only"> de {{ $nombre }}</span></a>
+                <a href="{{ $whatsapp['enlace'] }}" rel="noopener" class="mt-auto self-start text-[15px] font-semibold text-real-600 underline underline-offset-3 hover:text-marino-900">Consultar próxima apertura<span class="sr-only"> de {{ $nombre }}</span></a>
             @endif
         </li>
     @endforeach

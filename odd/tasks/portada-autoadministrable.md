@@ -13,12 +13,14 @@ Objetivo: que el personal del CILN cambie desde el panel lo que la web pública 
 
 ## Tasks
 - [x] T1 (S1, S7) Noticias · inline
-- [ ] T2 (S2, S7) Programas · inline
-- [ ] T3 (S3, S7) WhatsApp y redes · inline
-- [ ] T4 (S4, S7) Trámites, lugar de pago y FUT · inline
-- [ ] T5 (S5, S7) Idiomas · inline
-- [ ] T6 (S1-S7) Manual, diccionario, recorrido en el navegador y suite completa · inline
+- [x] T2 (S2, S7) Programas · inline
+- [x] T3 (S3, S7) WhatsApp y redes · inline
+- [x] T4 (S4, S7) Trámites, lugar de pago y FUT · inline
+- [x] T5 (S5, S7) Idiomas · inline
+- [x] T6 (S1-S7) Manual, diccionario, recorrido en el navegador y suite completa · inline
 
 ## Log
 - **L1** (2026-12-30) «Bien, ahora vamos para que la página sea automadministrable. Qué secciones falta?, veo que para noticias creo que no hay, qué otras más?» y, tras la propuesta con el orden de S1 a S5: «Sí, está bien, comienza.»
 - **2026-12-30** El correo por Gmail se respondió aparte y no forma parte de esta rama: espera la cuenta y la conformidad de la DSTI.
+- **2026-12-30** T1 en `ec41a656`; T2 a T5 en el commit siguiente (comparten formulario, limpieza y datos). Las columnas nuevas quedan vacías mientras el contenido sea el publicado con el sistema: guardar sin cambios no fija nada. Los programas editados se muestran aunque haya tarifas; los incluidos, no. Los enlaces de redes ahora también aparecen en el pie. Suite completa 3035/3035; `CostoPorHoraConcurrenteTest` falló una vez en una corrida anterior y pasó en tres repeticiones aisladas y en la corrida final (no se tocó ese código).
+- **2026-12-30** Pendiente al instalar: comprobar que GD del servidor escriba WebP y que `public/storage` exista.

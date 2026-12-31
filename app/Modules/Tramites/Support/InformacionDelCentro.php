@@ -4,25 +4,31 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Support;
 
-use Illuminate\Support\Str;
+use App\Modules\Tramites\Data\DatosDelCentro;
 
-// What the CILN has officially published (course list of December 2026, fee and requirement posters). The home shows
-// the programs, languages, schedules and fees below only while the catalogs of the system are empty.
+/**
+ * What the CILN has officially published (course list of December 2026, fee and requirement posters). The home shows the schedules
+ * and fees below only while the catalogs of the system are empty, and the rest until staff edit it in the panel.
+ *
+ * @phpstan-import-type Programa from DatosDelCentro
+ * @phpstan-import-type TramiteExplicado from DatosDelCentro
+ * @phpstan-import-type IdiomaAnunciado from DatosDelCentro
+ */
 final class InformacionDelCentro
 {
     public const string MES = 'diciembre de 2026';
 
     public const string FUT = 'documentos/fut-centro-de-idiomas.pdf';
 
-    /** @var list<array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string, lugar: string, coordenadas: array{float, float}}> cycles of the basic, intermediate and advanced levels */
+    /** @var list<IdiomaAnunciado> */
     public const array IDIOMAS = [
-        ['nombre' => 'Inglés', 'ciclos' => [10, 10, 6], 'saludo' => 'Hello', 'foto' => 'images/portada/idiomas/ingles.webp', 'lugar' => 'Estados Unidos', 'coordenadas' => [39.0, -98.0]],
-        ['nombre' => 'Francés', 'ciclos' => [6, 6, 6], 'saludo' => 'Bonjour', 'foto' => 'images/portada/idiomas/frances.webp', 'lugar' => 'Francia', 'coordenadas' => [48.9, 2.4]],
-        ['nombre' => 'Italiano', 'ciclos' => [4, 4, 4], 'saludo' => 'Ciao', 'foto' => 'images/portada/idiomas/italiano.webp', 'lugar' => 'Italia', 'coordenadas' => [41.9, 12.5]],
-        ['nombre' => 'Portugués', 'ciclos' => [6, 6, 6], 'saludo' => 'Olá', 'foto' => 'images/portada/idiomas/portugues.webp', 'lugar' => 'Brasil', 'coordenadas' => [-15.8, -47.9]],
-        ['nombre' => 'Quechua ancashino', 'ciclos' => [6, 6, 6], 'saludo' => 'Nuestra lengua está viva', 'foto' => 'images/portada/idiomas/quechua.webp', 'lugar' => 'Áncash, Perú', 'coordenadas' => [-9.53, -77.53]],
-        ['nombre' => 'Alemán', 'ciclos' => [6, 6, 6], 'saludo' => 'Hallo', 'foto' => 'images/portada/idiomas/aleman.webp', 'lugar' => 'Alemania', 'coordenadas' => [52.5, 13.4]],
-        ['nombre' => 'Japonés', 'ciclos' => null, 'saludo' => 'Konnichiwa', 'foto' => 'images/portada/idiomas/japones.webp', 'lugar' => 'Japón', 'coordenadas' => [35.7, 139.7]],
+        ['nombre' => 'Inglés', 'saludo' => 'Hello', 'lugar' => 'Estados Unidos', 'foto' => 'images/portada/idiomas/ingles.webp', 'ciclos' => [10, 10, 6]],
+        ['nombre' => 'Francés', 'saludo' => 'Bonjour', 'lugar' => 'Francia', 'foto' => 'images/portada/idiomas/frances.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Italiano', 'saludo' => 'Ciao', 'lugar' => 'Italia', 'foto' => 'images/portada/idiomas/italiano.webp', 'ciclos' => [4, 4, 4]],
+        ['nombre' => 'Portugués', 'saludo' => 'Olá', 'lugar' => 'Brasil', 'foto' => 'images/portada/idiomas/portugues.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Quechua ancashino', 'saludo' => 'Nuestra lengua está viva', 'lugar' => 'Áncash, Perú', 'foto' => 'images/portada/idiomas/quechua.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Alemán', 'saludo' => 'Hallo', 'lugar' => 'Alemania', 'foto' => 'images/portada/idiomas/aleman.webp', 'ciclos' => [6, 6, 6]],
+        ['nombre' => 'Japonés', 'saludo' => 'Konnichiwa', 'lugar' => 'Japón', 'foto' => 'images/portada/idiomas/japones.webp', 'ciclos' => null],
     ];
 
     /** @var array<string, list<array{string, string, string}>> level, hours and modality of each group */
@@ -68,38 +74,18 @@ final class InformacionDelCentro
         'Examen final' => '22 de diciembre',
     ];
 
-    /** @var list<array{nombre: string, para: string, inicio: string|null, datos: array<string, string>, primerMes: string}> */
+    /** @var list<Programa> */
     public const array PROGRAMAS = [
-        [
-            'nombre' => 'Inglés básico, ciclo regular',
-            'para' => 'Una hora y media por día, de lunes a viernes.',
-            'inicio' => '2027-01-04',
-            'datos' => ['Días' => 'Lunes a viernes', 'Horario' => '8:00 a 9:30 a. m. o 6:30 a 8:00 p. m.', 'Duración del nivel' => '10 meses', 'Modalidad' => 'Presencial', 'Matrícula' => 'S/ 20.00', 'Pensión mensual' => 'S/ 100.00'],
-            'primerMes' => 'S/ 120.00',
-        ],
-        [
-            'nombre' => 'Inglés básico, ciclo acelerado',
-            'para' => 'El nivel básico en la mitad del tiempo, los fines de semana.',
-            'inicio' => '2027-01-09',
-            'datos' => ['Días' => 'Sábados y domingos', 'Horario' => '8:00 a. m. a 3:30 p. m.', 'Duración del nivel' => '5 meses', 'Modalidad' => 'Presencial', 'Matrícula' => 'S/ 20.00', 'Pensión mensual' => 'S/ 200.00'],
-            'primerMes' => 'S/ 220.00',
-        ],
-        [
-            'nombre' => 'Idiomas para posgrado',
-            'para' => 'Inglés e italiano para el requisito de idioma de maestrías y doctorados.',
-            'inicio' => null,
-            'datos' => ['Días' => 'Lunes a viernes; inglés intermedio, sábados y domingos', 'Horario' => '7:00 a 10:00 p. m., de lunes a viernes', 'Duración del nivel' => '3 meses', 'Modalidad' => 'Virtual, con clases en vivo', 'Matrícula' => 'S/ 50.00', 'Pensión mensual' => 'S/ 240.00'],
-            'primerMes' => 'S/ 290.00',
-        ],
+        ['nombre' => 'Inglés básico, ciclo regular', 'para' => 'Una hora y media por día, de lunes a viernes.', 'inicio' => '2027-01-04', 'dias' => 'Lunes a viernes', 'horario' => '8:00 a 9:30 a. m. o 6:30 a 8:00 p. m.', 'duracion' => '10 meses', 'modalidad' => 'Presencial', 'matricula' => '20.00', 'pension' => '100.00'],
+        ['nombre' => 'Inglés básico, ciclo acelerado', 'para' => 'El nivel básico en la mitad del tiempo, los fines de semana.', 'inicio' => '2027-01-09', 'dias' => 'Sábados y domingos', 'horario' => '8:00 a. m. a 3:30 p. m.', 'duracion' => '5 meses', 'modalidad' => 'Presencial', 'matricula' => '20.00', 'pension' => '200.00'],
+        ['nombre' => 'Idiomas para posgrado', 'para' => 'Inglés e italiano para el requisito de idioma de maestrías y doctorados.', 'inicio' => null, 'dias' => 'Lunes a viernes; inglés intermedio, sábados y domingos', 'horario' => '7:00 a 10:00 p. m., de lunes a viernes', 'duracion' => '3 meses', 'modalidad' => 'Virtual, con clases en vivo', 'matricula' => '50.00', 'pension' => '240.00'],
     ];
 
     public const string LUGAR_DE_PAGO = 'Pague en la Tesorería del local central de la UNASAM: Av. Centenario N.° 200, Independencia, Huaraz.';
 
-    public const string NOTA_MINIMA = '15';
+    public const string NOTA_DE_PROGRAMAS = 'Para el ciclo acelerado, presente en la oficina del centro su recibo y una copia de su DNI con su número de WhatsApp. Nota mínima aprobatoria: 15.';
 
-    public const string WHATSAPP = '903 317 433';
-
-    public const string ENLACE_DE_WHATSAPP = 'https://wa.me/51903317433';
+    public const string WHATSAPP = '903317433';
 
     /** @var array<string, list<array{string, string}>> */
     public const array COSTOS = [
@@ -132,46 +118,23 @@ final class InformacionDelCentro
 
     private const string AVISO_DE_SUFICIENCIA = 'Escriba correctamente su celular y su correo en el FUT: el centro le avisará la fecha por llamada desde su teléfono fijo.';
 
-    /** @var array<string, list<array{nombre: string, para: string, requisitos: list<string>, costo: string, aviso?: string}>> */
+    /** @var list<TramiteExplicado> */
     public const array TRAMITES = [
-        'Constancias y certificados' => [
-            ['nombre' => 'Constancia de notas', 'para' => 'Paso 1. Acredita las notas de los ciclos aprobados de un nivel.', 'requisitos' => ['FUT', 'Copia simple del DNI, legible', 'Recibo de pago'], 'costo' => 'S/ 20.00 por nivel'],
-            ['nombre' => 'Certificado de estudios', 'para' => 'Paso 2. Acredita la culminación de un nivel; se solicita con la constancia de notas ya emitida.', 'requisitos' => ['FUT', 'Copia de la constancia de notas del nivel', 'Copia simple del DNI, legible', '2 fotografías tamaño carné por nivel, con terno y fondo blanco', 'Recibo de pago'], 'costo' => 'Básico S/ 50.00 · Intermedio S/ 60.00 · Avanzado S/ 70.00'],
-        ],
-        'Posgrado' => [
-            ['nombre' => 'Acreditación para posgrado', 'para' => 'Paso 1. Para los grados de maestría y doctorado.', 'requisitos' => ['FUT, indicando la mención del grado de maestría o doctorado', 'Copia simple del DNI, legible', 'Recibo de pago'], 'costo' => 'S/ 50.00 por nivel'],
-            ['nombre' => 'Certificado de estudios para posgrado', 'para' => 'Paso 2. Se solicita con la acreditación ya emitida.', 'requisitos' => ['FUT', 'Copia de la acreditación', 'Copia simple del DNI, legible', '2 fotografías tamaño carné por nivel, a color, con terno y fondo blanco', 'Recibo de pago'], 'costo' => 'Básico S/ 100.00 · Intermedio S/ 110.00 · Avanzado S/ 120.00'],
-        ],
-        'Exámenes' => [
-            ['nombre' => 'Examen de clasificación', 'para' => 'Para alumnos nuevos que ya conocen el idioma.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 40.00'],
-            ['nombre' => 'Examen de reclasificación', 'para' => 'Para alumnos del centro que dejaron de estudiar dos meses o más.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 40.00'],
-            ['nombre' => 'Examen de suficiencia, pregrado', 'para' => 'Para demostrar el dominio de un nivel sin cursarlo.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 200.00 por nivel', 'aviso' => self::AVISO_DE_SUFICIENCIA],
-            ['nombre' => 'Examen de suficiencia, posgrado', 'para' => 'Para demostrar el dominio de un nivel exigido en maestrías y doctorados.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 320.00 por nivel', 'aviso' => self::AVISO_DE_SUFICIENCIA],
-        ],
-        'Otros' => [
-            ['nombre' => 'Media beca', 'para' => 'Se solicita con el FUT. La oficina del centro informa sobre las modalidades.', 'requisitos' => ['FUT, indicando la modalidad de la beca'], 'costo' => 'Informes en la oficina'],
-        ],
+        ['grupo' => 'Constancias y certificados', 'nombre' => 'Constancia de notas', 'para' => 'Paso 1. Acredita las notas de los ciclos aprobados de un nivel.', 'requisitos' => ['FUT', 'Copia simple del DNI, legible', 'Recibo de pago'], 'costo' => 'S/ 20.00 por nivel', 'aviso' => null],
+        ['grupo' => 'Constancias y certificados', 'nombre' => 'Certificado de estudios', 'para' => 'Paso 2. Acredita la culminación de un nivel; se solicita con la constancia de notas ya emitida.', 'requisitos' => ['FUT', 'Copia de la constancia de notas del nivel', 'Copia simple del DNI, legible', '2 fotografías tamaño carné por nivel, con terno y fondo blanco', 'Recibo de pago'], 'costo' => 'Básico S/ 50.00 · Intermedio S/ 60.00 · Avanzado S/ 70.00', 'aviso' => null],
+        ['grupo' => 'Posgrado', 'nombre' => 'Acreditación para posgrado', 'para' => 'Paso 1. Para los grados de maestría y doctorado.', 'requisitos' => ['FUT, indicando la mención del grado de maestría o doctorado', 'Copia simple del DNI, legible', 'Recibo de pago'], 'costo' => 'S/ 50.00 por nivel', 'aviso' => null],
+        ['grupo' => 'Posgrado', 'nombre' => 'Certificado de estudios para posgrado', 'para' => 'Paso 2. Se solicita con la acreditación ya emitida.', 'requisitos' => ['FUT', 'Copia de la acreditación', 'Copia simple del DNI, legible', '2 fotografías tamaño carné por nivel, a color, con terno y fondo blanco', 'Recibo de pago'], 'costo' => 'Básico S/ 100.00 · Intermedio S/ 110.00 · Avanzado S/ 120.00', 'aviso' => null],
+        ['grupo' => 'Exámenes', 'nombre' => 'Examen de clasificación', 'para' => 'Para alumnos nuevos que ya conocen el idioma.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 40.00', 'aviso' => null],
+        ['grupo' => 'Exámenes', 'nombre' => 'Examen de reclasificación', 'para' => 'Para alumnos del centro que dejaron de estudiar dos meses o más.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 40.00', 'aviso' => null],
+        ['grupo' => 'Exámenes', 'nombre' => 'Examen de suficiencia, pregrado', 'para' => 'Para demostrar el dominio de un nivel sin cursarlo.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 200.00 por nivel', 'aviso' => self::AVISO_DE_SUFICIENCIA],
+        ['grupo' => 'Exámenes', 'nombre' => 'Examen de suficiencia, posgrado', 'para' => 'Para demostrar el dominio de un nivel exigido en maestrías y doctorados.', 'requisitos' => ['FUT', 'Recibo de pago', 'Copia de DNI'], 'costo' => 'S/ 320.00 por nivel', 'aviso' => self::AVISO_DE_SUFICIENCIA],
+        ['grupo' => 'Otros', 'nombre' => 'Media beca', 'para' => 'Se solicita con el FUT. La oficina del centro informa sobre las modalidades.', 'requisitos' => ['FUT, indicando la modalidad de la beca'], 'costo' => 'Informes en la oficina', 'aviso' => null],
     ];
 
-    /** @var array<string, string> */
+    /** @var list<array{etiqueta: string, url: string}> */
     public const array REDES = [
-        'Facebook' => 'https://www.facebook.com/Cidunasam',
-        'Instagram' => 'https://www.instagram.com/centro_de_idiomas_unasam',
-        'TikTok' => 'https://www.tiktok.com/@cid.unasam',
+        ['etiqueta' => 'Facebook', 'url' => 'https://www.facebook.com/Cidunasam'],
+        ['etiqueta' => 'Instagram', 'url' => 'https://www.instagram.com/centro_de_idiomas_unasam'],
+        ['etiqueta' => 'TikTok', 'url' => 'https://www.tiktok.com/@cid.unasam'],
     ];
-
-    /**
-     * The center may register a language under a longer or shorter name ("Quechua", "Inglés británico"), so the first word decides.
-     *
-     * @return array{nombre: string, ciclos: array{int, int, int}|null, saludo: string, foto: string, lugar: string, coordenadas: array{float, float}}|null
-     */
-    public static function idioma(string $nombre): ?array
-    {
-        return array_find(self::IDIOMAS, fn (array $idioma): bool => self::raiz($idioma['nombre']) === self::raiz($nombre));
-    }
-
-    private static function raiz(string $nombre): string
-    {
-        return Str::lower(Str::before(Str::ascii($nombre).' ', ' '));
-    }
 }

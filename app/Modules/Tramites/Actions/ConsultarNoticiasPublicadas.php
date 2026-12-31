@@ -7,7 +7,6 @@ namespace App\Modules\Tramites\Actions;
 use App\Modules\Tramites\Enums\DestinoDeNoticia;
 use App\Modules\Tramites\Models\Noticia;
 use App\Modules\Tramites\Support\ImagenDePortada;
-use App\Modules\Tramites\Support\InformacionDelCentro;
 use App\Shared\Ui\Formato;
 use Carbon\CarbonImmutable;
 
@@ -19,7 +18,7 @@ final readonly class ConsultarNoticiasPublicadas
     /**
      * @return list<NoticiaPublicada> plain arrays, most recent first: the cache of the page unserializes only the classes it allows
      */
-    public function __invoke(CarbonImmutable $dia): array
+    public function __invoke(CarbonImmutable $dia, string $enlaceDeWhatsapp): array
     {
         return array_values(Noticia::query()->publicadas($dia->toDateString())->get()->map(fn (Noticia $noticia): array => [
             'codigo' => $noticia->codigo,
@@ -27,7 +26,7 @@ final readonly class ConsultarNoticiasPublicadas
             'titulo' => $noticia->titulo,
             'detalle' => $noticia->detalle,
             'destino' => $noticia->destino?->value,
-            'url' => $this->url($noticia),
+            'url' => $this->url($noticia, $enlaceDeWhatsapp),
             'accion' => $noticia->accion,
             'afiches' => array_map(fn (array $afiche): array => [
                 'url' => ImagenDePortada::url($afiche['archivo']),
@@ -39,10 +38,10 @@ final readonly class ConsultarNoticiasPublicadas
         ])->all());
     }
 
-    private function url(Noticia $noticia): ?string
+    private function url(Noticia $noticia, string $enlaceDeWhatsapp): ?string
     {
         return match ($noticia->destino) {
-            DestinoDeNoticia::Whatsapp => InformacionDelCentro::ENLACE_DE_WHATSAPP,
+            DestinoDeNoticia::Whatsapp => $enlaceDeWhatsapp,
             DestinoDeNoticia::Horarios => '#oferta',
             DestinoDeNoticia::Ingresar => route('ingresar', absolute: false),
             DestinoDeNoticia::Enlace => $noticia->enlace,

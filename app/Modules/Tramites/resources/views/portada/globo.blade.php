@@ -1,7 +1,7 @@
-@use('App\Modules\Tramites\Support\InformacionDelCentro')
+@use('App\Modules\Tramites\Support\IdiomasAnunciados')
 @php
     $lugares = collect($fichas)
-        ->map(fn (array $ficha): ?array => ($oficial = InformacionDelCentro::idioma($ficha['nombre'])) === null ? null : [
+        ->map(fn (array $ficha): ?array => ($oficial = IdiomasAnunciados::buscar($idiomasAnunciados, $ficha['nombre'])) === null || $oficial['coordenadas'] === null ? null : [
             'nombre' => $ficha['nombre'], 'grupos' => $ficha['grupos'], 'resumen' => $ficha['resumen'],
             'saludo' => $oficial['saludo'], 'lugar' => $oficial['lugar'], 'coordenadas' => $oficial['coordenadas'],
         ])
@@ -46,7 +46,7 @@
                             @if ($lugar['grupos'] > 0 && $visible('oferta'))
                                 <a href="#oferta" x-on:click="$dispatch('elegir-idioma', @js($lugar['nombre']))" class="mt-1 text-[15px] font-semibold text-dorado-500 underline underline-offset-3 hover:text-white">Ver horarios ({{ $lugar['grupos'] }} {{ $lugar['grupos'] === 1 ? 'grupo' : 'grupos' }})</a>
                             @else
-                                <a href="{{ InformacionDelCentro::ENLACE_DE_WHATSAPP }}" rel="noopener" class="mt-1 text-[15px] font-semibold text-dorado-500 underline underline-offset-3 hover:text-white">Consultar próxima apertura</a>
+                                <a href="{{ $whatsapp['enlace'] }}" rel="noopener" class="mt-1 text-[15px] font-semibold text-dorado-500 underline underline-offset-3 hover:text-white">Consultar próxima apertura</a>
                             @endif
                         </div>
                     @endforeach

@@ -15,13 +15,14 @@ final class FichasDeIdiomas
     /**
      * @param  list<array{nombre: string, ciclos: int, grupos: int, horas: array{int, int}|null, modalidades: list<string>, matriculaDesde: string|null}>  $idiomas
      * @param  list<string>  $otrosIdiomas
+     * @param  list<array{nombre: string, ciclos: array{int, int, int}|null}>  $anunciados
      * @return list<array{nombre: string, grupos: int, datos: array<string, string>, resumen: string}>
      */
-    public static function de(array $idiomas, array $otrosIdiomas, bool $hayGruposPublicados): array
+    public static function de(array $idiomas, array $otrosIdiomas, array $anunciados, bool $hayGruposPublicados): array
     {
         return [
             ...array_map(self::registrado(...), $idiomas),
-            ...array_map(fn (string $nombre): array => self::publicado($nombre, $hayGruposPublicados), $otrosIdiomas),
+            ...array_map(fn (string $nombre): array => self::publicado($nombre, IdiomasAnunciados::buscar($anunciados, $nombre)['ciclos'] ?? null, $hayGruposPublicados), $otrosIdiomas),
         ];
     }
 
@@ -51,12 +52,11 @@ final class FichasDeIdiomas
     }
 
     /**
+     * @param  array{int, int, int}|null  $ciclos
      * @return array{nombre: string, grupos: int, datos: array<string, string>, resumen: string}
      */
-    private static function publicado(string $nombre, bool $hayGruposPublicados): array
+    private static function publicado(string $nombre, ?array $ciclos, bool $hayGruposPublicados): array
     {
-        $ciclos = InformacionDelCentro::idioma($nombre)['ciclos'] ?? null;
-
         return [
             'nombre' => $nombre,
             'grupos' => $hayGruposPublicados ? 0 : count(InformacionDelCentro::HORARIOS[$nombre] ?? []),

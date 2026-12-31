@@ -34,6 +34,7 @@ final class FormularioDeContenidoDePortada
             'boton_principal' => $textos->botonPrincipal, 'boton_secundario' => $textos->botonSecundario,
             'secciones' => $textos->secciones,
             'pie' => $textos->pie, 'correo' => $textos->correo, 'horario_atencion' => $textos->horarioAtencion, 'redes' => $textos->redes,
+            ...CamposDelCentro::estado($textos->centro),
         ];
     }
 
@@ -103,6 +104,9 @@ final class FormularioDeContenidoDePortada
     private static function contenido(SeccionDePortada $seccion): array
     {
         return match ($seccion) {
+            SeccionDePortada::Programas => CamposDelCentro::programas(),
+            SeccionDePortada::Idiomas => CamposDelCentro::idiomas(),
+            SeccionDePortada::Tramites => CamposDelCentro::tramites(),
             SeccionDePortada::Centro => [Textarea::make('nosotros')->label('Presentación del centro')->required()->maxLength(2000)->rows(5)
                 ->helperText('Separe los párrafos con una línea en blanco.')],
             SeccionDePortada::Requisitos => [self::pasos('pasos_matricula')],
@@ -128,7 +132,8 @@ final class FormularioDeContenidoDePortada
                 Textarea::make('pie')->label('Descripción del centro')->required()->maxLength(300)->rows(2),
                 TextInput::make('correo')->label('Correo de contacto')->email()->maxLength(120),
                 TextInput::make('horario_atencion')->label('Horario de atención')->maxLength(150),
-                Repeater::make('redes')->label('Enlaces (redes sociales, web)')->maxItems(LimpiezaDeTextosDePortada::MAXIMO_DE_REDES)->reorderable()->addActionLabel('Agregar enlace')
+                CamposDelCentro::whatsapp(),
+                Repeater::make('redes')->label('Enlaces (redes sociales, web)')->helperText('Se muestran en Noticias y en el pie de página.')->maxItems(LimpiezaDeTextosDePortada::MAXIMO_DE_REDES)->reorderable()->addActionLabel('Agregar enlace')
                     ->defaultItems(0)->columns(2)->schema([
                         TextInput::make('etiqueta')->label('Nombre')->required()->maxLength(40),
                         TextInput::make('url')->label('Dirección')->required()->url()->startsWith(['https://'])->maxLength(255),

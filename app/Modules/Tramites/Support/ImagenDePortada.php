@@ -24,7 +24,12 @@ final class ImagenDePortada
 
     public static function url(string $ruta): string
     {
-        return str_starts_with($ruta, self::INCLUIDAS) ? RecursoPublico::url($ruta) : Storage::disk(FotoDePortada::DISCO)->url($ruta);
+        return self::esIncluida($ruta) ? RecursoPublico::url($ruta) : Storage::disk(FotoDePortada::DISCO)->url($ruta);
+    }
+
+    public static function esIncluida(string $ruta): bool
+    {
+        return str_starts_with($ruta, self::INCLUIDAS);
     }
 
     public static function abrir(UploadedFile $archivo): GdImage
@@ -54,7 +59,7 @@ final class ImagenDePortada
      */
     public static function borrar(array $rutas): void
     {
-        $subidas = array_values(array_filter($rutas, fn (string $ruta): bool => ! str_starts_with($ruta, self::INCLUIDAS)));
+        $subidas = array_values(array_filter($rutas, fn (string $ruta): bool => ! self::esIncluida($ruta)));
 
         if ($subidas !== []) {
             Storage::disk(FotoDePortada::DISCO)->delete($subidas);

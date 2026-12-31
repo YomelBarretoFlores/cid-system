@@ -46,7 +46,7 @@ final class Noticia extends Model
 
     public function direccion(): string
     {
-        return route('portada').'#'.$this->codigo;
+        return rtrim(route('portada'), '/').'/#'.$this->codigo;
     }
 
     /**

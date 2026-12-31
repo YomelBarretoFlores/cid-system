@@ -23,7 +23,7 @@ final readonly class LimpiezaDeTextosDePortada
      */
     public function todo(array $datos): array
     {
-        return [...LimpiezaDeListasDePortada::de($datos), ...$this->portada($datos), ...$this->secciones($datos), ...$this->pie($datos)];
+        return [...LimpiezaDeListasDePortada::de($datos), ...$this->portada($datos), ...$this->secciones($datos), ...$this->pie($datos), ...LimpiezaDeDatosDelCentro::de($datos, $this->actuales->centro)];
     }
 
     /**

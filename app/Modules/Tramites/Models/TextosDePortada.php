@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Models;
 
+use App\Modules\Tramites\Data\DatosDelCentro;
 use App\Shared\Support\Eloquent\RenuevaContenidoPublico;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -26,9 +27,20 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $correo
  * @property string|null $horario_atencion
  * @property list<array{etiqueta: string, url: string}> $redes
+ * @property list<Programa>|null $programas
+ * @property string|null $nota_programas
+ * @property string|null $whatsapp
+ * @property string|null $lugar_de_pago
+ * @property list<TramiteExplicado>|null $tramites
+ * @property string|null $fut
+ * @property list<IdiomaAnunciado>|null $idiomas
+ *
+ * @phpstan-import-type Programa from DatosDelCentro
+ * @phpstan-import-type TramiteExplicado from DatosDelCentro
+ * @phpstan-import-type IdiomaAnunciado from DatosDelCentro
  */
 #[Table('tra_textos_portada')]
-#[Fillable(['nosotros', 'pasos_matricula', 'pasos_clasificacion', 'niveles', 'preguntas', 'foto_portada', 'subtitulo', 'boton_principal', 'boton_secundario', 'secciones', 'pie', 'correo', 'horario_atencion', 'redes'])]
+#[Fillable(['nosotros', 'pasos_matricula', 'pasos_clasificacion', 'niveles', 'preguntas', 'foto_portada', 'subtitulo', 'boton_principal', 'boton_secundario', 'secciones', 'pie', 'correo', 'horario_atencion', 'redes', 'programas', 'nota_programas', 'whatsapp', 'lugar_de_pago', 'tramites', 'fut', 'idiomas'])]
 #[WithoutIncrementing]
 final class TextosDePortada extends Model
 {
@@ -45,6 +57,9 @@ final class TextosDePortada extends Model
             'preguntas' => 'array',
             'secciones' => 'array',
             'redes' => 'array',
+            'programas' => 'array',
+            'tramites' => 'array',
+            'idiomas' => 'array',
         ];
     }
 }

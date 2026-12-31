@@ -75,17 +75,19 @@ final readonly class ContenidoDePortada
         $tarifas = ($this->tarifasVigentes)($ahora->startOfDay());
         $catalogo = ($this->catalogoDeModalidades)();
         $idiomas = $this->idiomas($grupos, $catalogo, $this->menorMonto($tarifas, TipoConcepto::Matricula));
-        $otrosIdiomas = $this->otrosIdiomas();
+        $otrosIdiomas = $this->otrosIdiomas($textos->centro->idiomas);
+        $presentacion = PresentacionDelCentro::de($textos->centro);
         $gruposConVacantes = count(array_filter($grupos, fn (GrupoOfertado $grupo): bool => $grupo->abierto && $grupo->vacantes > 0));
         $institucion = ($this->datosInstitucionales)();
         $parametros = ($this->parametrosDelSistema)();
 
         return [
             ...$this->textos($textos, $institucion),
+            ...$presentacion,
             'umbralDePocasVacantes' => $parametros->umbralPocasVacantes,
             'institucion' => ['universidad' => $institucion->universidad, 'centro' => $institucion->centro, 'ciudad' => $institucion->ciudad],
             'ahora' => $ahora,
-            'noticias' => ($this->noticiasPublicadas)($ahora),
+            'noticias' => ($this->noticiasPublicadas)($ahora, $presentacion['whatsapp']['enlace']),
             'oferta' => $oferta,
             'grupos' => $grupos,
             'modalidades' => $this->modalidades($grupos, $catalogo),
@@ -187,15 +189,16 @@ final readonly class ContenidoDePortada
     }
 
     /**
-     * The official languages the center has not registered yet; one it registered and retired stays out.
+     * The announced languages the center has not registered yet; one it registered and retired stays out.
      *
+     * @param  list<array{nombre: string}>  $anunciados
      * @return list<string>
      */
-    private function otrosIdiomas(): array
+    private function otrosIdiomas(array $anunciados): array
     {
-        $registrados = array_map(fn (IdiomaDelCatalogo $idioma): ?string => InformacionDelCentro::idioma($idioma->nombre)['nombre'] ?? null, ($this->catalogoDeIdiomas)());
+        $registrados = array_map(fn (IdiomaDelCatalogo $idioma): ?string => IdiomasAnunciados::buscar($anunciados, $idioma->nombre)['nombre'] ?? null, ($this->catalogoDeIdiomas)());
 
-        return array_values(array_diff(array_column(InformacionDelCentro::IDIOMAS, 'nombre'), $registrados));
+        return array_values(array_diff(array_column($anunciados, 'nombre'), $registrados));
     }
 
     /**
