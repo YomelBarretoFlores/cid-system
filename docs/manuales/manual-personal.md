@@ -1,7 +1,7 @@
 <!--
 titulo: Manual de Usuario – Personal del CILN
 sistema: Sistema de Gestión Académica y Administrativa del CILN
-version: 1.16
+version: 1.22
 fecha: diciembre de 2026
 autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 -->
@@ -32,6 +32,7 @@ autor: ELECTRODATA INGENIERIA & SISTEMAS S.A.C.
 | 1.19 | 25/12/2026 | Control de clases abre con el periodo en curso y muestra las 100 clases no dictadas más recientes si no se elige ningún filtro; el PDF de recaudación admite hasta 3000 operaciones | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.20 | 30/12/2026 | Noticias de la web con afiches, fechas y enlace para compartir; programas, WhatsApp, trámites, FUT e idiomas editables en Contenido de la portada | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 | 1.21 | 31/12/2026 | Enlace de la clase virtual opcional; matrícula con las clases en marcha hasta la última fecha del periodo; un solo formulario para el periodo del mes y el de Posgrado | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
+| 1.22 | 31/12/2026 | Nombres de los menús de acciones según la pantalla, búsqueda del ciclo por idioma al crear un grupo y qué compara la rentabilidad del tablero | ELECTRODATA INGENIERIA & SISTEMAS S.A.C. | CILN – UNASAM |
 
 # 1. INTRODUCCIÓN
 
@@ -443,12 +444,12 @@ Resultado esperado: el estado del periodo se actualiza en el listado.
 Finalidad: crear los grupos de cada ciclo y registrar sus horarios.
 
 1. Ingrese a **Oferta académica > Grupos** y pulse **Nuevo grupo**.
-2. En **Grupo**, elija el **Programa** (se propone el programa por defecto, sección 4.5), el **Periodo** (solo aparecen los del programa elegido que no están cerrados) y el **Idioma y ciclo**. El periodo y el ciclo no cambian después de crear el grupo.
+2. En **Grupo**, elija el **Programa** (se propone el programa por defecto, sección 4.5), el **Periodo** (solo aparecen los del programa elegido que no están cerrados) y el **Idioma y ciclo** (escriba el nombre del idioma para encontrarlo). El periodo y el ciclo no cambian después de crear el grupo.
 3. Complete **Código de grupo**, **Modalidad** (del catálogo de modalidades, sección 3.6), **Acelerado** si corresponde, **Aula** y/o **Enlace de la clase virtual** según la modalidad (el enlace es opcional: regístrelo si es fijo y déjelo vacío si el docente comparte uno distinto en cada clase, por ejemplo en el grupo de WhatsApp), **Cupo máximo** y **Cupo mínimo de apertura**.
 4. En **Horario**, pulse **Agregar día de clase** por cada día, con su **Día**, **Desde** y **Hasta**.
 5. En **Docente** (visible con el permiso «Gestionar docencia»), elija al docente o déjelo **Por asignar**. Solo aparecen los docentes activos habilitados para el idioma hasta el nivel del ciclo; si el docente registró su disponibilidad, el horario debe estar dentro de ella (sección 5.2).
 6. Pulse **Crear**. El grupo, su horario y su docente se guardan juntos: si el docente no puede tomar el grupo (por ejemplo, una sesión que se cruza con otro de sus grupos o que queda fuera de la disponibilidad que registró), el sistema muestra el motivo y no guarda nada. Se abre la ficha del grupo, que muestra al **Docente**; desde ella, **Asignar docente** o **Cambiar docente** lo asigna o reemplaza con las mismas reglas, y la sección **Horarios** permite agregar, editar o quitar días.
-7. Para conducir el grupo, use el menú **Estado** de su tarjeta en el listado (o de la cabecera de la página de edición) con las opciones **Abrir**, **Cerrar**, **Reabrir**, **Finalizar** o **Cancelar grupo**, que piden confirmación. Para abrir un grupo, este debe tener horario y docente asignado, y su periodo debe estar **Planificado**, en **Matrícula abierta** o **En curso** con la matrícula todavía vigente; **Abrir** y **Reabrir** no aparecen cuando ya venció la última fecha de matrícula (para recibir más estudiantes, amplíe esa fecha en el periodo). **Reabrir** sirve para un grupo que se cerró durante la matrícula y debe volver a recibir estudiantes. Si al cerrarlo no alcanza el cupo mínimo, el sistema pregunta si desea iniciarlo de todas formas. No se puede finalizar mientras la matrícula del periodo esté abierta.
+7. Para conducir el grupo, pulse los tres puntos de su tarjeta en el listado (o el menú **Estado** de la cabecera de la página de edición) y elija una de las opciones **Abrir**, **Cerrar**, **Reabrir**, **Finalizar** o **Cancelar grupo**, que piden confirmación. Para abrir un grupo, este debe tener horario y docente asignado, y su periodo debe estar **Planificado**, en **Matrícula abierta** o **En curso** con la matrícula todavía vigente; **Abrir** y **Reabrir** no aparecen cuando ya venció la última fecha de matrícula (para recibir más estudiantes, amplíe esa fecha en el periodo). **Reabrir** sirve para un grupo que se cerró durante la matrícula y debe volver a recibir estudiantes. Si al cerrarlo no alcanza el cupo mínimo, el sistema pregunta si desea iniciarlo de todas formas. No se puede finalizar mientras la matrícula del periodo esté abierta.
 
 *Tabla 9. Estados del grupo*
 
@@ -731,8 +732,8 @@ Resultado esperado: se muestra «Cuenta dada de baja». La persona ya no puede i
 Finalidad: registrar el resultado del examen de clasificación que solicita un estudiante.
 
 1. Ingrese a **Matrícula > Solicitudes de clasificación**. El listado muestra el estado de cada solicitud (**Pendiente de evaluación**, **Evaluado**, **Expirado** o **Pago anulado**) y la fecha en que vence (**Vence el**). Las solicitudes **Pendiente de evaluación** muestran el botón **Registrar resultado**.
-2. Pulse **Programar examen** e indique el **Día y hora**, el **Docente** (activo y habilitado para el idioma) y, si lo usa, el **N.º de registro o informe**. El estudiante ve el día, la hora y el docente en su portal. La fecha no puede pasar del vencimiento de la solicitud. Para cambiarla, use **Reprogramar examen**. Este paso es opcional: si el examen ya se tomó, pase al siguiente.
-3. Después del examen, pulse **Registrar resultado**.
+2. Pulse los tres puntos de la solicitud, elija **Programar examen** e indique el **Día y hora**, el **Docente** (activo y habilitado para el idioma) y, si lo usa, el **N.º de registro o informe**. El estudiante ve el día, la hora y el docente en su portal. La fecha no puede pasar del vencimiento de la solicitud. Para cambiarla, use **Reprogramar examen**. Este paso es opcional: si el examen ya se tomó, pase al siguiente.
+3. Después del examen, elija **Registrar resultado** en el mismo menú.
 4. Indique la **Fecha del examen**, el **Puntaje**, el **Ciclo asignado** y, si corresponde, **Observaciones**.
 5. Pulse **Enviar**.
 
@@ -740,7 +741,7 @@ Resultado esperado: la solicitud pasa a **Evaluado** y el ciclo asignado queda h
 
 ![Figura 23. Registrar resultado de clasificación](figuras/p23-registrar-resultado.png)
 
-Para corregir un resultado ya registrado, use **Corregir resultado** en la solicitud, indique los nuevos datos y el **Motivo de la corrección**. Si cambia el ciclo asignado, la corrección solo procede cuando el ciclo habilitado aún proviene de esta clasificación y el estudiante no se matriculó en él; en caso contrario, el sistema rechaza la corrección e indica usar «Ajustar ciclo habilitado» (sección 7.5). Si la corrección sube el ciclo asignado, se registran también los ciclos que faltaban; si lo baja, los ciclos que dejan de saltarse quedan anulados con el motivo «Corrección del examen de clasificación» y el usuario que corrigió; no se eliminan, pero ya no figuran en el récord, en la constancia ni en el certificado. Los ciclos que el estudiante ya aprobó con nota en un acta no se registran por clasificación y conservan su nota.
+Para corregir un resultado ya registrado, abra la solicitud con **Ver**, use **Corregir resultado**, indique los nuevos datos y el **Motivo de la corrección**. Si cambia el ciclo asignado, la corrección solo procede cuando el ciclo habilitado aún proviene de esta clasificación y el estudiante no se matriculó en él; en caso contrario, el sistema rechaza la corrección e indica usar «Ajustar ciclo habilitado» (sección 7.5). Si la corrección sube el ciclo asignado, se registran también los ciclos que faltaban; si lo baja, los ciclos que dejan de saltarse quedan anulados con el motivo «Corrección del examen de clasificación» y el usuario que corrigió; no se eliminan, pero ya no figuran en el récord, en la constancia ni en el certificado. Los ciclos que el estudiante ya aprobó con nota en un acta no se registran por clasificación y conservan su nota.
 
 ## 7.2. Matricular en ventanilla
 
@@ -909,7 +910,7 @@ Notas de configuración:
 
 ## 10.1. Tablero gerencial
 
-El **Tablero gerencial** presenta indicadores financieros y académicos con los datos registrados hasta ese momento: recaudación, pagos por validar, matrículas y su crecimiento, matrícula por idioma, rentabilidad por grupo y deserción, entre otros.
+El **Tablero gerencial** presenta indicadores financieros y académicos con los datos registrados hasta ese momento: recaudación, pagos por validar, matrículas y su crecimiento, matrícula por idioma, rentabilidad por grupo y deserción, entre otros. La rentabilidad compara los ingresos por derecho de matrícula con el costo de las horas dictadas; no suma las pensiones.
 
 1. Ingrese a **Tablero gerencial**.
 2. Elija el **Periodo académico** y, opcionalmente, el **Idioma** y el **Nivel**.
